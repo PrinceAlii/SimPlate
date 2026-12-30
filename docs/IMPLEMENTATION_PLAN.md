@@ -1,0 +1,75 @@
+# SimPlate implementation and verification plan
+
+Deliver the full Australia-first simulation EFB for native iPhone and iPad, Windows SimBridge, and the laptop browser app. These work packages describe build order within the same product release. They cover the journey from setup and briefing through parking, including remote telemetry, offline packs, annotation sync, and optional integrations.
+
+## Decisions and references
+
+SwiftUI on iOS, React and TypeScript on laptop web, and C#/.NET with WPF and NotifyIcon on Windows. Cloudflare hosts the application, APIs, relay, and eligible assets. Amazon Bedrock provides optional online assistance for ambiguous PDF matches. Workspace sync is optional and independent of device pairing. The operating target is A$15/month before credits, with an alert and continued service when forecast spend approaches it.
+
+[Technical architecture](ARCHITECTURE.md) · [Workspace design](UX_SPEC.md) · [Technical review and release criteria](TECHNICAL_REVIEW.md) · [Hosting cost comparison](HOSTING_AND_OPERATIONS.md)
+
+## Work packages
+
+### 1. Establish contracts and verify platform assumptions
+
+Define versioned telemetry, pairing, catalog, flight and annotation schemas, asset and offline pack manifests, permissions, and error states. Prepare shared synthetic or permitted fixtures, including a large PDF, a calibrated raster, a multi-inset plate, same-name procedure variants, and two chart editions. Record minimum OS and browser versions and the oldest supported iPad. Plan Windows and Apple build environments and Cloudflare dev, staging, and production separation.
+
+**Verify.** Confirm installed x64 SimConnect connectivity for MSFS 2020 and 2024, iPad Pencil behavior under live telemetry, and Chrome, Edge, Firefox and Safari LAN behavior on supported Windows and macOS combinations with internet disabled. Check secure-context, permission and browser storage behavior. Use these results to select the SimConnect interop and laptop connector path. Capture unresolved results with the affected platform and the next test.
+
+### 2. Build Windows SimBridge and local connection flows
+
+Build the tray app, isolated read-only simulator adapter, simulator status, LAN onboarding, QR and manual pairing, revocation, reconnect, diagnostics, and private read-only chart folder access. Enable per-user launch at sign-in only by opt-in. Use separate responsibilities for the tray, SimConnect and chart service so simulator failures leave chart access available. Bind listeners and firewall access to intended local networks. Give the pilot safe retry and permission help.
+
+**Verify.** Install the signed website package on a clean supported Windows machine without development tools where SDK distribution allows it. On both simulator versions, pair, start, pause, slew, teleport, disconnect, restart, and reconnect. Use the architecture’s indicative freshness and recovery targets until measurements establish final values. Verify private folder boundaries, device revocation, no duplicate startup process, and telemetry continuity until the pilot chooses to install an update. Check installer publisher, upgrade preservation, interruption recovery and uninstall.
+
+### 3. Build the clients and the briefing-to-parking workspace
+
+Create native SwiftUI iPad and iPhone views and the React laptop workspace. Implement saved flight resume, manual airports, SimBrief and .PLN import, saved route, waypoints, alternates, procedure and runway context, .PLN export where supported, and manual phase switching. Bring library search, catalog results, recent charts, pinned charts and flight notes into the reader. Give an opened plate the larger pane on iPad and laptop, with a visible map and optional focus switch. Keep iPhone to one main pane and restore the open plate’s viewport. Follow system appearance with overrides and preserve chart colors.
+
+**Verify.** Walk one representative Australian route through each import method and from briefing to parking. Confirm route provenance, cycle mismatch behavior, procedure overrides, chart shortcuts, keyboard operation and iPad touch targets. A missing plate remains in the strip with Find or Import. Phase changes leave the plate open. Resume restores chart page and viewport across supported devices.
+
+### 4. Implement chart catalog, reader, calibration and annotations
+
+Model provider, airport, chart family, edition, effective dates, rights, footprint and provenance. Plan Australian en route, visual, terminal and airport chart families. Support private PDF and georeferenced raster imports and eligible Windows folder access. Add offline filename/metadata matching, manual linking, and optional online Bedrock ranking of known candidates from selected metadata. Keep user PDFs and annotations local to the matching flow. Build page navigation, zoom, pan, rotation, fit and saved view. Support trusted and validated manual georeferences anchored to document revision, page/frame and a valid plan-view region. Provide aircraft orientation, follow modes, trail and telemetry strip. Store edition-aware vector pen, highlight, shapes, labels, pins and eraser operations, with undo/redo, named sets, visibility and permitted export.
+
+**Verify.** Benchmark a large PDF with live telemetry and Pencil on the oldest supported iPad. Test at least 20 varied chart pages with multiple frames, invalid scales, poor fits and version changes. Confirm no marker outside a valid region and a separate telemetry display on uncalibrated pages. Check chart source/edition labels, original asset integrity, annotation alignment across devices, and notice-only edition updates. Compare local and Bedrock matching on the same labeled corpus and require pilot confirmation. Validate cycle and runway variants and generic files. Check annual or edition changes in source policies before publication.
+
+### 5. Deliver offline packs and cross-browser local telemetry
+
+Commit verified pack assets from staging with independent readiness for charts and the optional flight-area basemap. Include styles, glyphs, sprites and source attribution in map assets. Preserve the previous ready revision during failed updates. Support explicit downloads, storage estimates, quota and eviction recovery, chart and note editing, and offline-friendly app startup. Prefer direct browser LAN access, with a lightweight Windows or macOS connector as fallback. Where it requires separate browser storage, support the approved one-time per-flight copy and preserve offline edits.
+
+**Verify.** For Chrome, Edge and Firefox on Windows and macOS and Safari on macOS, prepare a pack, close the browser, disable internet, reopen, view the saved route and plates, switch pages, annotate, and see live LAN telemetry. Repeat with SimBridge stopped and with both internet and SimBridge absent. Exercise denied browser permissions, connector fallback, origin-separated transfer, interrupted refresh, and storage eviction. Keep pack and basemap readiness accurate after each failure.
+
+### 6. Deliver remote telemetry and optional workspace sync
+
+Use the Cloudflare Durable Objects relay with outbound SimBridge connectivity and end-to-end encrypted aircraft payloads. Pair and authorize devices from Windows without a SimPlate account, offering per-device remote access during pairing with the control off by default. Select an established protocol and maintained implementation after platform compatibility review. Keep routing metadata and encrypted payload separate from diagnostics. Implement optional workspace sync with VATSIM Connect or email codes, stable internal account IDs, verified identity linking, account recovery and deletion. Sync annotation operations independently and use latest server revision for conflicting runway or procedure choices with recoverable history. Keep layout per device and local data by default after sign-out. Provide device-only removal and unsynced work recovery. Keep private PDFs local and show Locate PDF for a missing exact match.
+
+**Verify.** Connect from another network without a sync account. Check expired invites, repeat attempts, per-device permissions, reconnect, revocation and endpoint binding. Confirm absence of plaintext aircraft state at the relay and in logs. Apply concurrent edits from two offline devices and verify deterministic conflicts, restored prior choices, merged ink, deletion tombstones, retry deduplication, and full recovery after reconnect. Check wrong-account isolation, missing or different PDF, and local retention/removal on sign-out.
+
+### 7. Integrate online providers and catalog operations
+
+Build provider adapters for the basemap, openAIP context, SimBrief, weather, runway and frequency context, and VATSIM/IVAO traffic and ATC. Support layer attribution and switching, runway wind components, weather source time and staleness, and one selected network at a time. Keep last timestamped weather when feeds are unavailable and hide stale network traffic. Provide catalog ingestion, validation, checksums, allowed-use controls, atomic edition publication, rollback and source health. Keep Airservices acquisition and delivery deferred as agreed. Use private import or permitted chart sources and retain provider-neutral support for more regions.
+
+**Verify.** Check current provider terms, quotas, offline permissions, developer credentials and display rules for each integration. Test attribution in each map mode, unavailable and stale feeds, service limits, edition publication and rollback. Verify radio and runway context provenance, missing data behavior, and no interruption to healthy own-aircraft telemetry when network feeds fail. Confirm VATSIM production sign-in registration and iOS login/account deletion requirements.
+
+### 8. Release the full product and operate it
+
+Plan App Store iOS distribution, HTTPS web deployment and cache updates, signed Windows companion and connector packaging where required, download integrity, help and release notes. Configure Cloudflare catalog, sync and relay observability with payload-free diagnostics and billing alerts. Set service recovery, database backup and restore, and rollback responsibilities. Monitor A$15/month forecast spend in AUD before credits while keeping hosted services running.
+
+**Verify.** Install from release-like distribution on clean devices and exercise onboarding, sign-in, updates and troubleshooting. Test per-platform support matrix, publish and roll back a staging release, restore a backup, and verify cost projection and alert behavior. Record any provider or platform limitations with exact behavior and user-facing remedy.
+
+## End-to-end release scenarios
+
+| Scenario | Required result |
+| --- | --- |
+| Australian IFR briefing | Import a route, resolve or manually link a plate, select a runway and procedure, download charts and optional map separately, and mark up an approach. |
+| Local flight without internet | Reopen the prepared flight, see live aircraft position via LAN on map or calibrated region, switch plates, edit annotations, and retain changes. |
+| Bridge unavailable | Open prepared charts, routes and notes. Show the disconnected state and avoid displaying a live marker. |
+| Remote flight | Use a paired laptop on a different online network, receive encrypted telemetry, then revoke remote access in Windows while preserving its local pairing. |
+| Multi-device sync | Sign in optionally, merge independent annotation changes, retain superseded procedure history, and restore a missing local PDF only after verification. |
+| New chart edition | Keep the current annotated plate and viewport open, show an update notice, preview the new edition, and deliberately copy or realign annotations when appropriate. |
+| Provider interruption | Keep timestamped weather with stale status, hide stale network traffic, and preserve local flight data and live SimBridge telemetry. |
+
+## Open verification items
+
+Browser direct and connector trust design, the SimConnect adapter runtime, platform minima, relay protocol interoperability and payload visibility, D1 load and restore behavior, provider access terms, App Store acceptance of the proposed sync sign-in options, and actual Cloudflare and Bedrock costs. Airservices acquisition and delivery remain deferred. The plan has been drafted from documented decisions and research. No builds, deployments, or runtime checks have been performed.
