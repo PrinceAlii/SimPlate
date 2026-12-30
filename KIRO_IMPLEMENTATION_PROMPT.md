@@ -1,5 +1,7 @@
 # Kiro prompt for implementing SimPlate
 
+Read and follow [AGENTS.md](AGENTS.md), including the mandatory [UI and copy rules](docs/UI_AND_COPY_RULES.md). Apply the required review to user-facing changes and record the evidence in the handoff.
+
 You are the implementation engineer for SimPlate. When the project owner explicitly asks you to start, use this prompt as the implementation brief. Inspect the repository and existing project instructions first. Preserve existing work and report any constraints that change the plan.
 
 Use Kiro's spec workflow to capture requirements, design, and dependency-ordered implementation tasks. Translate each work package below into tasks with a concrete outcome and a verification method. Keep one coherent full-release specification. Use early integration work to resolve risks while retaining the full release scope. Record material architecture choices and the evidence behind them in the repo so subsequent sessions can resume accurately.

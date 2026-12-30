@@ -2,6 +2,8 @@
 
 An Australia-first flight-simulation electronic flight bag for Microsoft Flight Simulator 2020 and 2024. The product includes native iOS, a laptop web app, and a Windows companion.
 
+All contributors and agents must follow [AGENTS.md](AGENTS.md), including the [UI and copy rules](docs/UI_AND_COPY_RULES.md).
+
 | Document | Purpose |
 | --- | --- |
 | [Product context](PRODUCT.md) | Impeccable product context |

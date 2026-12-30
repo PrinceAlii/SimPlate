@@ -1,5 +1,7 @@
 # SimPlate workspace and interface design
 
+All surfaces and strings in this design must follow the [UI and copy rules](UI_AND_COPY_RULES.md).
+
 Design proposal for the same flight workspace across iPad, iPhone, and laptop, with Windows SimBridge handling setup and device access.
 
 ## One flight from briefing to parking
