@@ -4,8 +4,8 @@
 | --- | --- | --- |
 | 1 Contracts and platform assumptions | in progress | Done: spec, acceptance matrix, decision index, nine schemas and golden suite (1.2), fixtures and labeled corpus (1.3), Swift and C# golden consumers (1.4), support matrix document (1.6). Cloud skeleton: local part done, remote deploy pending credentials (1.5). Open: 1.1 lint and CI, 1.5a, spikes 1.7 to 1.11. No minimum version is tested. |
 | 2 Windows SimBridge | not started | .NET 10 SDK is installed on the dev Mac, so platform-neutral parts can be built and tested here. SimConnect, WPF, tray, installer and runtime checks need a Windows machine with MSFS. |
-| 3 Clients and workspace | not started | |
-| 4 Catalog, reader, calibration, annotations | not started | |
+| 3 Clients and workspace | in progress | Native iOS target and private PDF workspace started. The iPad has a plate-first split view, collapsible details, and chart shortcuts. Flight and map workspace remain pending. |
+| 4 Catalog, reader, calibration, annotations | in progress | iOS private PDF import, reader and local ink started. Swift local matching and private procedure links are implemented. In-app suggestions, shared annotation operations, and calibration remain pending. |
 | 5 Offline packs and browser telemetry | not started | |
 | 6 Remote telemetry and sync | not started | |
 | 7 Providers and catalog operations | not started | |
@@ -32,6 +32,28 @@ Ordered by dependency. Items marked (needs owner) cannot finish without somethin
 ## Handoff log
 
 Newest first. Include the UI and copy review: screens, states and platforms inspected, issues fixed, render checks pending. Each entry: status, changed entry points, run commands, observed results, open assumptions.
+
+### 2026-12-31 Private chart procedure links and Swift matching
+
+- **Status.** Imported charts can be linked to an airport ICAO and a user-entered procedure label, edited, or unlinked. The association is local to the chart record and works without an account or a flight plan. Flight phase pinning and suggestions in the app remain pending.
+- **Entry points.** Plate details on iPad and chart details in the iPhone library open the shared association editor. The chart store validates and persists the optional association in the existing catalog, so older imports reopen normally. The Swift matcher in `SimPlateCore` ranks supplied candidates and returns structured evidence. It does not write links or ship fixture charts.
+- **Verification and UI review.** Built the native app for the iPad simulator. On iPad Pro 11-inch (M5), iPadOS 27.2, opened the editor in landscape light and portrait dark at accessibility-medium text size, checked invalid-ICAO feedback, saved and relaunched with the link visible, and confirmed removal. The chart stayed on page 2 at the same zoom, and stored PDF and ink digests were unchanged. On iPhone 17 (iOS 26.5), opened the editor from Chart library, saved a link, reopened its prefilled fields, and confirmed removal. A macOS store harness also checked replacement, invalid labels, older and partially damaged catalog data, and preserved viewport. Physical devices and VoiceOver interaction remain pending.
+- **Swift matcher baseline.** `swift test --package-path apps/ios/SimPlateCore` validated all 45 synthetic labeled cases. The matcher suggested the expected edition for all 21 labeled matches (100% precision and recall on this corpus), withheld suggestions in all 12 ambiguous cases, and returned no match in the 12 negative cases. It also tests conflicting input, insufficient evidence, and distinct providers. The baseline covers one synthetic corpus and no app/provider integration.
+
+### 2026-12-31 iPad plate-first layout
+
+- **Status.** Updated the native iPad workspace for task 3.4. The plate takes the larger pane in landscape, with a collapsible panel for available PDF details and a persistent strip for imported chart shortcuts. In portrait and narrow windows, plate details open in a sheet. The iPad reader header puts page controls and markup beside the chart identity. Flight, phase, map, and telemetry UI remain pending.
+- **Entry points.** `IPadWorkspaceView.swift`, `ChartContextPane.swift`, `WorkspaceView.swift`, and the iPad header in `ChartReaderView.swift`, in the existing `SimPlate` Xcode scheme.
+- **Verification.** Simulator build passed on Xcode 27.3. On iPad Pro 11-inch (M5), iPadOS 27.2, switched between the synthetic multi-inset and 240-page PDFs and confirmed the large PDF returned to page 2 with the same zoom. Confirmed the detail-pane toggle and the portrait details sheet. On iPhone 17, iOS 26.5, the same build reopened a local PDF with the existing reader controls.
+- **UI and copy review.** Inspected iPad landscape in light and dark appearance, portrait at accessibility-medium text size, Files import and the invalid-PDF recovery alert. Inspected the empty state on iPad (A16), iPadOS 27.2. Removed the chart-library shortcut from the empty workspace and checked that populated shortcuts remain individual 44-point accessibility targets. The context pane uses available PDF metadata, and the source label reads “Imported PDF”. Physical Pencil and iPad tests, VoiceOver interaction, and Stage Manager window resizing remain pending.
+
+### 2026-12-31 iOS private chart workspace
+
+- **Status.** First iOS slice for tasks 3.4, 4.2, 4.6 and 4.13. It imports a private PDF from Files, keeps the source bytes on the device, and persists the selected chart, page, viewport and local page ink. The broader work package cases remain open.
+- **Entry points.** The `SimPlate` scheme in `apps/ios/SimPlate/SimPlate.xcodeproj`. The target uses SwiftUI for the workspace, PDFKit for document loading and PencilKit drawing data for local markup. The app excludes imported PDFs from OS backup. Chart catalog metadata, viewport and ink can be backed up by the OS.
+- **Verification.** `npm run fixtures:check` and `swift test --package-path apps/ios/SimPlateCore` passed. Simulator build with the `SimPlate` scheme passed on Xcode 27.3. On iPhone 17 (iOS 26.5), imported the regenerated 240-page PDF via Files, checked the stored copy with `cmp`, advanced to page 2, pinched to about 1.55× fit, and confirmed page and zoom after relaunch. On iPad Pro 11-inch (M5), iPadOS 27.2, the integrated build imported the synthetic multi-inset plate and restored zoom, rotation and visible pen ink after relaunch. The reader harness additionally covered highlighter, eraser, and undo and redo.
+- **UI and copy review.** Inspected the iPhone empty state, Files picker, PDF reader, and invalid-PDF alert in the rendered app. Verified that Try another PDF reopened Files and a valid file could be imported. Inspected the iPad reader harness in portrait light and the integrated iPad workspace in landscape dark, including the chart library, reader and invalid-PDF alert. Inspected the iPhone reader at accessibility-medium text size. Physical hardware, VoiceOver interaction and full workspace recovery coverage remain pending.
+- **Open assumptions.** The iOS 17 deployment target is provisional. Physical iPhone and iPad coverage, Pencil hardware, the large-PDF benchmark with live telemetry (VC-IOS-1), manual procedure association, local matching, calibration, and the shared annotation format remain pending.
 
 ### 2026-12-31 WP1 partial: tasks 1.3 to 1.6 integrated
 - **Status.** Tasks 1.3, 1.4 and 1.6 done to their stated scope. Task 1.5 is `[~]`: the local Worker skeleton is done, remote deploy is pending Cloudflare account credentials. Tasks 1.1, 1.5a and 1.7 to 1.11 open. Nothing staged or committed. Each task passed its own gate review (APPROVED).

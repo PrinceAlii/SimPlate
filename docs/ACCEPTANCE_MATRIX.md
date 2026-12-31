@@ -80,7 +80,7 @@ Needs column: `auto` = can pass on any dev machine. Otherwise the named dependen
 | VC-READ-2 | Private import from device and Windows folder | R8.2 | devices | pending |
 | VC-READ-3 | Margins and legends reachable | R8.1 | auto | pending |
 | VC-READ-4 | Original asset bytes unchanged after import and use | R8.6 | auto | pending |
-| VC-MATCH-1 | Local matcher on labeled corpus: metrics recorded, ambiguous left unlinked. Corpus delivered by task 1.3 (45 labeled cases). Needs the local matcher, task 4.3 | R8.3 | auto | pending |
+| VC-MATCH-1 | Local matcher on labeled corpus: metrics recorded, ambiguous left unlinked | R8.3 | auto | pending | Swift matcher passed all 45 synthetic cases: 21 correct suggestions, 12 ambiguous with no suggestion, 12 no match. Precision and recall were 100% on this corpus. App confirmation flow and web matcher remain pending. |
 | VC-MATCH-2 | Bedrock ranking validated against candidate IDs, pilot confirmation required | R8.4 | auto (mock) | pending |
 | VC-MATCH-3 | Local vs Bedrock comparison on same corpus | R8.5 | AWS credentials | pending |
 | VC-IOS-1 | Large PDF + live telemetry + Pencil on the oldest supported iPad | R8.7 | physical iPad | pending |

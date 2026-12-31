@@ -1,0 +1,115 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* SimPlateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* SimPlateApp.swift */; };
+		A10000000000000000000002 /* WorkspaceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* WorkspaceModel.swift */; };
+		A10000000000000000000003 /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* WorkspaceView.swift */; };
+		A10000000000000000000004 /* ChartLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* ChartLibraryStore.swift */; };
+		A10000000000000000000005 /* ChartReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* ChartReaderView.swift */; };
+		A10000000000000000000006 /* ChartPageRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* ChartPageRepresentable.swift */; };
+		A10000000000000000000008 /* ChartContextPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* ChartContextPane.swift */; };
+		A10000000000000000000009 /* IPadWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* IPadWorkspaceView.swift */; };
+		A1000000000000000000000A /* ChartProcedureAssociationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* ChartProcedureAssociationEditor.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000001 /* SimPlateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimPlateApp.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* WorkspaceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceModel.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* WorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceView.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* ChartLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartLibraryStore.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* ChartReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartReaderView.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* ChartPageRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartPageRepresentable.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* ChartContextPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartContextPane.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* IPadWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadWorkspaceView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* ChartProcedureAssociationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartProcedureAssociationEditor.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* SimPlate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SimPlate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A40000000000000000000002 /* App Sources */,
+				A40000000000000000000005 /* Library */,
+				A40000000000000000000006 /* Reader */,
+				A40000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000000000000000000002 /* App Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* SimPlateApp.swift */,
+				A40000000000000000000004 /* Workspace */,
+			);
+			path = Sources/SimPlate;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000008 /* SimPlate.app */); name = Products; sourceTree = "<group>"; };
+		A40000000000000000000004 /* Workspace */ = {isa = PBXGroup; children = (A20000000000000000000002 /* WorkspaceModel.swift */, A20000000000000000000003 /* WorkspaceView.swift */, A20000000000000000000009 /* ChartContextPane.swift */, A2000000000000000000000A /* IPadWorkspaceView.swift */, A2000000000000000000000B /* ChartProcedureAssociationEditor.swift */); path = Workspace; sourceTree = "<group>"; };
+		A40000000000000000000005 /* Library */ = {isa = PBXGroup; children = (A20000000000000000000004 /* ChartLibraryStore.swift */); path = Library; sourceTree = "<group>"; };
+		A40000000000000000000006 /* Reader */ = {isa = PBXGroup; children = (A20000000000000000000005 /* ChartReaderView.swift */, A20000000000000000000006 /* ChartPageRepresentable.swift */); path = Reader; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A60000000000000000000001 /* SimPlate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000000000000000000002 /* Build configuration list for PBXNativeTarget "SimPlate" */;
+			buildPhases = (A30000000000000000000002 /* Sources */, A30000000000000000000001 /* Frameworks */, A30000000000000000000003 /* Resources */);
+			buildRules = ();
+			dependencies = ();
+			name = SimPlate;
+			productName = SimPlate;
+			productReference = A20000000000000000000008 /* SimPlate.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A30000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* SimPlateApp.swift in Sources */, A10000000000000000000002 /* WorkspaceModel.swift in Sources */, A10000000000000000000003 /* WorkspaceView.swift in Sources */, A10000000000000000000004 /* ChartLibraryStore.swift in Sources */, A10000000000000000000005 /* ChartReaderView.swift in Sources */, A10000000000000000000006 /* ChartPageRepresentable.swift in Sources */, A10000000000000000000008 /* ChartContextPane.swift in Sources */, A10000000000000000000009 /* IPadWorkspaceView.swift in Sources */, A1000000000000000000000A /* ChartProcedureAssociationEditor.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A30000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXProject section */
+		A70000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; TargetAttributes = {A60000000000000000000001 = {CreatedOnToolsVersion = 27.3; }; }; };
+			buildConfigurationList = A80000000000000000000001 /* Build configuration list for PBXProject "SimPlate" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = A40000000000000000000001;
+			productRefGroup = A40000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A60000000000000000000001 /* SimPlate */,);
+		};
+/* End PBXProject section */
+
+/* Begin XCBuildConfiguration section */
+		A90000000000000000000001 /* Debug project */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A90000000000000000000002 /* Release project */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; }; name = Release; };
+		A90000000000000000000003 /* Debug target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = SimPlate; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A90000000000000000000004 /* Release target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = SimPlate; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A80000000000000000000001 /* Build configuration list for PBXProject "SimPlate" */ = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000001 /* Debug project */, A90000000000000000000002 /* Release project */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A80000000000000000000002 /* Build configuration list for PBXNativeTarget "SimPlate" */ = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000003 /* Debug target */, A90000000000000000000004 /* Release target */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A70000000000000000000001 /* Project object */;
+}
