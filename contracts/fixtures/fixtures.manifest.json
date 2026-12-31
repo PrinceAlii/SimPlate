@@ -1,0 +1,752 @@
+{
+  "schemaVersion": "1.0",
+  "synthetic": true,
+  "label": "SYNTHETIC FIXTURE - NOT FOR NAVIGATION",
+  "generator": {
+    "name": "tools/fixtures",
+    "version": "1.0.0",
+    "command": "npm run fixtures:generate"
+  },
+  "calibrationConvention": "Row-major 2x3 matrix over normalized page coordinates (x right, y down, 0..1): lat = m0*x + m1*y + m2, lon = m3*x + m4*y + m5. Draft until task 4.7 defines it in the calibration schema.",
+  "thresholds": {
+    "largePdf": {
+      "minBytes": 26214400,
+      "minPages": 200,
+      "decision": "DR-0012"
+    }
+  },
+  "corpus": {
+    "path": "matching-corpus.json",
+    "version": "1.0",
+    "bytes": 30926,
+    "sha256": "5d0e663e4f785fffdd1e4d635bea889ec4d7f0da92533ddc018430b6bee6c22f",
+    "candidateCount": 14,
+    "caseCount": 45,
+    "byCategory": {
+      "correct": 7,
+      "runway_variants": 11,
+      "duplicate_editions": 7,
+      "generic_names": 11,
+      "no_match": 6,
+      "untrusted_text": 3
+    },
+    "byOutcome": {
+      "match": 21,
+      "ambiguous": 12,
+      "no_match": 12
+    }
+  },
+  "fixtures": [
+    {
+      "id": "fx-large-pdf",
+      "kind": "large_pdf",
+      "path": "generated/large-synthetic-240p.pdf",
+      "committed": false,
+      "mediaType": "application/pdf",
+      "bytes": 38652346,
+      "sha256": "db3e35e7afdacbd45a7ec9d5bbdfc60f23b367de3e38f49361958283a44b3b84",
+      "pages": 240,
+      "seed": 20261230,
+      "synthetic": true,
+      "notes": "240 pages, each with one 400x400 pseudorandom 8-bit image. Incompressible by design. Regenerated on demand, not committed.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:generated:tools/fixtures"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:generated:tools/fixtures",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_large_pdf_01",
+        "family": "other",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "Large PDF",
+        "edition": "synthetic-1",
+        "effectiveFrom": "2026-01-01",
+        "assetSha256": "db3e35e7afdacbd45a7ec9d5bbdfc60f23b367de3e38f49361958283a44b3b84",
+        "assetBytes": 38652346,
+        "pages": 240,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_large"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:generated:tools/fixtures",
+          "reviewedOn": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "fx-calibrated-raster",
+      "kind": "calibrated_raster",
+      "path": "raster/calibrated-raster.png",
+      "committed": true,
+      "mediaType": "image/png",
+      "bytes": 787514,
+      "sha256": "1dd7db798920f9357a33dded4771b1aeb1a7d03a075c4d2983713c2a3a6857b3",
+      "width": 1024,
+      "height": 768,
+      "synthetic": true,
+      "notes": "Indexed PNG with a graticule, four reference crosses and one check cross. Placed in open ocean, not at an airport.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:generated:tools/fixtures"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:generated:tools/fixtures",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_raster_cal_01",
+        "family": "other",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "Calibrated raster",
+        "edition": "synthetic-1",
+        "effectiveFrom": "2026-01-01",
+        "assetSha256": "1dd7db798920f9357a33dded4771b1aeb1a7d03a075c4d2983713c2a3a6857b3",
+        "assetBytes": 787514,
+        "pages": 1,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_raster"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:generated:tools/fixtures",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "calibrations": [
+        {
+          "schemaVersion": "1.0",
+          "assetSha256": "1dd7db798920f9357a33dded4771b1aeb1a7d03a075c4d2983713c2a3a6857b3",
+          "edition": "synthetic-1",
+          "page": 1,
+          "frame": "raster",
+          "origin": "manual",
+          "transform": {
+            "kind": "affine",
+            "matrix": [
+              0,
+              -0.12,
+              -50,
+              0.14,
+              0,
+              120
+            ]
+          },
+          "referencePoints": [
+            {
+              "page": [
+                0.1,
+                0.1
+              ],
+              "geo": {
+                "lat": -50.012,
+                "lon": 120.014
+              }
+            },
+            {
+              "page": [
+                0.9,
+                0.1
+              ],
+              "geo": {
+                "lat": -50.012,
+                "lon": 120.126
+              }
+            },
+            {
+              "page": [
+                0.9,
+                0.9
+              ],
+              "geo": {
+                "lat": -50.108,
+                "lon": 120.126
+              }
+            },
+            {
+              "page": [
+                0.1,
+                0.9
+              ],
+              "geo": {
+                "lat": -50.108,
+                "lon": 120.014
+              }
+            }
+          ],
+          "checkPoints": [
+            {
+              "page": [
+                0.5,
+                0.5
+              ],
+              "geo": {
+                "lat": -50.06,
+                "lon": 120.07002
+              },
+              "residualMeters": 1.43
+            }
+          ],
+          "validity": {
+            "regionPage": [
+              [
+                0.05,
+                0.05
+              ],
+              [
+                0.95,
+                0.05
+              ],
+              [
+                0.95,
+                0.95
+              ],
+              [
+                0.05,
+                0.95
+              ]
+            ],
+            "chartClass": "synthetic_raster",
+            "maxResidualMeters": 25,
+            "result": "valid",
+            "validatedAt": "2026-12-30T00:00:00Z"
+          }
+        }
+      ],
+      "regions": [
+        {
+          "name": "raster",
+          "kind": "raster",
+          "rectPage": [
+            0.05,
+            0.05,
+            0.95,
+            0.95
+          ],
+          "calibrated": true
+        }
+      ]
+    },
+    {
+      "id": "fx-multi-inset-plate",
+      "kind": "multi_inset_plate",
+      "path": "plates/multi-inset-plate.pdf",
+      "committed": true,
+      "mediaType": "application/pdf",
+      "bytes": 1884,
+      "sha256": "e02ee4c0297f84d5905ae9d874a2956ee28993a90418e48b5619b62908a61190",
+      "pages": 1,
+      "synthetic": true,
+      "notes": "One A4 page: a calibrated plan view, an airport diagram inset and a profile. Only the plan view is calibrated.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:generated:tools/fixtures"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:generated:tools/fixtures",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_ypph_rnp_03",
+        "airport": "YPPH",
+        "family": "terminal",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "RNP RWY 03",
+        "procedure": {
+          "type": "approach",
+          "identifier": "RNP",
+          "runway": "03"
+        },
+        "edition": "2026-A",
+        "effectiveFrom": "2026-11-05",
+        "effectiveTo": "2027-02-04",
+        "assetSha256": "e02ee4c0297f84d5905ae9d874a2956ee28993a90418e48b5619b62908a61190",
+        "assetBytes": 1884,
+        "pages": 1,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_inset"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:generated:tools/fixtures",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "calibrations": [
+        {
+          "schemaVersion": "1.0",
+          "assetSha256": "e02ee4c0297f84d5905ae9d874a2956ee28993a90418e48b5619b62908a61190",
+          "edition": "2026-A",
+          "page": 1,
+          "frame": "plan",
+          "origin": "manual",
+          "transform": {
+            "kind": "affine",
+            "matrix": [
+              0,
+              -0.1,
+              -50.2,
+              0.1105,
+              0,
+              121
+            ]
+          },
+          "referencePoints": [
+            {
+              "page": [
+                0.10084,
+                0.071259
+              ],
+              "geo": {
+                "lat": -50.207126,
+                "lon": 121.011143
+              }
+            },
+            {
+              "page": [
+                0.89916,
+                0.071259
+              ],
+              "geo": {
+                "lat": -50.207126,
+                "lon": 121.099357
+              }
+            },
+            {
+              "page": [
+                0.89916,
+                0.615202
+              ],
+              "geo": {
+                "lat": -50.26152,
+                "lon": 121.099357
+              }
+            },
+            {
+              "page": [
+                0.10084,
+                0.615202
+              ],
+              "geo": {
+                "lat": -50.26152,
+                "lon": 121.011143
+              }
+            }
+          ],
+          "checkPoints": [
+            {
+              "page": [
+                0.5,
+                0.34323
+              ],
+              "geo": {
+                "lat": -50.234313,
+                "lon": 121.05525
+              },
+              "residualMeters": 1.11
+            }
+          ],
+          "validity": {
+            "regionPage": [
+              [
+                0.060504,
+                0.042755
+              ],
+              [
+                0.939496,
+                0.042755
+              ],
+              [
+                0.939496,
+                0.643705
+              ],
+              [
+                0.060504,
+                0.643705
+              ]
+            ],
+            "chartClass": "synthetic_plan_with_insets",
+            "maxResidualMeters": 30,
+            "result": "valid",
+            "validatedAt": "2026-12-30T00:00:00Z"
+          }
+        }
+      ],
+      "regions": [
+        {
+          "name": "plan",
+          "kind": "plan",
+          "rectPage": [
+            0.060504,
+            0.042755,
+            0.939496,
+            0.643705
+          ],
+          "calibrated": true
+        },
+        {
+          "name": "airport diagram",
+          "kind": "inset",
+          "rectPage": [
+            0.060504,
+            0.667458,
+            0.487395,
+            0.957245
+          ],
+          "calibrated": false
+        },
+        {
+          "name": "profile",
+          "kind": "profile",
+          "rectPage": [
+            0.521008,
+            0.667458,
+            0.939496,
+            0.957245
+          ],
+          "calibrated": false
+        }
+      ]
+    },
+    {
+      "id": "fx-variant-ymml-ils-16r-y",
+      "kind": "same_name_variant",
+      "path": "plates/variants/ymml-ils-rwy-16r-y.pdf",
+      "committed": true,
+      "mediaType": "application/pdf",
+      "bytes": 1686,
+      "sha256": "243eadae18805e048ee776a88e0e8a40d28b78b1b51a60a44e7189c33119122c",
+      "pages": 1,
+      "group": "same-name:ymml-ils-16r",
+      "synthetic": true,
+      "notes": "Same airport, runway, title and edition as the other variant. Differs only in variant Y and its minima.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:generated:tools/fixtures"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:generated:tools/fixtures",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_ymml_ils_16r_y",
+        "airport": "YMML",
+        "family": "terminal",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "ILS RWY 16R",
+        "procedure": {
+          "type": "approach",
+          "identifier": "ILS",
+          "runway": "16R",
+          "variant": "Y"
+        },
+        "edition": "2026-A",
+        "effectiveFrom": "2026-11-05",
+        "effectiveTo": "2027-02-04",
+        "assetSha256": "243eadae18805e048ee776a88e0e8a40d28b78b1b51a60a44e7189c33119122c",
+        "assetBytes": 1686,
+        "pages": 1,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_var_y"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:generated:tools/fixtures",
+          "reviewedOn": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "fx-variant-ymml-ils-16r-z",
+      "kind": "same_name_variant",
+      "path": "plates/variants/ymml-ils-rwy-16r-z.pdf",
+      "committed": true,
+      "mediaType": "application/pdf",
+      "bytes": 1686,
+      "sha256": "96dd4d708845bcb303704254fca431bd6c79bd98dfe0ddb5279b83c8be14bd14",
+      "pages": 1,
+      "group": "same-name:ymml-ils-16r",
+      "synthetic": true,
+      "notes": "Same airport, runway, title and edition as the other variant. Differs only in variant Z and its minima. Rights simulate a private import with every action denied.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:simulated-private-import"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "deny",
+        "offlineDownload": "deny",
+        "transfer": "deny",
+        "transform": "deny",
+        "export": "deny",
+        "sourceRef": "fixture:simulated-private-import",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_ymml_ils_16r_z",
+        "airport": "YMML",
+        "family": "terminal",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "ILS RWY 16R",
+        "procedure": {
+          "type": "approach",
+          "identifier": "ILS",
+          "runway": "16R",
+          "variant": "Z"
+        },
+        "edition": "2026-A",
+        "effectiveFrom": "2026-11-05",
+        "effectiveTo": "2027-02-04",
+        "assetSha256": "96dd4d708845bcb303704254fca431bd6c79bd98dfe0ddb5279b83c8be14bd14",
+        "assetBytes": 1686,
+        "pages": 1,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_var_z"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "deny",
+          "offlineDownload": "deny",
+          "transfer": "deny",
+          "transform": "deny",
+          "export": "deny",
+          "sourceRef": "fixture:simulated-private-import",
+          "reviewedOn": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "fx-edition-yssy-ils-34l-a",
+      "kind": "edition",
+      "path": "plates/editions/yssy-ils-rwy-34l-2026-A.pdf",
+      "committed": true,
+      "mediaType": "application/pdf",
+      "bytes": 1697,
+      "sha256": "e37defdb5002ae9360e776a1a6654b5b1959988529f2b5b18fe5bc3e940b8fc8",
+      "pages": 1,
+      "group": "editions:yssy-ils-34l",
+      "synthetic": true,
+      "notes": "Edition 2026-A of one chart.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:generated:tools/fixtures"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:generated:tools/fixtures",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_yssy_ils_34l",
+        "airport": "YSSY",
+        "family": "terminal",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "ILS RWY 34L",
+        "procedure": {
+          "type": "approach",
+          "identifier": "ILS",
+          "runway": "34L"
+        },
+        "edition": "2026-A",
+        "effectiveFrom": "2026-11-05",
+        "effectiveTo": "2027-02-04",
+        "assetSha256": "e37defdb5002ae9360e776a1a6654b5b1959988529f2b5b18fe5bc3e940b8fc8",
+        "assetBytes": 1697,
+        "pages": 1,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_ed_a"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:generated:tools/fixtures",
+          "reviewedOn": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "fx-edition-yssy-ils-34l-b",
+      "kind": "edition",
+      "path": "plates/editions/yssy-ils-rwy-34l-2026-B.pdf",
+      "committed": true,
+      "mediaType": "application/pdf",
+      "bytes": 1697,
+      "sha256": "8110ce6a72d64932719805e471754f39871a4aaba42b4cb894821be64c32fa44",
+      "pages": 1,
+      "group": "editions:yssy-ils-34l",
+      "synthetic": true,
+      "notes": "Edition 2026-B of the same chart. Minima and fix positions differ from edition 2026-A.",
+      "origin": {
+        "kind": "generated",
+        "generator": "tools/fixtures",
+        "generatorVersion": "1.0.0",
+        "thirdPartyContent": false
+      },
+      "permission": {
+        "basis": "generated-in-repository",
+        "statement": "Created by tools/fixtures from code in this repository. It contains no third-party chart, data, image or font file. Text uses the PDF base-14 Helvetica faces by name and embeds no font.",
+        "rightsRef": "fixture:generated:tools/fixtures"
+      },
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:generated:tools/fixtures",
+        "reviewedOn": "2026-12-30"
+      },
+      "catalog": {
+        "schemaVersion": "1.0",
+        "provider": "simplate-fixture",
+        "chartId": "fx_yssy_ils_34l",
+        "airport": "YSSY",
+        "family": "terminal",
+        "series": "SYNTHETIC FIXTURE",
+        "title": "ILS RWY 34L",
+        "procedure": {
+          "type": "approach",
+          "identifier": "ILS",
+          "runway": "34L"
+        },
+        "edition": "2026-B",
+        "effectiveFrom": "2027-02-05",
+        "effectiveTo": "2027-04-01",
+        "assetSha256": "8110ce6a72d64932719805e471754f39871a4aaba42b4cb894821be64c32fa44",
+        "assetBytes": 1697,
+        "pages": 1,
+        "provenance": {
+          "retrievedAt": "2026-12-30T00:00:00Z",
+          "ingestId": "ing_fixture_ed_b"
+        },
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:generated:tools/fixtures",
+          "reviewedOn": "2026-12-30"
+        }
+      }
+    }
+  ]
+}

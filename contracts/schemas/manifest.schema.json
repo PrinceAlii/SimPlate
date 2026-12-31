@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/manifest.schema.json",
+  "title": "Offline pack manifest",
+  "type": "object",
+  "$defs": {
+    "file": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "edition": { "type": "string" },
+        "rights": { "$ref": "rights.schema.json" }
+      },
+      "required": ["path", "sha256", "bytes"], "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "packId": { "$ref": "common.schema.json#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "flightId": { "$ref": "common.schema.json#/$defs/id" },
+    "groups": {
+      "type": "object",
+      "properties": {
+        "charts": {
+          "type": "object",
+          "properties": {
+            "files": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/file" } },
+            "calibrations": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/sha256" } }
+          },
+          "required": ["files"], "additionalProperties": false
+        },
+        "basemap": {
+          "type": "object",
+          "properties": {
+            "bounds": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+            "minZoom": { "type": "integer", "minimum": 0 },
+            "maxZoom": { "type": "integer", "minimum": 0 },
+            "sourceVersion": { "type": "string", "minLength": 1 },
+            "attribution": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "style": { "$ref": "#/$defs/file" },
+            "glyphs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/file" } },
+            "sprites": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/file" } },
+            "tiles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/file" } }
+          },
+          "required": ["bounds", "minZoom", "maxZoom", "sourceVersion", "attribution", "style", "glyphs", "sprites", "tiles"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["charts"], "additionalProperties": false
+    },
+    "readiness": {
+      "type": "object",
+      "properties": {
+        "charts": { "enum": ["not_downloaded", "downloading", "ready", "failed", "evicted"] },
+        "basemap": { "enum": ["not_selected", "not_downloaded", "downloading", "ready", "failed", "evicted"] }
+      },
+      "required": ["charts", "basemap"], "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "packId", "revision", "flightId", "groups", "readiness"],
+  "additionalProperties": false,
+  "$comment": "Readiness is recomputed from stored files on launch. The persisted value is advisory."
+}

@@ -39,7 +39,7 @@ The flight workspace ties chart versions and pilot notes to a specific trip. Air
 
 ## Evidence on Hand
 
-The [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [workspace design](docs/UX_SPEC.md) record the agreed product. No running app or runtime verification exists yet.
+The [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [workspace design](docs/UX_SPEC.md) record the agreed product. No pilot-facing app exists yet. Foundation code and tests are in place and runtime verification is pending. See [status](docs/STATUS.md).
 
 ## Product Principles
 

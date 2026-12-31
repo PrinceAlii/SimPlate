@@ -1,0 +1,16 @@
+{
+  "name": "simplate",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "fixtures:generate": "npm run generate -w @simplate/fixtures",
+    "fixtures:check": "npm run check -w @simplate/fixtures"
+  }
+}

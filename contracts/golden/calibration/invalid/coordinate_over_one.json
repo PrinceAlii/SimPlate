@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "edition": "2026-A",
+  "page": 1,
+  "origin": "manual",
+  "transform": {
+    "kind": "affine",
+    "matrix": [
+      0.5,
+      0,
+      -33.8,
+      0,
+      0.4,
+      151.0
+    ]
+  },
+  "referencePoints": [
+    {
+      "page": [
+        1.5,
+        0.1
+      ],
+      "geo": {
+        "lat": -33.8,
+        "lon": 151.0
+      }
+    },
+    {
+      "page": [
+        0.9,
+        0.1
+      ],
+      "geo": {
+        "lat": -33.8,
+        "lon": 151.4
+      }
+    },
+    {
+      "page": [
+        0.9,
+        0.9
+      ],
+      "geo": {
+        "lat": -34.1,
+        "lon": 151.4
+      }
+    },
+    {
+      "page": [
+        0.1,
+        0.9
+      ],
+      "geo": {
+        "lat": -34.1,
+        "lon": 151.0
+      }
+    }
+  ],
+  "checkPoints": [
+    {
+      "page": [
+        0.5,
+        0.5
+      ],
+      "geo": {
+        "lat": -33.95,
+        "lon": 151.2
+      },
+      "residualMeters": 42.0
+    }
+  ],
+  "validity": {
+    "regionPage": [
+      [
+        0.05,
+        0.05
+      ],
+      [
+        0.95,
+        0.05
+      ],
+      [
+        0.95,
+        0.6
+      ],
+      [
+        0.05,
+        0.6
+      ]
+    ],
+    "chartClass": "terminal",
+    "maxResidualMeters": 150,
+    "result": "valid",
+    "validatedAt": "2026-12-30T00:00:00Z"
+  }
+}

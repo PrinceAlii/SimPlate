@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "flightId": "flt_000002",
+  "route": {
+    "source": "manual",
+    "departure": "YSCB",
+    "destination": "YMML"
+  },
+  "phase": "preflight"
+}

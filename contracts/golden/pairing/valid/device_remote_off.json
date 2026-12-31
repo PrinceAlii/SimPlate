@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "device",
+  "deviceId": "dev_000001",
+  "name": "Laptop",
+  "platform": "web",
+  "approvedAt": "2026-12-30T10:01:00Z",
+  "remoteAccess": false,
+  "publicKey": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+}

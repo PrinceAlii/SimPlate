@@ -11,3 +11,7 @@ These are dependencies within the full release. Australian chart delivery from A
 | Release operations | Signed distribution, App Store and browser delivery, catalog operations and billing alerts | Pilots can install, fly, update and recover through normal product flows |
 
 See the [implementation plan](IMPLEMENTATION_PLAN.md) for work packages and the [verification matrix](VERIFICATION.md) for release checks.
+
+## Current position (2026-12-31)
+
+Foundation is in progress. Done: contracts and golden files (TypeScript, Swift, C# consumers), synthetic fixtures with a labeled matching corpus, a local Cloudflare Worker skeleton with separate dev, staging and production environments, and a support matrix with every minimum version marked unverified. Open: CI, string-catalog lint, and the platform spikes. No simulator, browser, device or Windows check has run. See [status and next steps](STATUS.md#next-steps) and the [acceptance matrix](ACCEPTANCE_MATRIX.md).

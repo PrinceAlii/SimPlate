@@ -1,0 +1,62 @@
+// Three isolated environments. Wrangler does not inherit bindings across
+// environments, so each one declares its own worker name, D1 database, R2
+// bucket and Durable Object migrations. The top level has no bindings, so a
+// deploy without --env cannot reach any data.
+// The database_id values are placeholders (all-zero prefix). Real ids are
+// created with `wrangler d1 create --env <name>` once Cloudflare credentials
+// exist. Secrets are never stored here: use `wrangler secret put --env <name>`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "simplate-cloud-unconfigured",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": false },
+  "env": {
+    "dev": {
+      "name": "simplate-cloud-dev",
+      "vars": { "ENVIRONMENT": "dev" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "simplate-dev",
+          "database_id": "00000000-0000-4000-8000-000000000001",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "PACKS", "bucket_name": "simplate-packs-dev" }],
+      "durable_objects": { "bindings": [{ "name": "PAIR_RELAY", "class_name": "PairRelay" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairRelay"] }]
+    },
+    "staging": {
+      "name": "simplate-cloud-staging",
+      "vars": { "ENVIRONMENT": "staging" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "simplate-staging",
+          "database_id": "00000000-0000-4000-8000-000000000002",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "PACKS", "bucket_name": "simplate-packs-staging" }],
+      "durable_objects": { "bindings": [{ "name": "PAIR_RELAY", "class_name": "PairRelay" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairRelay"] }]
+    },
+    "production": {
+      "name": "simplate-cloud-production",
+      "vars": { "ENVIRONMENT": "production" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "simplate-production",
+          "database_id": "00000000-0000-4000-8000-000000000003",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "PACKS", "bucket_name": "simplate-packs-production" }],
+      "durable_objects": { "bindings": [{ "name": "PAIR_RELAY", "class_name": "PairRelay" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairRelay"] }]
+    }
+  }
+}

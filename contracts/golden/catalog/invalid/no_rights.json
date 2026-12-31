@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "provider": "fixture",
+  "chartId": "chart_0001",
+  "airport": "YSSY",
+  "family": "terminal",
+  "title": "ILS RWY 34L",
+  "procedure": {
+    "type": "approach",
+    "identifier": "ILS",
+    "runway": "34L"
+  },
+  "edition": "2026-A",
+  "effectiveFrom": "2026-11-05",
+  "effectiveTo": "2027-02-04",
+  "footprint": [
+    {
+      "lat": -33.9,
+      "lon": 151.1
+    },
+    {
+      "lat": -33.9,
+      "lon": 151.3
+    },
+    {
+      "lat": -34.0,
+      "lon": 151.3
+    },
+    {
+      "lat": -33.9,
+      "lon": 151.1
+    }
+  ],
+  "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "assetBytes": 123456,
+  "pages": 1,
+  "provenance": {
+    "retrievedAt": "2026-12-30T00:00:00Z",
+    "ingestId": "ing_000001"
+  }
+}

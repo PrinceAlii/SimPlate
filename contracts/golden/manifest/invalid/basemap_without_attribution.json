@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.0",
+  "packId": "pack_000001",
+  "revision": 3,
+  "flightId": "flt_000001",
+  "groups": {
+    "charts": {
+      "files": [
+        {
+          "path": "charts/ils34l.pdf",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 1000,
+          "edition": "2026-A",
+          "rights": {
+            "schemaVersion": "1.0",
+            "host": "allow",
+            "offlineDownload": "allow",
+            "transfer": "deny",
+            "transform": "allow",
+            "export": "allow",
+            "sourceRef": "fixture:synthetic",
+            "reviewedOn": "2026-12-30"
+          }
+        }
+      ],
+      "calibrations": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    "basemap": {
+      "bounds": [
+        150.5,
+        -34.5,
+        151.5,
+        -33.5
+      ],
+      "minZoom": 4,
+      "maxZoom": 12,
+      "sourceVersion": "fixture-2026-12",
+      "attribution": [],
+      "style": {
+        "path": "map/style.json",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 1000
+      },
+      "glyphs": [
+        {
+          "path": "map/glyphs/0-255.pbf",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 1000
+        }
+      ],
+      "sprites": [
+        {
+          "path": "map/sprite.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 1000
+        }
+      ],
+      "tiles": [
+        {
+          "path": "map/tiles.pmtiles",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 1000
+        }
+      ]
+    }
+  },
+  "readiness": {
+    "charts": "ready",
+    "basemap": "ready"
+  }
+}

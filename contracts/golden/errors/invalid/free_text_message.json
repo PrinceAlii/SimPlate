@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1.0",
+  "code": "internal",
+  "remedy": "retry",
+  "message": "stack trace"
+}

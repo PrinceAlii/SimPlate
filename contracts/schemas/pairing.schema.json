@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/pairing.schema.json",
+  "title": "Pairing records",
+  "oneOf": [
+    { "$ref": "#/$defs/invite" },
+    { "$ref": "#/$defs/device" }
+  ],
+  "$defs": {
+    "invite": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+        "kind": { "const": "invite" },
+        "inviteId": { "$ref": "common.schema.json#/$defs/id" },
+        "nonce": { "type": "string", "minLength": 16 },
+        "expiresAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "singleUse": { "const": true },
+        "bridgeFingerprint": { "$ref": "common.schema.json#/$defs/sha256" },
+        "lanEndpoint": { "type": "string" }
+      },
+      "required": ["schemaVersion", "kind", "inviteId", "nonce", "expiresAt", "singleUse", "bridgeFingerprint"],
+      "additionalProperties": false
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+        "kind": { "const": "device" },
+        "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "platform": { "enum": ["ios", "web", "connector"] },
+        "approvedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "remoteAccess": { "type": "boolean", "default": false },
+        "revokedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "publicKey": { "type": "string", "minLength": 16 }
+      },
+      "required": ["schemaVersion", "kind", "deviceId", "name", "platform", "approvedAt", "remoteAccess", "publicKey"],
+      "additionalProperties": false
+    }
+  }
+}

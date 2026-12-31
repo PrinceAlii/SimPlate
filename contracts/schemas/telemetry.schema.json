@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/telemetry.schema.json",
+  "title": "Telemetry snapshot",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "sessionId": { "$ref": "common.schema.json#/$defs/id" },
+    "seq": { "type": "integer", "minimum": 0 },
+    "bridgeTime": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "simTime": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "simulator": { "enum": ["msfs2020", "msfs2024"] },
+    "state": { "enum": ["live", "paused", "disconnected"] },
+    "event": { "enum": ["slew", "teleport", "session_change"] },
+    "full": { "type": "boolean" },
+    "position": {
+      "type": "object",
+      "properties": {
+        "lat": { "$ref": "common.schema.json#/$defs/latitude" },
+        "lon": { "$ref": "common.schema.json#/$defs/longitude" },
+        "altitudeFtMsl": { "type": "number" },
+        "headingDegTrue": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+        "trackDegTrue": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+        "groundSpeedKt": { "type": "number", "minimum": 0 },
+        "verticalSpeedFpm": { "type": "number" }
+      },
+      "required": ["lat", "lon"], "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "sessionId", "seq", "bridgeTime", "simulator", "state"],
+  "allOf": [
+    { "if": { "properties": { "state": { "enum": ["live", "paused"] } } },
+      "then": { "required": ["position", "simTime"] } }
+  ],
+  "additionalProperties": false,
+  "$comment": "stale is never sent. Clients derive it from monotonic receipt time (live under 2 s, stale after 2 s, hidden after 10 s are indicative test defaults)."
+}

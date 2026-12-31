@@ -1,0 +1,332 @@
+import { sha256Hex } from "./hash.ts";
+import { applyMatrix, distanceMeters, round, type Matrix } from "./geo.ts";
+import { noiseBytes } from "./prng.ts";
+import { buildPdf, Content, type PdfPage } from "./pdf.ts";
+import { Canvas } from "./raster.ts";
+import { encodePng } from "./png.ts";
+
+export const GENERATOR_VERSION = "1.0.0";
+export const SYNTHETIC_LABEL = "SYNTHETIC FIXTURE - NOT FOR NAVIGATION";
+export const REVIEWED_ON = "2026-12-30";
+const GENERATED_AT = "2026-12-30T00:00:00Z";
+
+/** DR-0012: a PDF counts as large for fixture and benchmark purposes at or above both limits. */
+export const LARGE_PDF = { minBytes: 25 * 1024 * 1024, minPages: 200 } as const;
+const LARGE_PAGES = 240;
+const LARGE_IMAGE_SIDE = 400;
+const LARGE_SEED = 20261230;
+
+export type FixtureKind = "large_pdf" | "calibrated_raster" | "multi_inset_plate" | "same_name_variant" | "edition";
+
+export interface Rights {
+  schemaVersion: string; host: string; offlineDownload: string; transfer: string; transform: string; export: string;
+  sourceRef: string; reviewedOn: string;
+}
+export interface CatalogDoc {
+  schemaVersion: string; provider: string; chartId: string; airport?: string; family: string; series?: string; title: string;
+  procedure?: { type: string; identifier?: string; runway?: string; variant?: string };
+  edition: string; effectiveFrom: string; effectiveTo?: string;
+  assetSha256?: string; assetBytes?: number; pages?: number;
+  provenance: { retrievedAt: string; ingestId?: string };
+  rights: Rights;
+}
+export interface CalibrationDoc {
+  schemaVersion: string; assetSha256: string; edition: string; page: number; frame: string; origin: "manual";
+  transform: { kind: "affine"; matrix: Matrix };
+  referencePoints: { page: [number, number]; geo: { lat: number; lon: number } }[];
+  checkPoints: { page: [number, number]; geo: { lat: number; lon: number }; residualMeters: number }[];
+  validity: { regionPage: [number, number][]; chartClass: string; maxResidualMeters: number; result: "valid"; validatedAt: string };
+}
+/** Rectangle in normalized page coordinates [x0, y0, x1, y1], origin top left. */
+export interface Region { name: string; kind: "plan" | "inset" | "profile" | "raster"; rectPage: [number, number, number, number]; calibrated: boolean }
+
+export interface FixtureFile {
+  id: string;
+  kind: FixtureKind;
+  path: string;
+  /** Large files are regenerated on demand and kept out of the repository. */
+  committed: boolean;
+  mediaType: "application/pdf" | "image/png";
+  data: Buffer;
+  pages?: number;
+  width?: number;
+  height?: number;
+  group?: string;
+  notes: string;
+  rights: Rights;
+  catalog: CatalogDoc;
+  calibrations?: CalibrationDoc[];
+  regions?: Region[];
+  seed?: number;
+}
+
+export const GENERATED_RIGHTS: Rights = {
+  schemaVersion: "1.0", host: "allow", offlineDownload: "allow", transfer: "allow", transform: "allow", export: "allow",
+  sourceRef: "fixture:generated:tools/fixtures", reviewedOn: REVIEWED_ON,
+};
+export const PRIVATE_IMPORT_RIGHTS: Rights = {
+  schemaVersion: "1.0", host: "deny", offlineDownload: "deny", transfer: "deny", transform: "deny", export: "deny",
+  sourceRef: "fixture:simulated-private-import", reviewedOn: REVIEWED_ON,
+};
+export const METADATA_ONLY_RIGHTS: Rights = {
+  schemaVersion: "1.0", host: "deny", offlineDownload: "deny", transfer: "deny", transform: "deny", export: "deny",
+  sourceRef: "fixture:metadata-only", reviewedOn: REVIEWED_ON,
+};
+
+export interface CatalogInput {
+  chartId: string; airport?: string; family: string; title: string;
+  procedure?: CatalogDoc["procedure"]; edition: string; effectiveFrom: string; effectiveTo?: string;
+  rights: Rights; asset?: { data: Buffer; pages: number }; ingestId: string;
+}
+
+export function catalogDoc(i: CatalogInput): CatalogDoc {
+  const d: Record<string, unknown> = {
+    schemaVersion: "1.0", provider: "simplate-fixture", chartId: i.chartId, airport: i.airport, family: i.family, series: "SYNTHETIC FIXTURE",
+    title: i.title, procedure: i.procedure, edition: i.edition, effectiveFrom: i.effectiveFrom, effectiveTo: i.effectiveTo,
+    assetSha256: i.asset ? sha256Hex(i.asset.data) : undefined, assetBytes: i.asset?.data.length, pages: i.asset?.pages,
+    provenance: { retrievedAt: GENERATED_AT, ingestId: i.ingestId }, rights: i.rights,
+  };
+  for (const k of Object.keys(d)) if (d[k] === undefined) delete d[k];
+  return d as unknown as CatalogDoc;
+}
+
+// ---- PDF content ----------------------------------------------------------------------------
+
+function watermark(c: Content, w: number, h: number): void {
+  c.gray(0.82);
+  c.rotatedText("F2", 34, w * 0.1, h * 0.28, 45, "SYNTHETIC");
+  c.rotatedText("F2", 34, w * 0.1, h * 0.58, 45, "SYNTHETIC");
+}
+
+function banner(c: Content, w: number, h: number): void {
+  c.gray(0.15).rect(0, h - 26, w, 26, "f");
+  c.gray(1).text("F2", 10, 12, h - 17, SYNTHETIC_LABEL);
+  c.gray(0.15).text("F1", 7, 12, 10, "Generated by tools/fixtures. Fictional geometry and values. Not a real chart.");
+}
+
+interface PlateText {
+  airport: string; procedure: string; edition: string; minima: string; runwayLabel: string; shift: number;
+}
+
+function platePage(t: PlateText): PdfPage {
+  const w = 420, h = 595;
+  const c = new Content();
+  watermark(c, w, h);
+  banner(c, w, h);
+  c.gray(0).text("F2", 16, 24, h - 56, `${t.airport} ${t.procedure}`);
+  c.text("F1", 10, 24, h - 72, `Edition ${t.edition}`);
+  // plan view: runway, final approach course, three fixes
+  c.width(1).rect(24, 230, 372, 270);
+  c.gray(0.6).rect(190 + t.shift, 330, 40, 8, "f");
+  c.gray(0).width(1.5).line(210 + t.shift, 338, 210 + t.shift + 120, 470);
+  c.width(0.8);
+  for (const [fx, fy] of [[330, 470], [270, 404], [230, 358]] as const) c.rect(fx + t.shift - 3, fy - 3, 6, 6);
+  c.text("F1", 8, 36, 482, "PLAN VIEW");
+  c.text("F1", 8, 190 + t.shift, 318, t.runwayLabel);
+  // minima box
+  c.rect(24, 120, 372, 90);
+  c.text("F1", 8, 36, 196, "MINIMA");
+  c.text("F2", 14, 36, 160, t.minima);
+  return { width: w, height: h, content: c };
+}
+
+const A4 = { w: 595, h: 842 } as const;
+/** Plan view rectangle in points measured from the top left of the A4 page. */
+const PLAN_RECT_PT = { x0: 36, y0: 36, x1: 559, y1: 542 } as const;
+
+function multiInsetPage(): PdfPage {
+  const { w, h } = A4;
+  const c = new Content();
+  watermark(c, w, h);
+  banner(c, w, h);
+  // plan view (calibrated): bottom-origin y runs from 842-542=300 to 806
+  c.gray(0).width(1.2).rect(36, 300, 523, 506);
+  c.text("F2", 12, 44, 786, "PLAN VIEW (CALIBRATED REGION)");
+  c.gray(0.6).rect(250, 520, 80, 10, "f");
+  c.gray(0).width(1.5).line(290, 530, 470, 740);
+  c.width(0.8);
+  for (const [fx, fy] of [[470, 740], [380, 635], [320, 565]] as const) c.rect(fx - 4, fy - 4, 8, 8);
+  // inset: airport diagram (not to plan scale, excluded)
+  c.width(1.2).rect(36, 36, 254, 244);
+  c.text("F2", 10, 44, 262, "INSET: AIRPORT DIAGRAM");
+  c.text("F1", 8, 44, 250, "Not to plan scale. Excluded from calibration.");
+  c.gray(0.6).rect(70, 130, 180, 12, "f");
+  c.gray(0).line(90, 90, 230, 200);
+  // profile (not to scale, excluded)
+  c.width(1.2).rect(310, 36, 249, 244);
+  c.text("F2", 10, 318, 262, "PROFILE VIEW");
+  c.text("F1", 8, 318, 250, "Not to scale. Excluded from calibration.");
+  c.line(330, 90, 540, 190);
+  c.line(330, 90, 540, 90);
+  return { width: w, height: h, content: c };
+}
+
+function largePage(index: number, total: number): PdfPage {
+  const { w, h } = A4;
+  const c = new Content();
+  watermark(c, w, h);
+  banner(c, w, h);
+  c.gray(0).text("F2", 18, 36, h - 70, `Large synthetic document, page ${index + 1} of ${total}`);
+  c.text("F1", 10, 36, h - 90, "Pseudorandom image data. No chart content.");
+  c.image("Im0", 147.5, 200, 300, 300);
+  c.width(1).rect(147.5, 200, 300, 300);
+  return {
+    width: w, height: h, content: c,
+    images: [{ name: "Im0", width: LARGE_IMAGE_SIDE, height: LARGE_IMAGE_SIDE, data: noiseBytes(LARGE_SEED + index * 0x9e3779b1, LARGE_IMAGE_SIDE * LARGE_IMAGE_SIDE) }],
+  };
+}
+
+// ---- calibration -----------------------------------------------------------------------------
+
+function calibration(o: {
+  assetSha256: string; edition: string; frame: string; matrix: Matrix; chartClass: string; maxResidualMeters: number;
+  refs: [number, number][]; check: [number, number]; checkOffset: { lat: number; lon: number }; region: [number, number][];
+}): CalibrationDoc {
+  const geo = (p: [number, number]) => {
+    const g = applyMatrix(o.matrix, p[0], p[1]);
+    return { lat: round(g.lat, 6), lon: round(g.lon, 6) };
+  };
+  const cg = geo(o.check);
+  const checkGeo = { lat: round(cg.lat + o.checkOffset.lat, 6), lon: round(cg.lon + o.checkOffset.lon, 6) };
+  return {
+    schemaVersion: "1.0", assetSha256: o.assetSha256, edition: o.edition, page: 1, frame: o.frame, origin: "manual",
+    transform: { kind: "affine", matrix: o.matrix },
+    referencePoints: o.refs.map((p) => ({ page: p, geo: geo(p) })),
+    checkPoints: [{ page: o.check, geo: checkGeo, residualMeters: round(distanceMeters(applyMatrix(o.matrix, o.check[0], o.check[1]), checkGeo), 2) }],
+    validity: { regionPage: o.region, chartClass: o.chartClass, maxResidualMeters: o.maxResidualMeters, result: "valid", validatedAt: GENERATED_AT },
+  };
+}
+
+// ---- fixtures --------------------------------------------------------------------------------
+
+const RASTER = { width: 1024, height: 768 };
+// lat = -50.00 - 0.12*y, lon = 120.00 + 0.14*x: open ocean, not at any airport. About 17 m per pixel, near-square pixels at this latitude.
+const RASTER_MATRIX: Matrix = [0, -0.12, -50.0, 0.14, 0, 120.0];
+// lat = -50.20 - 0.10*y, lon = 121.00 + 0.1105*x over the A4 page: about 13 m per point, near-square points.
+const PLATE_MATRIX: Matrix = [0, -0.1, -50.2, 0.1105, 0, 121.0];
+
+function rasterFixture(): FixtureFile {
+  const { width: W, height: H } = RASTER;
+  const cv = new Canvas(W, H, 0);
+  for (let x = 0; x < W; x += 64) cv.rect(x, 0, 1, H, 1);
+  for (let y = 0; y < H; y += 64) cv.rect(0, y, W, 1, 1);
+  cv.frame(Math.round(W * 0.05), Math.round(H * 0.05), Math.round(W * 0.9), Math.round(H * 0.9), 2, 2);
+  cv.rect(452, 380, 120, 12, 3);
+  cv.line(512, 386, 800, 640, 2);
+  const px = (p: [number, number]): [number, number] => [Math.round(p[0] * W), Math.round(p[1] * H)];
+  const refs: [number, number][] = [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]];
+  for (const r of refs) cv.cross(...px(r), 14, 4);
+  cv.cross(...px([0.5, 0.5]), 14, 5);
+  const label = SYNTHETIC_LABEL.replace(" - ", "  ");
+  // banners stay above the 5% validity frame so the whole frame is visible
+  cv.rect(0, 0, W, 32, 2);
+  cv.text(16, 5, 3, label, 0);
+  cv.rect(0, H - 32, W, 32, 2);
+  cv.text(16, H - 27, 3, label, 0);
+  const data = encodePng(cv.toImage(
+    [[250, 250, 245], [215, 215, 210], [40, 40, 40], [90, 130, 190], [200, 40, 40], [30, 90, 200]],
+    { Title: "SimPlate synthetic calibrated raster", Comment: SYNTHETIC_LABEL, Software: "SimPlate tools/fixtures" },
+  ));
+  const catalog = catalogDoc({
+    chartId: "fx_raster_cal_01", family: "other", title: "Calibrated raster", edition: "synthetic-1",
+    effectiveFrom: "2026-01-01", rights: GENERATED_RIGHTS, ingestId: "ing_fixture_raster", asset: { data, pages: 1 },
+  });
+  const cal = calibration({
+    assetSha256: sha256Hex(data), edition: "synthetic-1", frame: "raster", matrix: RASTER_MATRIX, chartClass: "synthetic_raster", maxResidualMeters: 25,
+    refs, check: [0.5, 0.5], checkOffset: { lat: 0, lon: 0.00002 },
+    region: [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]],
+  });
+  return {
+    id: "fx-calibrated-raster", kind: "calibrated_raster", path: "raster/calibrated-raster.png", committed: true, mediaType: "image/png", data,
+    width: W, height: H, notes: "Indexed PNG with a graticule, four reference crosses and one check cross. Placed in open ocean, not at an airport.",
+    rights: GENERATED_RIGHTS, catalog, calibrations: [cal],
+    regions: [{ name: "raster", kind: "raster", rectPage: [0.05, 0.05, 0.95, 0.95], calibrated: true }],
+  };
+}
+
+function multiInsetFixture(): FixtureFile {
+  const data = buildPdf({ title: "SYNTHETIC FIXTURE: multi-inset plate", subject: SYNTHETIC_LABEL, pages: [multiInsetPage()] });
+  const n = (x: number, yTop: number): [number, number] => [round(x / A4.w, 6), round(yTop / A4.h, 6)];
+  const { x0, y0, x1, y1 } = PLAN_RECT_PT;
+  const region = [n(x0, y0), n(x1, y0), n(x1, y1), n(x0, y1)];
+  const cal = calibration({
+    assetSha256: sha256Hex(data), edition: "2026-A", frame: "plan", matrix: PLATE_MATRIX, chartClass: "synthetic_plan_with_insets", maxResidualMeters: 30,
+    refs: [n(60, 60), n(535, 60), n(535, 518), n(60, 518)], check: n(297.5, 289), checkOffset: { lat: 0.00001, lon: 0 }, region,
+  });
+  const rect = (a: [number, number], b: [number, number]): [number, number, number, number] => [a[0], a[1], b[0], b[1]];
+  return {
+    id: "fx-multi-inset-plate", kind: "multi_inset_plate", path: "plates/multi-inset-plate.pdf", committed: true, mediaType: "application/pdf", data, pages: 1,
+    notes: "One A4 page: a calibrated plan view, an airport diagram inset and a profile. Only the plan view is calibrated.",
+    rights: GENERATED_RIGHTS,
+    catalog: catalogDoc({
+      chartId: "fx_ypph_rnp_03", airport: "YPPH", family: "terminal", title: "RNP RWY 03", procedure: { type: "approach", identifier: "RNP", runway: "03" },
+      edition: "2026-A", effectiveFrom: "2026-11-05", effectiveTo: "2027-02-04", rights: GENERATED_RIGHTS, ingestId: "ing_fixture_inset", asset: { data, pages: 1 },
+    }),
+    calibrations: [cal],
+    regions: [
+      { name: "plan", kind: "plan", rectPage: rect(n(x0, y0), n(x1, y1)), calibrated: true },
+      { name: "airport diagram", kind: "inset", rectPage: rect(n(36, 842 - 280), n(290, 842 - 36)), calibrated: false },
+      { name: "profile", kind: "profile", rectPage: rect(n(310, 842 - 280), n(559, 842 - 36)), calibrated: false },
+    ],
+  };
+}
+
+function variantFixture(variant: "Y" | "Z"): FixtureFile {
+  const v = variant.toLowerCase();
+  const data = buildPdf({
+    title: `SYNTHETIC FIXTURE: YMML ILS ${variant} RWY 16R`, subject: SYNTHETIC_LABEL,
+    pages: [platePage({ airport: "YMML", procedure: `ILS ${variant} RWY 16R`, edition: "2026-A", minima: variant === "Y" ? "DA 250 FT" : "DA 270 FT", runwayLabel: "RWY 16R", shift: variant === "Y" ? 0 : 24 })],
+  });
+  const rights = variant === "Y" ? GENERATED_RIGHTS : PRIVATE_IMPORT_RIGHTS;
+  return {
+    id: `fx-variant-ymml-ils-16r-${v}`, kind: "same_name_variant", path: `plates/variants/ymml-ils-rwy-16r-${v}.pdf`, committed: true,
+    mediaType: "application/pdf", data, pages: 1, group: "same-name:ymml-ils-16r",
+    notes: `Same airport, runway, title and edition as the other variant. Differs only in variant ${variant} and its minima.${variant === "Z" ? " Rights simulate a private import with every action denied." : ""}`,
+    rights,
+    catalog: catalogDoc({
+      chartId: `fx_ymml_ils_16r_${v}`, airport: "YMML", family: "terminal", title: "ILS RWY 16R",
+      procedure: { type: "approach", identifier: "ILS", runway: "16R", variant }, edition: "2026-A", effectiveFrom: "2026-11-05", effectiveTo: "2027-02-04",
+      rights, ingestId: `ing_fixture_var_${v}`, asset: { data, pages: 1 },
+    }),
+  };
+}
+
+function editionFixture(edition: "2026-A" | "2026-B"): FixtureFile {
+  const a = edition === "2026-A";
+  const data = buildPdf({
+    title: `SYNTHETIC FIXTURE: YSSY ILS RWY 34L edition ${edition}`, subject: SYNTHETIC_LABEL,
+    pages: [platePage({ airport: "YSSY", procedure: "ILS RWY 34L", edition, minima: a ? "DA 250 FT" : "DA 260 FT", runwayLabel: "RWY 34L", shift: a ? 0 : 12 })],
+  });
+  return {
+    id: `fx-edition-yssy-ils-34l-${a ? "a" : "b"}`, kind: "edition", path: `plates/editions/yssy-ils-rwy-34l-${edition}.pdf`, committed: true,
+    mediaType: "application/pdf", data, pages: 1, group: "editions:yssy-ils-34l",
+    notes: a ? "Edition 2026-A of one chart." : "Edition 2026-B of the same chart. Minima and fix positions differ from edition 2026-A.",
+    rights: GENERATED_RIGHTS,
+    catalog: catalogDoc({
+      chartId: "fx_yssy_ils_34l", airport: "YSSY", family: "terminal", title: "ILS RWY 34L", procedure: { type: "approach", identifier: "ILS", runway: "34L" },
+      edition, effectiveFrom: a ? "2026-11-05" : "2027-02-05", effectiveTo: a ? "2027-02-04" : "2027-04-01", rights: GENERATED_RIGHTS,
+      ingestId: `ing_fixture_ed_${a ? "a" : "b"}`, asset: { data, pages: 1 },
+    }),
+  };
+}
+
+function largeFixture(): FixtureFile {
+  const pages = Array.from({ length: LARGE_PAGES }, (_, i) => largePage(i, LARGE_PAGES));
+  const data = buildPdf({ title: "SYNTHETIC FIXTURE: large document", subject: SYNTHETIC_LABEL, pages });
+  return {
+    id: "fx-large-pdf", kind: "large_pdf", path: "generated/large-synthetic-240p.pdf", committed: false, mediaType: "application/pdf", data, pages: LARGE_PAGES,
+    seed: LARGE_SEED, notes: "240 pages, each with one 400x400 pseudorandom 8-bit image. Incompressible by design. Regenerated on demand, not committed.",
+    rights: GENERATED_RIGHTS,
+    catalog: catalogDoc({
+      chartId: "fx_large_pdf_01", family: "other", title: "Large PDF", edition: "synthetic-1", effectiveFrom: "2026-01-01",
+      rights: GENERATED_RIGHTS, ingestId: "ing_fixture_large", asset: { data, pages: LARGE_PAGES },
+    }),
+  };
+}
+
+export function buildFixtureFiles(opts: { includeLarge: boolean }): FixtureFile[] {
+  return [
+    ...(opts.includeLarge ? [largeFixture()] : []),
+    rasterFixture(), multiInsetFixture(), variantFixture("Y"), variantFixture("Z"), editionFixture("2026-A"), editionFixture("2026-B"),
+  ];
+}

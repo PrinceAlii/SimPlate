@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "flightId": "flt_000001",
+  "title": "YSSY to YMML",
+  "route": {
+    "source": "simbrief",
+    "importedAt": "2026-12-30T00:00:00Z",
+    "airacCycle": "2613",
+    "departure": "YSSY",
+    "destination": "YMML",
+    "alternates": [
+      "YMAV"
+    ],
+    "waypoints": [
+      {
+        "ident": "RIC",
+        "lat": -33.6,
+        "lon": 150.7
+      }
+    ]
+  },
+  "cycles": {
+    "route": "2613",
+    "chart": "2026-A",
+    "simulator": "2612"
+  },
+  "phase": "preflight",
+  "choices": {
+    "departureRunway": {
+      "value": "34L",
+      "rev": 2,
+      "at": "2026-12-30T00:10:00Z",
+      "history": [
+        {
+          "value": "16R",
+          "rev": 1,
+          "at": "2026-12-30T00:05:00Z"
+        }
+      ]
+    }
+  },
+  "pins": [
+    {
+      "phase": "approach",
+      "slotLabel": "ILS RWY 16",
+      "linkState": "unlinked"
+    }
+  ],
+  "notes": "",
+  "openPlate": {
+    "chartId": "chart_0001",
+    "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "page": 1
+  }
+}

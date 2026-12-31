@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/rights.schema.json",
+  "title": "Asset permissions",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "host": { "$ref": "common.schema.json#/$defs/allowDeny" },
+    "offlineDownload": { "$ref": "common.schema.json#/$defs/allowDeny" },
+    "transfer": { "$ref": "common.schema.json#/$defs/allowDeny" },
+    "transform": { "$ref": "common.schema.json#/$defs/allowDeny" },
+    "export": { "$ref": "common.schema.json#/$defs/allowDeny" },
+    "sourceRef": { "type": "string", "minLength": 1 },
+    "reviewedOn": { "type": "string", "format": "date" }
+  },
+  "required": ["schemaVersion", "host", "offlineDownload", "transfer", "transform", "export", "sourceRef", "reviewedOn"],
+  "additionalProperties": false
+}

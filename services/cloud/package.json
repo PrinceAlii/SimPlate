@@ -1,0 +1,20 @@
+{
+  "name": "@simplate/cloud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "dev": "wrangler dev --env dev",
+    "types": "wrangler types --env-interface Env"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "@vitest/mocker": "4.1.12",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.0",
+    "wrangler": "4.177.0"
+  }
+}

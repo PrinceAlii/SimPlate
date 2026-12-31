@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/errors.schema.json",
+  "title": "Error state",
+  "description": "Code and remedy key only. Clients map both to authored strings. No message text, provider payload or stack trace crosses this contract.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "code": {
+      "enum": [
+        "unsupported_schema_version", "invite_expired", "invite_used", "device_not_approved",
+        "device_revoked", "bridge_unreachable", "bridge_certificate_mismatch", "simulator_disconnected",
+        "simulator_paused", "telemetry_stale", "permission_denied", "firewall_blocked",
+        "asset_missing", "asset_hash_mismatch", "asset_rights_denied", "pack_update_failed",
+        "storage_quota_exceeded", "storage_evicted", "calibration_invalid", "calibration_edition_mismatch",
+        "match_service_unavailable", "match_result_invalid", "provider_unavailable", "provider_stale",
+        "sync_account_mismatch", "sync_conflict", "sync_offline", "rate_limited", "internal"
+      ]
+    },
+    "remedy": {
+      "enum": ["retry", "open_settings", "repair_pairing", "pair_again", "locate_pdf", "import_pdf",
+               "link_manually", "free_storage", "redownload", "sign_in", "contact_support", "none"]
+    },
+    "supportRef": { "type": "string", "pattern": "^[A-Z0-9]{8}$" }
+  },
+  "required": ["schemaVersion", "code", "remedy"],
+  "additionalProperties": false
+}

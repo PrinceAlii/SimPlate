@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "host": "allow",
+  "offlineDownload": "allow",
+  "transfer": "deny",
+  "transform": "allow",
+  "export": "allow",
+  "sourceRef": "fixture:synthetic",
+  "reviewedOn": "2026-12-30"
+}

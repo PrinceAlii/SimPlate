@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "sessionId": "sess_0001",
+  "seq": 12,
+  "bridgeTime": "2026-12-30T10:00:00Z",
+  "simTime": "2026-12-30T01:00:00Z",
+  "simulator": "msfs2024",
+  "state": "live",
+  "position": {
+    "lat": -33.9461,
+    "lon": 151.1772,
+    "altitudeFtMsl": 1500,
+    "headingDegTrue": 340,
+    "trackDegTrue": 338,
+    "groundSpeedKt": 120,
+    "verticalSpeedFpm": -700
+  },
+  "event": "teleport",
+  "full": true
+}

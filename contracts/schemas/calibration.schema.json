@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/calibration.schema.json",
+  "title": "Chart calibration",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "assetSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "edition": { "type": "string" },
+    "page": { "type": "integer", "minimum": 1 },
+    "frame": { "type": "string" },
+    "origin": { "enum": ["provider", "manual"] },
+    "transform": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["affine", "projective"] },
+        "matrix": { "type": "array", "items": { "type": "number" }, "minItems": 6, "maxItems": 9 }
+      },
+      "required": ["kind", "matrix"], "additionalProperties": false
+    },
+    "referencePoints": {
+      "type": "array", "minItems": 4,
+      "items": {
+        "type": "object",
+        "properties": { "page": { "$ref": "common.schema.json#/$defs/normPoint" }, "geo": { "$ref": "common.schema.json#/$defs/geoPoint" } },
+        "required": ["page", "geo"], "additionalProperties": false
+      }
+    },
+    "checkPoints": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": { "$ref": "common.schema.json#/$defs/normPoint" },
+          "geo": { "$ref": "common.schema.json#/$defs/geoPoint" },
+          "residualMeters": { "type": "number", "minimum": 0 }
+        },
+        "required": ["page", "geo", "residualMeters"], "additionalProperties": false
+      }
+    },
+    "validity": {
+      "type": "object",
+      "properties": {
+        "regionPage": { "type": "array", "minItems": 4, "items": { "$ref": "common.schema.json#/$defs/normPoint" } },
+        "chartClass": { "type": "string" },
+        "maxResidualMeters": { "type": "number", "exclusiveMinimum": 0 },
+        "result": { "enum": ["valid", "invalid"] },
+        "validatedAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+      },
+      "required": ["regionPage", "chartClass", "maxResidualMeters", "result", "validatedAt"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "assetSha256", "edition", "page", "origin", "transform", "validity"],
+  "allOf": [
+    { "if": { "properties": { "origin": { "const": "manual" } } },
+      "then": { "required": ["referencePoints", "checkPoints"] } }
+  ],
+  "additionalProperties": false
+}

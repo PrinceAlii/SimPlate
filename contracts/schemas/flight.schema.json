@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/flight.schema.json",
+  "title": "Flight",
+  "type": "object",
+  "$defs": {
+    "choice": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" },
+        "rev": { "type": "integer", "minimum": 0 },
+        "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "string" }, "rev": { "type": "integer", "minimum": 0 },
+              "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+              "restoredFromRev": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["value", "rev", "at"], "additionalProperties": false
+          }
+        }
+      },
+      "required": ["value", "rev", "at"], "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "flightId": { "$ref": "common.schema.json#/$defs/id" },
+    "title": { "type": "string" },
+    "route": {
+      "type": "object",
+      "properties": {
+        "source": { "enum": ["simbrief", "pln", "manual", "pack"] },
+        "importedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "airacCycle": { "type": "string", "pattern": "^[0-9]{4}$" },
+        "departure": { "$ref": "common.schema.json#/$defs/icao" },
+        "destination": { "$ref": "common.schema.json#/$defs/icao" },
+        "alternates": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/icao" } },
+        "waypoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ident": { "type": "string" },
+              "lat": { "$ref": "common.schema.json#/$defs/latitude" },
+              "lon": { "$ref": "common.schema.json#/$defs/longitude" }
+            },
+            "required": ["ident", "lat", "lon"], "additionalProperties": false
+          }
+        }
+      },
+      "required": ["source", "departure", "destination"], "additionalProperties": false
+    },
+    "cycles": {
+      "type": "object",
+      "properties": { "route": { "type": "string" }, "chart": { "type": "string" }, "simulator": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "phase": { "enum": ["preflight", "taxi", "departure", "enroute", "arrival", "approach", "landing", "parking"] },
+    "choices": {
+      "type": "object",
+      "properties": {
+        "departureRunway": { "$ref": "#/$defs/choice" },
+        "departureProcedure": { "$ref": "#/$defs/choice" },
+        "arrivalRunway": { "$ref": "#/$defs/choice" },
+        "arrivalProcedure": { "$ref": "#/$defs/choice" },
+        "approach": { "$ref": "#/$defs/choice" }
+      },
+      "additionalProperties": false
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "phase": { "type": "string" },
+          "slotLabel": { "type": "string", "minLength": 1 },
+          "chartId": { "$ref": "common.schema.json#/$defs/id" },
+          "linkState": { "enum": ["linked", "unlinked", "suggested"] },
+          "suggestedChartIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }
+        },
+        "required": ["phase", "slotLabel", "linkState"], "additionalProperties": false
+      }
+    },
+    "notes": { "type": "string" },
+    "openPlate": {
+      "type": "object",
+      "properties": { "chartId": { "$ref": "common.schema.json#/$defs/id" }, "assetSha256": { "$ref": "common.schema.json#/$defs/sha256" }, "page": { "type": "integer", "minimum": 1 } },
+      "required": ["chartId", "page"], "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "flightId", "route", "phase"],
+  "additionalProperties": false,
+  "$comment": "Viewport and layout are per device and live in the device record, not here."
+}

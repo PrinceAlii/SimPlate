@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "packId": "pack_000001",
+  "revision": 3,
+  "flightId": "flt_000001",
+  "groups": {
+    "charts": {
+      "files": [
+        {
+          "path": "a.pdf",
+          "sha256": "xyz",
+          "bytes": 1
+        }
+      ]
+    }
+  },
+  "readiness": {
+    "charts": "ready",
+    "basemap": "not_selected"
+  }
+}

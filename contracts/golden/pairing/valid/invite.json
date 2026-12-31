@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "invite",
+  "inviteId": "inv_000001",
+  "nonce": "nnnnnnnnnnnnnnnnnnnnnnnn",
+  "expiresAt": "2026-12-30T10:05:00Z",
+  "singleUse": true,
+  "bridgeFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "lanEndpoint": "192.168.1.20:8443"
+}

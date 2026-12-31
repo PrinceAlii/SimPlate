@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/annotation.schema.json",
+  "title": "Annotation operation",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "opId": { "$ref": "common.schema.json#/$defs/id" },
+    "clientOpId": { "$ref": "common.schema.json#/$defs/id" },
+    "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+    "flightId": { "$ref": "common.schema.json#/$defs/id" },
+    "setId": { "$ref": "common.schema.json#/$defs/id" },
+    "assetSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "edition": { "type": "string" },
+    "page": { "type": "integer", "minimum": 1 },
+    "frame": { "type": "string" },
+    "crop": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+    "rotation": { "enum": [0, 90, 180, 270] },
+    "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "op": { "enum": ["add", "remove", "update"] },
+    "targetId": { "$ref": "common.schema.json#/$defs/id" },
+    "element": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["pen", "highlight", "line", "arrow", "circle", "rect", "label", "pin"] },
+        "points": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/normPoint" } },
+        "text": { "type": "string", "maxLength": 500 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "width": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "required": ["kind"], "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "opId", "clientOpId", "deviceId", "flightId", "setId", "assetSha256", "edition", "page", "rotation", "at", "op"],
+  "allOf": [
+    { "if": { "properties": { "op": { "enum": ["add", "update"] } } }, "then": { "required": ["element"] } },
+    { "if": { "properties": { "op": { "enum": ["remove", "update"] } } }, "then": { "required": ["targetId"] } }
+  ],
+  "additionalProperties": false,
+  "$comment": "remove is a tombstone. Retried ops reuse clientOpId and are deduplicated."
+}

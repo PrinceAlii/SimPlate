@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/common.schema.json",
+  "title": "Common definitions",
+  "$defs": {
+    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{6,64}$" },
+    "icao": { "type": "string", "pattern": "^[A-Z]{4}$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+    "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "normPoint": {
+      "type": "array", "prefixItems": [{ "$ref": "#/$defs/unit" }, { "$ref": "#/$defs/unit" }],
+      "items": false, "minItems": 2, "maxItems": 2
+    },
+    "allowDeny": { "enum": ["allow", "deny"] },
+    "geoPoint": {
+      "type": "object",
+      "properties": { "lat": { "$ref": "#/$defs/latitude" }, "lon": { "$ref": "#/$defs/longitude" } },
+      "required": ["lat", "lon"], "additionalProperties": false
+    },
+    "geoPolygon": {
+      "type": "array", "minItems": 4, "items": { "$ref": "#/$defs/geoPoint" }
+    }
+  }
+}
