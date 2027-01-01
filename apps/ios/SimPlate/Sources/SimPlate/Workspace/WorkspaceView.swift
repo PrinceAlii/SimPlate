@@ -8,6 +8,7 @@ struct WorkspaceView: View {
     @State private var isLibraryPresented = false
     @State private var isImportErrorPresented = false
     @State private var associationEditorChart: LocalChart?
+    @StateObject private var coordinatePreview = ChartCoordinatePreviewModel()
 
     var body: some View {
         NavigationStack {
@@ -118,22 +119,36 @@ struct WorkspaceView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let chart = model.selectedChart, let url = model.selectedChartURL {
-                ChartReaderView(
-                    url: url,
-                    position: model.readerPosition,
-                    onPositionChange: { position in
-                        model.save(position: position, for: chart.id)
-                    },
-                    annotationForPage: { pageIndex in
-                        model.annotation(for: pageIndex, chartID: chart.id)
-                    },
-                    onAnnotationChange: { pageIndex, data in
-                        model.save(annotation: data, for: pageIndex, chartID: chart.id)
-                    },
-                    header: isIPad ? ChartReaderHeader(title: chart.displayName, source: "Imported PDF") : nil
-                )
-                .id(chart.id)
-                .accessibilityIdentifier("active-plate-reader")
+                let previewIsOpen = isIPad && coordinatePreview.isOpen && coordinatePreview.chartID == chart.id
+                VStack(spacing: 0) {
+                    if previewIsOpen {
+                        ChartCoordinatePreviewPanel(
+                            model: coordinatePreview,
+                            pageNumber: model.currentPageNumber,
+                            onClose: { coordinatePreview.close() }
+                        )
+                        Divider()
+                    }
+                    ChartReaderView(
+                        url: url,
+                        position: model.readerPosition,
+                        onPositionChange: { position in
+                            model.save(position: position, for: chart.id)
+                        },
+                        annotationForPage: { pageIndex in
+                            model.annotation(for: pageIndex, chartID: chart.id)
+                        },
+                        onAnnotationChange: { pageIndex, data in
+                            model.save(annotation: data, for: pageIndex, chartID: chart.id)
+                        },
+                        header: isIPad ? ChartReaderHeader(title: chart.displayName, source: "Imported PDF") : nil,
+                        snapshot: previewIsOpen ? coordinatePreview.snapshot : nil,
+                        previewMarker: previewIsOpen ? coordinatePreview.readerMarker : nil,
+                        onCoordinatePreview: isIPad ? { openCoordinatePreview(for: chart) } : nil
+                    )
+                    .id(chart.id)
+                    .accessibilityIdentifier("active-plate-reader")
+                }
             } else if model.selectedChart != nil {
                 ProgressView("Opening plate")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -148,6 +163,14 @@ struct WorkspaceView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
+        .onChange(of: model.selectedChartID) { _, _ in coordinatePreview.close() }
+    }
+
+    private func openCoordinatePreview(for chart: LocalChart) {
+        guard !(coordinatePreview.isOpen && coordinatePreview.chartID == chart.id) else { return }
+        Task {
+            await coordinatePreview.open(chart: chart, pageNumber: model.currentPageNumber, workspace: model)
+        }
     }
 
     private var librarySheet: some View {

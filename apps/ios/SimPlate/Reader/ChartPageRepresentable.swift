@@ -1,5 +1,6 @@
 import PDFKit
 import PencilKit
+import SimPlateCore
 import SwiftUI
 
 enum ChartInkTool {
@@ -27,6 +28,7 @@ struct ChartPageRepresentable: UIViewRepresentable {
     let rotateRequest: Int
     let markup: Bool
     let notesVisible: Bool
+    let previewMarker: ChartReaderPreviewMarker?
     let tool: ChartInkTool
     let undoRequest: Int
     let redoRequest: Int
@@ -54,6 +56,7 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
     private let image = ChartPDFPageView()
     private let canvas = ChartCanvas()
     private let inkPreview = UIImageView()
+    private let previewMarkerView = ChartPreviewMarkerView()
     private var configuration: ChartPageRepresentable?
     private var loadedPageIndex: Int?
     private var pendingPosition: ChartReaderPosition?
@@ -78,6 +81,8 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         pageSurface.addSubview(image)
         pageSurface.addSubview(inkPreview)
         pageSurface.addSubview(canvas)
+        pageSurface.addSubview(previewMarkerView)
+        previewMarkerView.isHidden = true
         inkPreview.isUserInteractionEnabled = false
         inkPreview.accessibilityElementsHidden = true
         addSubview(paper)
@@ -124,7 +129,37 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         if let previous, previous.redoRequest != newConfiguration.redoRequest {
             canvas.undoManager?.redo()
         }
+        refreshPreviewMarker()
         reportHistory()
+    }
+
+    /// Shows the marker only on its own page and only when the page surface has the size the
+    /// calibration geometry was built from. Otherwise nothing is drawn.
+    private func refreshPreviewMarker() {
+        guard let marker = configuration?.previewMarker,
+              marker.pageIndex == loadedPageIndex,
+              abs(pageSurface.bounds.width - marker.geometry.cropWidth) < 0.01,
+              abs(pageSurface.bounds.height - marker.geometry.cropHeight) < 0.01,
+              marker.geometry.normalizedPoint(
+                surfaceX: marker.geometry.surfacePoint(for: marker.point).x,
+                surfaceY: marker.geometry.surfacePoint(for: marker.point).y
+              ) != nil else {
+            previewMarkerView.isHidden = true
+            return
+        }
+        let surface = marker.geometry.surfacePoint(for: marker.point)
+        previewMarkerView.center = CGPoint(x: surface.x, y: surface.y)
+        previewMarkerView.accessibilityLabel = marker.accessibilityLabel
+        previewMarkerView.isHidden = false
+        updatePreviewMarkerTransform()
+    }
+
+    /// The marker lives on the page surface, so the surface rotation and the scroll view zoom would turn
+    /// and scale it. Undo both to keep it upright and at a constant size.
+    private func updatePreviewMarkerTransform() {
+        guard zoomScale > 0 else { return }
+        previewMarkerView.transform = CGAffineTransform(rotationAngle: -CGFloat(rotation) * .pi / 2)
+            .scaledBy(x: 1 / zoomScale, y: 1 / zoomScale)
     }
 
     private func loadPage(_ newConfiguration: ChartPageRepresentable) {
@@ -175,7 +210,9 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
-        if scrollView === self, !isLayingOutPage { centerPaper() }
+        guard scrollView === self else { return }
+        updatePreviewMarkerTransform()
+        if !isLayingOutPage { centerPaper() }
     }
 
     func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
@@ -220,6 +257,7 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         pageSurface.center = CGPoint(x: rotatedSize.width / 2, y: rotatedSize.height / 2)
         pageSurface.transform = CGAffineTransform(rotationAngle: CGFloat(rotation) * .pi / 2)
         contentSize = rotatedSize
+        updatePreviewMarkerTransform()
     }
 
     private func updateInkPreview(for drawing: PKDrawing) {
@@ -262,6 +300,7 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
             x: min(max(targetX, -contentInset.left), contentSize.width + contentInset.right - bounds.width),
             y: min(max(targetY, -contentInset.top), contentSize.height + contentInset.bottom - bounds.height)
         )
+        updatePreviewMarkerTransform()
     }
 
     private func currentPosition(viewSize: CGSize) -> ChartReaderPosition? {
@@ -296,6 +335,68 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
                 self?.canvas.undoManager?.canRedo == true
             )
         }
+    }
+}
+
+/// A diamond with crosshair ticks and a text tag. The shape and tag, not only the color, separate a
+/// preview from the chart's own symbols and from any future aircraft symbol.
+private final class ChartPreviewMarkerView: UIView {
+    private let halo = CAShapeLayer()
+    private let ink = CAShapeLayer()
+    private let badge = UILabel()
+
+    private static let color = UIColor(red: 0.78, green: 0.0, blue: 0.55, alpha: 1)
+
+    init() {
+        super.init(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+        isUserInteractionEnabled = false
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+
+        let c: CGFloat = 22
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: c, y: c - 10))
+        path.addLine(to: CGPoint(x: c + 10, y: c))
+        path.addLine(to: CGPoint(x: c, y: c + 10))
+        path.addLine(to: CGPoint(x: c - 10, y: c))
+        path.close()
+        for (from, to) in [
+            (CGPoint(x: c, y: c - 18), CGPoint(x: c, y: c - 10)),
+            (CGPoint(x: c, y: c + 10), CGPoint(x: c, y: c + 18)),
+            (CGPoint(x: c - 18, y: c), CGPoint(x: c - 10, y: c)),
+            (CGPoint(x: c + 10, y: c), CGPoint(x: c + 18, y: c)),
+        ] {
+            path.move(to: from)
+            path.addLine(to: to)
+        }
+        for layer in [halo, ink] {
+            layer.path = path.cgPath
+            layer.fillColor = nil
+            layer.lineJoin = .round
+            layer.lineCap = .round
+            self.layer.addSublayer(layer)
+        }
+        halo.strokeColor = UIColor.white.cgColor
+        halo.lineWidth = 5
+        ink.strokeColor = Self.color.cgColor
+        ink.lineWidth = 2
+
+        badge.text = "Preview"
+        badge.font = .systemFont(ofSize: 12, weight: .bold)
+        badge.textColor = .white
+        badge.backgroundColor = Self.color
+        badge.textAlignment = .center
+        badge.layer.cornerRadius = 4
+        badge.layer.masksToBounds = true
+        badge.isAccessibilityElement = false
+        badge.sizeToFit()
+        badge.frame = CGRect(x: c + 16, y: c - 24, width: badge.bounds.width + 10, height: 18)
+        addSubview(badge)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 

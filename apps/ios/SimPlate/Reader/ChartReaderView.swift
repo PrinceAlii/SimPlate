@@ -1,4 +1,5 @@
 import PDFKit
+import SimPlateCore
 import SwiftUI
 
 struct ChartReaderPosition: Codable, Equatable, Sendable {
@@ -15,6 +16,27 @@ struct ChartReaderHeader {
     var edition: String? = nil
 }
 
+/// PDF bytes whose SHA-256 was checked against the catalog. While a snapshot is set the reader shows
+/// this document instead of reopening the file, so a marker can only sit on verified pages.
+struct ChartReaderSnapshot: Equatable {
+    let document: PDFDocument
+    let sha256: String
+
+    static func == (lhs: ChartReaderSnapshot, rhs: ChartReaderSnapshot) -> Bool {
+        lhs.document === rhs.document && lhs.sha256 == rhs.sha256
+    }
+}
+
+/// A coordinate preview marker. It is drawn on the page surface, so the reader's zoom and rotation move it
+/// with the chart. It is never an aircraft position.
+struct ChartReaderPreviewMarker: Equatable {
+    /// Zero-based index of the page the marker belongs to.
+    let pageIndex: Int
+    let point: CalibrationPagePoint
+    let geometry: CalibrationPageGeometry
+    let accessibilityLabel: String
+}
+
 struct ChartReaderView: View {
     let url: URL
     let position: ChartReaderPosition?
@@ -22,6 +44,9 @@ struct ChartReaderView: View {
     let annotationForPage: (Int) -> Data?
     let onAnnotationChange: (Int, Data) -> Void
     var header: ChartReaderHeader? = nil
+    var snapshot: ChartReaderSnapshot? = nil
+    var previewMarker: ChartReaderPreviewMarker? = nil
+    var onCoordinatePreview: (() -> Void)? = nil
 
     @State private var document: PDFDocument?
     @State private var loadFailed = false
@@ -58,6 +83,7 @@ struct ChartReaderView: View {
                         rotateRequest: rotateRequest,
                         markup: markup,
                         notesVisible: notesVisible,
+                        previewMarker: showsSnapshot(document) ? previewMarker : nil,
                         tool: tool,
                         undoRequest: undoRequest,
                         redoRequest: redoRequest,
@@ -90,16 +116,29 @@ struct ChartReaderView: View {
                 }
             }
         }
-        .task(id: url) {
+        .task(id: DocumentSource(url: url, snapshot: snapshot)) {
             loadFailed = false
-            document = nil
-            guard let loaded = PDFDocument(url: url), !loaded.isLocked, loaded.pageCount > 0 else {
+            let loaded = snapshot?.document ?? PDFDocument(url: url)
+            guard let loaded, !loaded.isLocked, loaded.pageCount > 0 else {
+                document = nil
                 loadFailed = true
                 return
             }
-            pageIndex = min(max(position?.pageIndex ?? 0, 0), loaded.pageCount - 1)
+            // Switching between the file and a verified snapshot keeps the page on screen. The saved
+            // position and the cached annotations are applied again when the page loads.
+            let requestedPage = document == nil ? (position?.pageIndex ?? 0) : pageIndex
+            pageIndex = min(max(requestedPage, 0), loaded.pageCount - 1)
             document = loaded
         }
+    }
+
+    private struct DocumentSource: Equatable {
+        let url: URL
+        let snapshot: ChartReaderSnapshot?
+    }
+
+    private func showsSnapshot(_ document: PDFDocument) -> Bool {
+        snapshot?.document === document
     }
 
     private var headerBackground: Color { Color(uiColor: .systemBackground) }
@@ -166,6 +205,11 @@ struct ChartReaderView: View {
                 }
                 Button(action: toggleNotes) {
                     Label(notesVisible ? "Hide annotations" : "Show annotations", systemImage: notesVisible ? "eye.slash" : "eye")
+                }
+                if let onCoordinatePreview {
+                    Button(action: onCoordinatePreview) {
+                        Label("Coordinate preview", systemImage: "scope")
+                    }
                 }
             } label: {
                 Image(systemName: "ellipsis")
