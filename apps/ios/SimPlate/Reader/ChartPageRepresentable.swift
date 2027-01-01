@@ -422,7 +422,7 @@ private final class ChartCanvas: UIView {
     }
 }
 
-private final class ChartPDFPageView: UIView {
+final class ChartPDFPageView: UIView {
     override class var layerClass: AnyClass { CATiledLayer.self }
 
     // CATiledLayer can draw on a background thread. Keep the Core Graphics page

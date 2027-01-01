@@ -8,6 +8,8 @@ struct IPadWorkspaceView<PlateContent: View>: View {
     @State private var isContextPaneVisible = true
     @State private var presentedSheet: IPadSheet?
     @State private var returnToDetailsAfterEdit = false
+    @State private var calibrationRequest: ChartCalibrationRequest?
+    @State private var pendingCalibrationRequest: ChartCalibrationRequest?
 
     private let plateContent: () -> PlateContent
 
@@ -39,10 +41,7 @@ struct IPadWorkspaceView<PlateContent: View>: View {
                         .layoutPriority(1)
                     if showsContextPane && isContextPaneVisible && model.selectedChart != nil {
                         Divider()
-                        ChartContextPane(
-                            chart: model.selectedChart,
-                            onEditProcedureAssociation: editProcedureAssociation
-                        )
+                        contextPane
                             .frame(width: min(max(geometry.size.width * 0.29, 280), 360))
                     }
                 }
@@ -55,13 +54,10 @@ struct IPadWorkspaceView<PlateContent: View>: View {
             .background(Color(uiColor: .systemBackground))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .sheet(item: $presentedSheet) { sheet in
+        .sheet(item: $presentedSheet, onDismiss: presentPendingCalibration) { sheet in
             switch sheet {
             case .details:
-                ChartContextPane(
-                    chart: model.selectedChart,
-                    onEditProcedureAssociation: editProcedureAssociation
-                )
+                contextPane
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
             case .editProcedure(let chart):
@@ -74,6 +70,38 @@ struct IPadWorkspaceView<PlateContent: View>: View {
                 .presentationDragIndicator(.visible)
             }
         }
+        .fullScreenCover(item: $calibrationRequest) { request in
+            ChartCalibrationEditorView(workspace: model, request: request) {
+                calibrationRequest = nil
+            }
+        }
+    }
+
+    private var contextPane: some View {
+        ChartContextPane(
+            chart: model.selectedChart,
+            onEditProcedureAssociation: editProcedureAssociation,
+            calibrations: model.selectedChartID.flatMap { model.calibrationSummaries[$0] } ?? [],
+            calibrationPage: model.currentPageNumber,
+            onCalibrate: beginCalibration
+        )
+    }
+
+    private func beginCalibration(for chart: LocalChart) {
+        let request = ChartCalibrationRequest(chart: chart, pageNumber: model.currentPageNumber)
+        if presentedSheet != nil {
+            // Present the editor once the details sheet has finished dismissing.
+            pendingCalibrationRequest = request
+            presentedSheet = nil
+        } else {
+            calibrationRequest = request
+        }
+    }
+
+    private func presentPendingCalibration() {
+        guard let request = pendingCalibrationRequest else { return }
+        pendingCalibrationRequest = nil
+        calibrationRequest = request
     }
 
     private func workspaceHeader(showsContextPane: Bool) -> some View {

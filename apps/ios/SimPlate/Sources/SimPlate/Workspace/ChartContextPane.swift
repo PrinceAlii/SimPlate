@@ -3,6 +3,10 @@ import SwiftUI
 struct ChartContextPane: View {
     let chart: LocalChart?
     var onEditProcedureAssociation: ((LocalChart) -> Void)? = nil
+    var calibrations: [ChartCalibrationSummary] = []
+    /// One-based page that the calibration action applies to.
+    var calibrationPage = 1
+    var onCalibrate: ((LocalChart) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -40,6 +44,10 @@ struct ChartContextPane: View {
                 }
 
                 procedureAssociationRow(for: chart)
+
+                if onCalibrate != nil {
+                    calibrationRow(for: chart)
+                }
 
                 detailRow("Size", value: chart.byteCount.formatted(.byteCount(style: .file)))
                 detailRow("Imported", value: chart.importedAt.formatted(date: .abbreviated, time: .shortened))
@@ -97,6 +105,67 @@ struct ChartContextPane: View {
             .accessibilityHint("Choose the airport and procedure for this plate")
         } else {
             detailRow("Procedure", value: value)
+        }
+    }
+
+    private func calibrationRow(for chart: LocalChart) -> some View {
+        let canCalibrate = chart.sha256 != nil
+        let hasCurrentPage = calibrations.contains { $0.page == calibrationPage }
+        let actionLabel = hasCurrentPage ? "Recalibrate page \(calibrationPage)" : "Calibrate page \(calibrationPage)"
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Calibration")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            if calibrations.isEmpty {
+                Text("Not calibrated")
+                    .font(.body)
+            } else {
+                ForEach(calibrations) { summary in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Page \(summary.page) · \(summary.edition)")
+                            .font(.body)
+                        Text(statusText(summary.state))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+
+            Button {
+                onCalibrate?(chart)
+            } label: {
+                Text(actionLabel)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.bordered)
+            .disabled(!canCalibrate)
+            .accessibilityHint(canCalibrate ? "Opens the calibration editor" : "The original PDF can’t be verified")
+
+            if !canCalibrate {
+                Text("The original PDF can’t be verified.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func statusText(_ state: ChartCalibrationSummary.State) -> String {
+        switch state {
+        case .valid(let worst, let limit):
+            let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0 ... 1))
+            return "Calibrated. Worst error \(worst.formatted(format)) m, limit \(limit.formatted(format)) m."
+        case .needsReview(.fileChanged):
+            return "Needs review. The PDF no longer matches."
+        case .needsReview(.fitFailed):
+            return "Needs review. The saved points no longer fit."
+        case .needsReview(.regionNotApproved):
+            return "Needs review. The outline isn’t approved."
+        case .needsReview(.unsupportedVersion):
+            return "Needs review. Saved by a newer version."
         }
     }
 

@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import PDFKit
+import SimPlateCore
 
 struct ChartProcedureAssociation: Codable, Hashable, Sendable {
     static let maximumLabelLength = 120
@@ -235,6 +236,69 @@ actor ChartLibraryStore {
         return catalog.charts[index]
     }
 
+    // MARK: Chart calibration
+
+    /// Reads the stored PDF into memory and checks its SHA-256 against the catalog record. The returned
+    /// `Data` is an independent copy, not a file mapping, so replacing or truncating the file afterwards
+    /// can't change the bytes that were hashed and then rendered.
+    func verifiedPDF(for chartID: UUID) throws -> VerifiedChartFile {
+        let chart = try requireRecord(chartID)
+        guard let recorded = chart.sha256?.lowercased(), ChartCalibrationSupport.isSHA256Hex(recorded) else {
+            throw ChartCalibrationError.fileIdentityUnavailable
+        }
+        let url = storedPDFURL(for: chartID)
+        guard fileManager.fileExists(atPath: url.path) else { throw ChartLibraryError.missingPDF }
+        let data = try Data(contentsOf: url, options: [.uncached])
+        let actual = ChartCalibrationSupport.sha256Hex(of: data)
+        guard actual == recorded else { throw ChartCalibrationError.fileChanged }
+        return VerifiedChartFile(data: data, sha256: actual)
+    }
+
+    /// Throws `ChartCalibrationStorageError.inputsUnreadable` when the file exists but can't be read.
+    /// Saving a new calibration is still allowed in that state: the unreadable file is kept as a backup.
+    func calibrationInputs(for chartID: UUID) throws -> [ChartCalibrationInputs] {
+        try requireChart(chartID)
+        switch calibrationFile(for: chartID).load() {
+        case .none: return []
+        case .records(let records): return records
+        case .unreadable: throw ChartCalibrationStorageError.inputsUnreadable
+        }
+    }
+
+    /// Re-fits the stored inputs and reports whether each one still matches the file on this device.
+    func calibrationSummaries(for chartID: UUID) throws -> [ChartCalibrationSummary] {
+        let records = try calibrationInputs(for: chartID)
+        guard !records.isEmpty else { return [] }
+        let verified = try? verifiedPDF(for: chartID)
+        return ChartCalibrationSupport.summaries(for: records, verifiedSHA256: verified?.sha256)
+    }
+
+    /// Verifies the file, the page and the fit again, then replaces the calibration for the same
+    /// revision, edition and page. The previous file stays in place if anything fails.
+    func saveCalibration(_ inputs: ChartCalibrationInputs, for chartID: UUID) throws -> [ChartCalibrationSummary] {
+        let verified = try verifiedPDF(for: chartID)
+        guard inputs.binding.assetSHA256 == verified.sha256 else { throw ChartCalibrationError.fileChanged }
+        guard let document = PDFDocument(data: verified.data) else { throw ChartLibraryError.invalidPDF }
+        _ = try ChartCalibrationPageGate.geometry(for: document, pageNumber: inputs.binding.page)
+        do {
+            _ = try inputs.validated()
+        } catch let error as CalibrationError {
+            throw ChartCalibrationError.invalid(error)
+        } catch ChartCalibrationInputsError.regionNotApproved {
+            throw ChartCalibrationError.regionNotApproved
+        } catch {
+            throw ChartCalibrationError.unsupportedVersion
+        }
+
+        let file = calibrationFile(for: chartID)
+        var records: [ChartCalibrationInputs] = []
+        if case .records(let existing) = file.load() { records = existing }
+        records.removeAll { $0.scopeKey == inputs.scopeKey }
+        records.append(inputs)
+        try file.save(records)
+        return ChartCalibrationSupport.summaries(for: records, verifiedSHA256: verified.sha256)
+    }
+
     func pdfURL(for chartID: UUID) throws -> URL {
         let catalog = try loadCatalog()
         guard catalog.charts.contains(where: { $0.id == chartID }) else {
@@ -323,6 +387,20 @@ actor ChartLibraryStore {
 
     private func storedPDFURL(for chartID: UUID) -> URL {
         directory("Charts").appendingPathComponent("\(chartID.uuidString).pdf", isDirectory: false)
+    }
+
+    private func calibrationFile(for chartID: UUID) -> ChartCalibrationFile {
+        ChartCalibrationFile(
+            url: directory("Calibrations").appendingPathComponent("\(chartID.uuidString).json", isDirectory: false),
+            fileManager: fileManager
+        )
+    }
+
+    private func requireRecord(_ chartID: UUID) throws -> LocalChart {
+        guard let chart = try loadCatalog().charts.first(where: { $0.id == chartID }) else {
+            throw ChartLibraryError.chartNotFound
+        }
+        return chart
     }
 
     private func positionURL(for chartID: UUID) -> URL {

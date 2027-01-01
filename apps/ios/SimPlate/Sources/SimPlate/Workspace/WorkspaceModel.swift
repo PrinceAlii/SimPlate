@@ -1,4 +1,5 @@
 import Foundation
+import SimPlateCore
 import SwiftUI
 
 @MainActor
@@ -8,6 +9,7 @@ final class WorkspaceModel: ObservableObject {
     @Published private(set) var selectedChartURL: URL?
     @Published private(set) var readerPosition: ChartReaderPosition?
     @Published private(set) var annotationCache: [UUID: [Int: Data]] = [:]
+    @Published private(set) var calibrationSummaries: [UUID: [ChartCalibrationSummary]] = [:]
     @Published private(set) var isLoading = true
     @Published private(set) var libraryLoadFailed = false
     @Published private(set) var chartOpenFailed = false
@@ -88,6 +90,30 @@ final class WorkspaceModel: ObservableObject {
         updateChart(updated)
     }
 
+    /// One-based page the reader is showing for the selected chart.
+    var currentPageNumber: Int {
+        let page = (readerPosition?.pageIndex ?? 0) + 1
+        guard let count = selectedChart?.pageCount, count > 0 else { return max(page, 1) }
+        return min(max(page, 1), count)
+    }
+
+    func verifiedPDF(for chartID: UUID) async throws -> VerifiedChartFile {
+        try await store.verifiedPDF(for: chartID)
+    }
+
+    func calibrationInputs(for chartID: UUID) async throws -> [ChartCalibrationInputs] {
+        try await store.calibrationInputs(for: chartID)
+    }
+
+    /// Published calibration state changes only after the store has written the new file.
+    func saveCalibration(_ inputs: ChartCalibrationInputs, for chartID: UUID) async throws {
+        calibrationSummaries[chartID] = try await store.saveCalibration(inputs, for: chartID)
+    }
+
+    func refreshCalibrationSummaries(for chartID: UUID) async {
+        calibrationSummaries[chartID] = (try? await store.calibrationSummaries(for: chartID)) ?? []
+    }
+
     func save(position: ChartReaderPosition, for chartID: UUID) {
         if selectedChartID == chartID { readerPosition = position }
         positionSaveTasks[chartID]?.cancel()
@@ -150,6 +176,7 @@ final class WorkspaceModel: ObservableObject {
             selectedChartURL = url
             readerPosition = position
             annotationCache[chart.id] = ink
+            Task { await refreshCalibrationSummaries(for: chart.id) }
         } catch {
             if generation == openGeneration {
                 chartOpenFailed = true
