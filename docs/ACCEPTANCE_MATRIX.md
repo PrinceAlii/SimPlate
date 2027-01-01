@@ -84,7 +84,7 @@ Needs column: `auto` = can pass on any dev machine. Otherwise the named dependen
 | VC-MATCH-2 | Bedrock ranking validated against candidate IDs, pilot confirmation required | R8.4 | auto (mock) | pending |
 | VC-MATCH-3 | Local vs Bedrock comparison on same corpus | R8.5 | AWS credentials | pending |
 | VC-IOS-1 | Large PDF + live telemetry + Pencil on the oldest supported iPad | R8.7 | physical iPad | pending |
-| VC-CAL-1 | Fit and validation math golden vectors | R9.3 | auto | pending |
+| VC-CAL-1 | Fit and validation math golden vectors | R9.3 | auto | pending | Swift vectors pass for affine and projective fits, independent meter residuals, weak geometry and gated regions. TypeScript parity remains pending. |
 | VC-CAL-2 | Calibration UI flow on both clients | R9.7 | auto + iPad | pending |
 | VC-CAL-3 | At least 20 varied pages evaluated | R9.3 | auto + permitted charts | pending |
 | VC-CAL-4 | Poor fits, invalid scales, replaced editions refuse to plot | R9.4 | auto | pending |

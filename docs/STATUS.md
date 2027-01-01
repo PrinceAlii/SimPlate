@@ -5,7 +5,7 @@
 | 1 Contracts and platform assumptions | in progress | Done: spec, acceptance matrix, decision index, nine schemas and golden suite (1.2), fixtures and labeled corpus (1.3), Swift and C# golden consumers (1.4), support matrix document (1.6). Cloud skeleton: local part done, remote deploy pending credentials (1.5). Open: 1.1 lint and CI, 1.5a, spikes 1.7 to 1.11. No minimum version is tested. |
 | 2 Windows SimBridge | not started | .NET 10 SDK is installed on the dev Mac, so platform-neutral parts can be built and tested here. SimConnect, WPF, tray, installer and runtime checks need a Windows machine with MSFS. |
 | 3 Clients and workspace | in progress | Native iOS target and private PDF workspace started. The iPad has a plate-first split view, collapsible details, and chart shortcuts. Flight and map workspace remain pending. |
-| 4 Catalog, reader, calibration, annotations | in progress | iOS private PDF import, reader and local ink started. Swift local matching and private procedure links are implemented. In-app suggestions, shared annotation operations, and calibration remain pending. |
+| 4 Catalog, reader, calibration, annotations | in progress | iOS private PDF import, reader and local ink started. Swift local matching and private procedure links are implemented. Swift calibration math is implemented. In-app suggestions, shared annotation operations, calibration UI, and overlays remain pending. |
 | 5 Offline packs and browser telemetry | not started | |
 | 6 Remote telemetry and sync | not started | |
 | 7 Providers and catalog operations | not started | |
@@ -32,6 +32,13 @@ Ordered by dependency. Items marked (needs owner) cannot finish without somethin
 ## Handoff log
 
 Newest first. Include the UI and copy review: screens, states and platforms inspected, issues fixed, render checks pending. Each entry: status, changed entry points, run commands, observed results, open assumptions.
+
+### 2027-01-01 Swift chart calibration foundation
+
+- **Status.** Implemented the Swift part of task 4.7. The core fits affine and projective page-to-geographic transforms, validates independent checkpoints in ground meters, and requires an exact asset hash, edition, and page or frame match before coordinate conversion. It refuses points outside the approved plan-view polygon, including inset cutouts. Callers supply acceptance limits. Release limits still depend on the chart evaluation.
+- **Entry points.** `ChartCalibration.swift` in `SimPlateCore` and shared synthetic vectors in `contracts/testdata/calibration/calibration-vectors.synthetic.json`. The matrix uses normalized page coordinates with x increasing right and y down. Contract page numbers are one-based.
+- **Verification.** Ran `swift test --package-path apps/ios/SimPlateCore`, `npm test`, `npm run typecheck`, and `npm run fixtures:check`. The Swift vectors check the fit, meter residuals, binding, weak geometry, and region containment. The independent review reproduced unsafe fits for unrelated control points and a near-collinear control layout and confirmed that the revised implementation rejects both.
+- **UI and copy review.** No user-facing surface changed. Native page/crop conversion and verified file identity at the reader boundary are still required before plotting. TypeScript parity, calibration UI, chart-class evaluation, and telemetry overlays remain pending. The Swift core rejects calibrations that cross the antimeridian.
 
 ### 2026-12-31 Private chart procedure links and Swift matching
 
