@@ -6,7 +6,7 @@ You are the implementation engineer for SimPlate. When the project owner explici
 
 Use Kiro's spec workflow to capture requirements, design, and dependency-ordered implementation tasks. Translate each work package below into tasks with a concrete outcome and a verification method. Keep one coherent full-release specification. Use early integration work to resolve risks while retaining the full release scope. Record material architecture choices and the evidence behind them in the repo so subsequent sessions can resume accurately.
 
-Implement the agreed product through its normal entry points. Separate provider-specific behavior behind adapters. Use synthetic or permitted fixtures for development and verification. Track Australian chart acquisition as a separate deferred provider decision. Continue implementing private imports, catalog contracts, and the chart workspace while that decision is open. Treat each provider's asset permissions as data that controls hosting, offline downloads, transfer, transformation and export.
+Implement the agreed product through its normal entry points. Separate provider-specific behavior behind adapters. Use synthetic or permitted fixtures for development and verification. Track Australian chart acquisition as a separate provider decision that stays deferred for release ([DR-0009](docs/decisions/DR-0009-australian-chart-acquisition.md)). Official DAP PDFs may be used for local testing under Airservices' written permission. Keep them out of Git, bundles and catalogs, and do not host, distribute or build an acquisition adapter. Continue implementing private imports, catalog contracts, and the chart workspace while that decision is open. Treat each provider's asset permissions as data that controls hosting, offline downloads, transfer, transformation and export.
 
 ## Delivery requirements
 
@@ -97,7 +97,7 @@ Plan App Store iOS distribution, HTTPS web deployment and cache updates, signed 
 
 ## Open verification items
 
-Browser direct and connector trust design, the SimConnect adapter runtime, platform minima, relay protocol interoperability and payload visibility, D1 load and restore behavior, provider access terms, App Store acceptance of the proposed sync sign-in options, and actual Cloudflare and Bedrock costs. Airservices acquisition and delivery remain deferred. The plan has been drafted from documented decisions and research. No builds, deployments, or runtime checks have been performed.
+Browser direct and connector trust design, the SimConnect adapter runtime, platform minima, relay protocol interoperability and payload visibility, D1 load and restore behavior, provider access terms, App Store acceptance of the proposed sync sign-in options, and actual Cloudflare and Bedrock costs. Airservices acquisition and delivery remain deferred for release, with written permission for local testing of official DAP PDFs only ([DR-0009](docs/decisions/DR-0009-australian-chart-acquisition.md)). The plan was drafted from documented decisions and research. Work has since started: contracts, fixtures, consumers, a local Cloudflare skeleton and an iOS chart workspace exist, and only macOS and Xcode iOS-simulator checks with synthetic fixtures have run. Read [docs/STATUS.md](docs/STATUS.md) for the current position before planning.
 
 ## Handoff for each work package
 

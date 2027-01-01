@@ -2,7 +2,7 @@
 
 Status values: `pending` (not run), `passed`, `failed`, `blocked` (dependency missing, named). Record the exact environment and evidence when a case leaves `pending`. Fixture, simulator-runtime or static results never close a case that names real hardware, a browser build, credentials, signing or a provider.
 
-Last updated: 2026-12-31. VC-CONTRACT-1 (TypeScript), VC-CONTRACT-2, VC-CONTRACT-3 (Swift and C#), VC-CLOUD-1 and VC-CLOUD-2 have been run, all on the dev machine. VC-PLAT-7 is a document review of `docs/SUPPORT_MATRIX.md` and verifies no minimum. No case has been run on target hardware.
+Last updated: 2027-01-01. VC-CONTRACT-1 (TypeScript), VC-CONTRACT-2, VC-CONTRACT-3 (Swift and C#), VC-CLOUD-1 and VC-CLOUD-2 have passed, all on the dev machine. VC-PLAT-7 is a document review of `docs/SUPPORT_MATRIX.md` and verifies no minimum. No case has been run on target hardware. The iOS app and the Swift matcher and calibration code have had partial runs in the Xcode iOS simulator with synthetic fixtures and on the macOS host. They are noted in the evidence column of the cases they touch, and those cases stay `pending` because each also names a physical device, the laptop client, a benchmark or data that has not run. Statuses were not changed in the 2027-01-01 documentation audit or in the later 2027-01-01 reconciliation, which added the iPad manual-coordinate preview and the local-testing Airservices permission. Five official DAP PDFs are staged for local testing only ([DR-0009](decisions/DR-0009-australian-chart-acquisition.md)). One of them, `SSYAD01-187_26NOV2026.pdf`, has been imported through Files in the iPad Pro 11-inch (M5) simulator, iPadOS 27.2. The reader showed page 1 of 1, and the parent verified that the stored bytes equal the source SHA-256. The other four are staged only. No case has passed against them, and official matching, calibration and the 20-page evaluation are pending.
 
 Needs column: `auto` = can pass on any dev machine. Otherwise the named dependency.
 
@@ -23,7 +23,7 @@ Needs column: `auto` = can pass on any dev machine. Otherwise the named dependen
 | VC-PLAT-5 | Same on Safari macOS; Firefox Windows | R2.3 R12 | macOS, Windows | pending | |
 | VC-PLAT-6 | Relay E2E protocol interop across Swift, TypeScript, C# with shared vectors | R2.3 R13.2 | auto (C# needs SDK) | pending | |
 | VC-PLAT-7 | `docs/SUPPORT_MATRIX.md` exists, every minimum is `unverified` or `tested` with a recorded run, every `unverified` row names its next test, vendor documentation is kept apart from observed results | R2.1 R2.2 | manual (document review) | passed (document review only) | Reviewed by the author on 2026-12-31 on macOS 27.2.1 arm64 by reading the file and counting rows with `grep`: 39 rows in sections 1 to 5, 36 `unverified`, 2 `tested` (SEP-1 static, SEP-2 local, both about configuration separation and neither a version minimum), 1 with no minimum (BLD-A3). Each `unverified` row has a next test. 29 sources are listed with fetch date 2026-12-31. This verifies the document and no minimum version: no iOS, iPadOS, Windows, browser or build-host minimum has been tested. An independent review is the task gate. |
-| VC-PLAT-8 | The iOS app installs and completes the core flow on the lowest iOS and iPadOS versions claimed, on a physical iPhone and a physical iPad (rows IOS-1, IOS-2, IPAD-1, IPAD-2, IPAD-3) | R2.1 | iOS app (task 3.4), physical iPhone and iPad at the floor OS | pending | Missing: the iOS app, physical devices on the candidate floor versions, and the owner's proposed floor. Simulator runs do not count. |
+| VC-PLAT-8 | The iOS app installs and completes the core flow on the lowest iOS and iPadOS versions claimed, on a physical iPhone and a physical iPad (rows IOS-1, IOS-2, IPAD-1, IPAD-2, IPAD-3) | R2.1 | iOS app (task 3.4), physical iPhone and iPad at the floor OS | pending | Missing: physical devices on the candidate floor versions, the owner's proposed floor, and a completed core flow (flight, phase and map are not built). The iOS app target exists and its simulator runs do not count. Its iOS 17.0 deployment target is provisional and untested. |
 | VC-PLAT-9 | SimBridge installs, runs and pairs on each Windows version claimed (x64), and the Windows 10 question (O-1) has a recorded decision (rows WIN-1 to WIN-5) | R2.1 | Windows machines, SimBridge build, owner decision | pending | Missing: Windows machines on the candidate versions, a SimBridge build (tasks 2.1 to 2.8), and the owner's decision on Windows 10 22H2. |
 | VC-PLAT-10 | The offline workspace and LAN telemetry run with internet disabled on the lowest claimed version of Chrome, Edge and Firefox on Windows and macOS, and Safari on macOS (rows BRW-1 to BRW-9) | R2.2 | browsers pinned at the floor version on Windows and macOS | pending | Missing: a Windows machine, Edge and Firefox on macOS (not installed on the dev Mac), older pinned browser builds, and the web workspace (WP3 and WP5). Chrome 159.0.8154.113 and Safari 27.2 are installed on the dev Mac and untested. |
 | VC-PLAT-11 | Clean-checkout build and tests run on each documented build host: Windows 11 x64, a second Mac or CI image, and the Cloudflare tooling on Windows 11 and Linux (rows BLD-W1 to BLD-C3) | R2.1 | Windows machine, second Mac or CI, Linux CI | pending | Observed, not a pass: macOS 27.2.1 (build 26B131) arm64, Apple M5, Xcode 27.3 (27C47), Swift 6.4.4, .NET SDK 10.0.405, Node 24.22.2, npm 11.19.1, wrangler 4.177.0, 2026-12-31. Missing: a Windows 11 host, a clean Mac or CI image, a Linux image. |
@@ -60,14 +60,14 @@ Needs column: `auto` = can pass on any dev machine. Otherwise the named dependen
 
 ## Workspace, catalog, reader, calibration, annotations (WP3, WP4)
 
-| ID | Case | Reqs | Needs | Status |
-| --- | --- | --- | --- | --- |
+| ID | Case | Reqs | Needs | Status | Environment / evidence |
+| --- | --- | --- | --- | --- | --- |
 | VC-FLIGHT-1 | SimBrief import of a representative Australian route | R6.2 | auto + SimBrief account for live | pending |
 | VC-FLIGHT-2 | .PLN import and export | R6.2 | auto | pending |
 | VC-FLIGHT-3 | Manual airports; route provenance and cycle mismatch shown | R6.1 R6.3 R6.4 | auto | pending |
-| VC-FLIGHT-4 | Resume restores page and viewport on iPhone, iPad, laptop | R6.1 R6.7 | devices | pending |
+| VC-FLIGHT-4 | Resume restores page and viewport on iPhone, iPad, laptop | R6.1 R6.7 | devices | pending | Partial, iOS simulator with synthetic PDFs: iPhone 17 (iOS 26.5) restored page 2 and about 1.55× zoom after relaunch. iPad Pro 11-inch (M5), iPadOS 27.2, restored zoom, rotation and pen ink. No flight record, laptop or physical device. See the 2026-12-31 handoffs in STATUS. |
 | VC-FLIGHT-5 | Missing-plate slot; phase change keeps plate open | R6.5 R6.6 | auto | pending |
-| VC-FLIGHT-6 | Keyboard operation (laptop), iPad touch targets | R6.9 | auto + iPad | pending |
+| VC-FLIGHT-6 | Keyboard operation (laptop), iPad touch targets | R6.9 | auto + iPad | pending | Partial: the iPad chart shortcuts were inspected as individual 44-point targets in the iPad simulator. No laptop client and no physical iPad. |
 | VC-CAT-1 | `canDo` permission matrix | R7.6 | auto | pending |
 | VC-CAT-2 | Ingestion validation and checksums | R16.1 | auto | pending |
 | VC-CAT-3 | Atomic publish and rollback in staging | R16.2 | Cloudflare staging | pending |
@@ -76,19 +76,19 @@ Needs column: `auto` = can pass on any dev machine. Otherwise the named dependen
 | VC-DATA-2 | Interrupted pack update keeps previous ready revision | R11.2 | auto | pending |
 | VC-DATA-3 | Missing files and equivalent PDF match | R11 R8 | auto | pending |
 | VC-DATA-4 | Annotation edition pinning and deliberate migration | R10.3 | auto | pending |
-| VC-READ-1 | Page navigation, zoom, pan, rotate, fit, saved view | R8.1 | auto | pending |
-| VC-READ-2 | Private import from device and Windows folder | R8.2 | devices | pending |
+| VC-READ-1 | Page navigation, zoom, pan, rotate, fit, saved view | R8.1 | auto | pending | Partial: the iOS reader (PDFKit) navigated pages, zoomed and restored the viewport in the simulator. No web reader and no render benchmark. |
+| VC-READ-2 | Private import from device and Windows folder | R8.2 | devices | pending | Partial: iOS Files import in the simulator with synthetic PDFs, and the invalid-PDF recovery alert. No physical device, web picker or Windows folder access. |
 | VC-READ-3 | Margins and legends reachable | R8.1 | auto | pending |
-| VC-READ-4 | Original asset bytes unchanged after import and use | R8.6 | auto | pending |
-| VC-MATCH-1 | Local matcher on labeled corpus: metrics recorded, ambiguous left unlinked | R8.3 | auto | pending | Swift matcher passed all 45 synthetic cases: 21 correct suggestions, 12 ambiguous with no suggestion, 12 no match. Precision and recall were 100% on this corpus. App confirmation flow and web matcher remain pending. |
+| VC-READ-4 | Original asset bytes unchanged after import and use | R8.6 | auto | pending | Partial, iOS simulator: the stored copy matched the source with `cmp`, and stored PDF and ink digests were unchanged after the calibration session. No automated byte-identity test is recorded, and there is no web or Windows path. |
+| VC-MATCH-1 | Local matcher on labeled corpus: metrics recorded, ambiguous left unlinked | R8.3 | auto | pending | Swift matcher (`swift test` on the macOS host) passed all 45 synthetic cases: 21 correct suggestions, 12 ambiguous with no suggestion, 12 no match. Precision and recall were 100% on this corpus. App confirmation flow and web matcher remain pending. |
 | VC-MATCH-2 | Bedrock ranking validated against candidate IDs, pilot confirmation required | R8.4 | auto (mock) | pending |
 | VC-MATCH-3 | Local vs Bedrock comparison on same corpus | R8.5 | AWS credentials | pending |
-| VC-IOS-1 | Large PDF + live telemetry + Pencil on the oldest supported iPad | R8.7 | physical iPad | pending |
+| VC-IOS-1 | Large PDF + live telemetry + Pencil on the oldest supported iPad | R8.7 | physical iPad | pending | Not a benchmark. The 240-page fixture opened in the iPhone 17 simulator reader. No physical iPad, no Pencil and no telemetry feed. |
 | VC-CAL-1 | Fit and validation math golden vectors | R9.3 | auto | pending | Swift vectors pass for affine and projective fits, independent meter residuals, weak geometry and gated regions. TypeScript parity remains pending. |
-| VC-CAL-2 | Calibration UI flow on both clients | R9.7 | auto + iPad | pending |
-| VC-CAL-3 | At least 20 varied pages evaluated | R9.3 | auto + permitted charts | pending |
+| VC-CAL-2 | Calibration UI flow on both clients | R9.7 | auto + iPad | pending | Partial, iPad Pro 11-inch (M5) simulator, iPadOS 27.2: calibrated one page of the synthetic multi-inset PDF by hand (affine fit, outline, 4 reference points, 1 check point, synthetic limits), saved, reopened after relaunch, and showed Needs review when the PDF bytes changed. The web client, iPhone, intrinsic PDF rotation, VoiceOver and physical hardware are not covered. |
+| VC-CAL-3 | At least 20 varied pages evaluated | R9.3 | auto + permitted charts | pending | Not run. Five official DAP PDFs (aerodrome, SID, STAR, ILS or LOC, RNP) are staged outside Git in simulator Files under Airservices' written permission for local testing (DR-0009). Only `SSYAD01-187_26NOV2026.pdf` has been imported (iPad Pro 11-inch (M5) simulator, iPadOS 27.2, page 1 of 1, stored bytes equal the source SHA-256, parent-verified). The other four are staged and not imported. None is matched, calibrated or evaluated, and the five are fewer than 20 pages of varied content. |
 | VC-CAL-4 | Poor fits, invalid scales, replaced editions refuse to plot | R9.4 | auto | pending |
-| VC-CAL-5 | No marker outside valid region; telemetry strip on uncalibrated pages | R9.4 R9.5 | auto | pending |
+| VC-CAL-5 | No marker outside valid region; telemetry strip on uncalibrated pages | R9.4 R9.5 | auto | pending | Partial, iPad Pro 11-inch (M5) simulator, iPadOS 27.2, landscape, 49 Swift tests and an Xcode simulator build (parent-verified, carried here): the manual-coordinate preview from Page options showed an in-region synthetic point and removed the marker for an out-of-region point, with authored feedback. It checks the exact verified PDF snapshot, page and approved polygon. No live telemetry, aircraft overlay, telemetry strip, iPhone, portrait, dark appearance, VoiceOver, physical hardware or official chart was covered. Limitation: per-page undo and redo history resets when the reader switches documents for the preview. Saved ink remains. |
 | VC-ANN-1 | Op log reducer identical on both clients | R10.1 | auto | pending |
 | VC-ANN-2 | Annotation alignment across devices | R10.6 | devices | pending |
 | VC-ANN-3 | Edition update is notice-only; copy or realign deliberate | R10.3 | auto | pending |
@@ -157,10 +157,10 @@ Needs column: `auto` = can pass on any dev machine. Otherwise the named dependen
 
 ## UI and copy (all surfaces)
 
-| ID | Case | Reqs | Needs | Status |
-| --- | --- | --- | --- | --- |
+| ID | Case | Reqs | Needs | Status | Environment / evidence |
+| --- | --- | --- | --- | --- | --- |
 | VC-UI-1 | String inventory and catalog lint pass for the surface; every error code maps to an authored message and remedy | R20.1 R20.3 | auto | pending |
-| VC-UI-2 | Rendered review with permitted or labeled synthetic data: loading, empty, offline, error, recovery states, sizes, light and dark, focus, contrast, targets | R20.5 R20.6 | device or browser per surface | pending |
+| VC-UI-2 | Rendered review with permitted or labeled synthetic data: loading, empty, offline, error, recovery states, sizes, light and dark, focus, contrast, targets | R20.5 R20.6 | device or browser per surface | pending | Partial, iOS simulator only (iPhone 17 and iPad simulators): empty state, Files picker, reader, invalid-PDF alert, plate-first workspace, procedure-link editor and calibration editor were inspected, and the manual-coordinate preview was checked on the iPad simulator in landscape with a synthetic point and an out-of-region point, with the unrendered states listed per handoff in STATUS. No web, Windows, physical-device or VoiceOver review, and no rendered review of an official chart (one was imported and showed page 1 of 1, and nothing more was inspected), and the preview's other states and appearances are not rendered. |
 | VC-UI-3 | Malformed Bedrock result and provider failure show authored copy and manual path; imported text rendered as text | R20.3 R20.4 | auto | pending |
 | VC-UI-4 | Telemetry state wording matches measured state (paused, stale with age, disconnected, offline feed) | R20.2 | auto | pending |
 

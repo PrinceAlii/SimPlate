@@ -20,22 +20,25 @@ All contributors and agents must follow [AGENTS.md](AGENTS.md), including the [U
 | [Kiro spec](.kiro/specs/simplate-release/requirements.md) | Requirements, [design](.kiro/specs/simplate-release/design.md) and [tasks](.kiro/specs/simplate-release/tasks.md) for the full release |
 | [Status and next steps](docs/STATUS.md) | Work package status, ordered next steps and handoff log |
 | [Acceptance matrix](docs/ACCEPTANCE_MATRIX.md) | Every verification case with environment and status |
-| [Support matrix](docs/SUPPORT_MATRIX.md) | Platform and browser minimums, all unverified until tested, and build environments |
+| [Support matrix](docs/SUPPORT_MATRIX.md) | Platform and browser minimums, unverified until tested, and build environments |
 | [Decision records](docs/decisions/README.md) | Material architecture choices, evidence and open decisions |
 
 ## Status
 
-Foundation work is in progress. Contracts, fixtures, Swift and C# golden-file consumers, and a local Cloudflare skeleton exist and their tests pass on a macOS development machine. No Windows, simulator, browser, device or deployed-service check has run. Those cases are pending in the [acceptance matrix](docs/ACCEPTANCE_MATRIX.md). Next steps are in [docs/STATUS.md](docs/STATUS.md#next-steps).
+Foundation work is in progress and no release exists. Contracts, fixtures, Swift and C# golden-file consumers, and a local Cloudflare skeleton exist and their tests pass on a macOS development machine. The iOS app target (iPhone and iPad) imports private PDFs, restores page and zoom, keeps local ink, links a chart to a procedure, calibrates one page by hand, and previews a manually entered coordinate against the calibrated region on iPad. `SimPlateCore` holds the Swift contract validator, local chart matcher and calibration math. The app checks ran in the Xcode iOS simulator with synthetic fixtures only, and the `SimPlateCore` tests ran on macOS. No physical iPhone or iPad, Windows, MSFS, browser or deployed-service check has run, and no iOS minimum is tested. Those cases are pending in the [acceptance matrix](docs/ACCEPTANCE_MATRIX.md). The laptop web app, the SimBridge host and the tray app, remote telemetry and sync are not started.
+
+Australian chart acquisition is deferred. Airservices conditions allow unaltered personal, non-commercial viewing only, and SimPlate has no permission or licence to store, host or deliver its charts ([DR-0009](docs/decisions/DR-0009-australian-chart-acquisition.md)). Airservices has granted written permission to use its official DAP PDFs for local testing only. Five of them are staged outside Git for simulator testing, and one, the aerodrome chart, has been imported in the iPad simulator. Matching, calibration and evaluation on official charts have not run. The permission does not cover distribution, hosting, bundling, redistribution, an acquisition adapter or commercial use. The [YSSY test set](tools/fixtures/testdata/yssy/README.md) is synthetic test material and does not change that. Next steps are in [docs/STATUS.md](docs/STATUS.md#next-steps).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `contracts/` | JSON Schemas, golden documents and generated fixtures |
+| `contracts/` | JSON Schemas, golden documents, generated fixtures and shared calibration test vectors |
 | `packages/contracts-ts/` | TypeScript validator and golden-file tests |
 | `tools/fixtures/` | Deterministic fixture and corpus generator |
-| `apps/ios/SimPlateCore/` | Swift package with the golden-file consumer |
-| `apps/simbridge/` | .NET solution with the golden-file consumer |
+| `apps/ios/SimPlate/` | SwiftUI iPhone and iPad app (Xcode project, local package dependency on `SimPlateCore`) |
+| `apps/ios/SimPlateCore/` | Swift package: golden-file consumer, local chart matcher, chart calibration |
+| `apps/simbridge/` | .NET solution with the golden-file consumer. No host, tray or SimConnect adapter yet |
 | `services/cloud/` | Cloudflare Worker, relay Durable Object stub and D1 migration stub |
 
 ## Run the checks

@@ -35,11 +35,11 @@ The flight workspace ties chart versions and pilot notes to a specific trip. Air
 - At-home and remote live telemetry with optional per-device remote pairing and encrypted relay payloads.
 - Compact cockpit workspace on iPad and laptop. Opening a plate gives it the larger pane. On iPhone, resuming an open plate restores zoom and position.
 - Source and edition stay visible. Keep original chart colors when the app theme changes.
-- Airservices acquisition and delivery remain deferred. The product supports private import and provider-neutral delivery for permitted assets.
+- Airservices acquisition and delivery remain deferred. Its conditions allow unaltered personal, non-commercial viewing only, and SimPlate has no permission to store, host or deliver its charts. Airservices' written permission covers local testing only ([DR-0009](docs/decisions/DR-0009-australian-chart-acquisition.md)). The product supports private import and provider-neutral delivery for permitted assets.
 
 ## Evidence on Hand
 
-The [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [workspace design](docs/UX_SPEC.md) record the agreed product. No pilot-facing app exists yet. Foundation code and tests are in place and runtime verification is pending. See [status](docs/STATUS.md).
+The [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [workspace design](docs/UX_SPEC.md) record the agreed product. No release exists. A development iOS app opens private PDFs in the Xcode simulator, with synthetic fixtures. Foundation code and tests are in place. No physical device, Windows, MSFS, browser or deployed-service check has run. See [status](docs/STATUS.md).
 
 ## Product Principles
 

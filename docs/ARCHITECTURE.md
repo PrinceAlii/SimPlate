@@ -91,3 +91,14 @@ If a browser needs a connector-hosted workspace at a separate local origin, its 
 - Offer an optional flight-area basemap. Include tile bounds, zoom range, style, glyphs, sprites, attribution and source version in its manifest. OpenFreeMap permits user-initiated downloads within its limits. Evaluate a self-hosted regional extract for larger packs. [OpenFreeMap terms](https://openfreemap.org/tos/)
 
 - Sync conflicts, edition migration, and storage recovery behavior.
+
+## Implementation status at 2027-01-01
+
+The sections above are the agreed design. This list records where the code differs from or has not reached it. Checks were on macOS and the Xcode iOS simulator with synthetic fixtures. No physical device, Windows, browser or deployed service has been tested.
+
+- **iOS.** SwiftUI, PDFKit and PencilKit are in use. The local chart catalog is JSON files in app storage, not SQLite. MapLibre is not integrated. Imported PDFs are kept as copied bytes and excluded from OS backup. Ink is local PencilKit page data, not yet the shared vector annotation format.
+- **`SimPlateCore`.** Holds the keyword-subset contract validator, the local PDF matcher and the chart calibration math (affine and projective fits, meter residuals, region gating). The iPad calibration editor exposes the affine fit only. A manual-coordinate preview on iPad (opened from Page options) checks the exact verified PDF snapshot, page and approved polygon before it shows a typed position, and removes the marker outside the region. It uses no live telemetry, and aircraft plotting is not built. Known limitation: per-page undo and redo history resets when the reader switches documents for the preview. Saved ink remains.
+- **Windows.** `apps/simbridge` holds the contract library and its tests. There is no host, tray, SimConnect adapter or installer.
+- **Web and connector.** Not started.
+- **Cloudflare.** `services/cloud` has a health route, a relay Durable Object stub and a D1 migration stub, tested locally in Miniflare. Nothing is deployed and the D1 ids are placeholders.
+- **Chart sources.** Only synthetic fixtures (including the [YSSY test set](../tools/fixtures/testdata/yssy/README.md), a public-domain runway diagram and two invented plates for tests only) and user-imported files exist. Airservices charts are not fetched, hosted or bundled by the product ([DR-0009](decisions/DR-0009-australian-chart-acquisition.md)). Five official DAP PDFs are used for local testing under Airservices' written permission. They stay outside Git and are staged only in simulator Files.

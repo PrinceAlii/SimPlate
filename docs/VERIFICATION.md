@@ -1,6 +1,6 @@
 # SimPlate verification matrix
 
-Record the build and environment, expected result, observed result, status and evidence for each case. Case IDs, environments and current status live in the [acceptance matrix](ACCEPTANCE_MATRIX.md). Only contract, fixture and local cloud-skeleton cases have run, on a macOS development machine. All runtime scenarios on devices, browsers, Windows and deployed services are pending.
+Record the build and environment, expected result, observed result, status and evidence for each case. Case IDs, environments and current status live in the [acceptance matrix](ACCEPTANCE_MATRIX.md). Only contract, fixture and local cloud-skeleton cases have passed, on a macOS development machine. Xcode iOS-simulator runs of the iOS app with synthetic fixtures are recorded in the [status handoff log](STATUS.md#handoff-log) and close no case that names a device. Runtime scenarios on physical devices, browsers, Windows with MSFS and deployed services are pending.
 
 | Area | Environment and check |
 | --- | --- |
