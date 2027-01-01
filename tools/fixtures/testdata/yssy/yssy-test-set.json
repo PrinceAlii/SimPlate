@@ -1,0 +1,794 @@
+{
+  "schemaVersion": "1.0",
+  "synthetic": true,
+  "label": "SYNTHETIC FIXTURE - NOT FOR NAVIGATION",
+  "purpose": "Matching and calibration tests for YSSY plates. Not bundled in any app. No real chart, procedure or AIP content.",
+  "generator": {
+    "script": "tools/fixtures/src/yssy.ts",
+    "version": "1.0.0",
+    "generate": "npm run yssy:generate -w @simplate/fixtures",
+    "check": "npm run yssy:check -w @simplate/fixtures"
+  },
+  "calibrationConvention": "Row-major 2x3 matrix over normalized page coordinates (x right, y down, 0..1): lat = m0*x + m1*y + m2, lon = m3*x + m4*y + m5. Same draft convention as contracts/fixtures/fixtures.manifest.json.",
+  "source": {
+    "name": "OurAirports runways.csv",
+    "termsUrl": "https://ourairports.com/data/",
+    "terms": "All data is released to the Public Domain, and comes with no guarantee of accuracy or fitness for use.",
+    "repository": "https://github.com/davidmegginson/ourairports-data",
+    "commit": "e47cce32ae8be0f132f3d74359b99f08858ae134",
+    "commitDate": "2027-01-01T02:53:15Z",
+    "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/e47cce32ae8be0f132f3d74359b99f08858ae134/runways.csv",
+    "fullFileBytes": 4094557,
+    "fullFileSha256": "7784b0c2a70de324c79cc2d9f7a3a7f3702984c740d37f49e0ef2f38dbf2c6fb",
+    "retrievedOn": "2027-01-01",
+    "licence": "Public Domain",
+    "extract": {
+      "path": "source/runways-yssy.csv",
+      "bytes": 645,
+      "sha256": "37c6aafaed2018cccb06215858e7d9c645abcfe675dfbd80e475235c9c631fe0",
+      "rule": "header plus every row with airport_ident \"YSSY\"",
+      "runwayRowIds": [
+        "233266",
+        "233268",
+        "233267"
+      ]
+    },
+    "checks": "Each runway's end-to-end length is within 3% of length_ft and its bearing within 3 degrees of le_heading_degT. The generator stops otherwise.",
+    "usedFields": [
+      "le/he ident",
+      "le/he latitude_deg and longitude_deg",
+      "le_heading_degT",
+      "width_ft"
+    ],
+    "note": "OurAirports gives no guarantee of accuracy. Coordinates are used as drawing points, not as surveyed thresholds."
+  },
+  "excluded": [
+    "Airservices AIP and DAP charts, text, coordinates, procedure geometry and layout",
+    "ChartFox and Navigraph content",
+    "Any procedure altitude, minima, track, fix name or frequency. Fix names SYN01 to SYN05 are invented."
+  ],
+  "existingYssyFixtures": {
+    "reused": "Edition labels 2026-A and 2026-B, runway 34L and the synthetic label match contracts/fixtures/plates/editions/yssy-ils-rwy-34l-2026-*.pdf. Those files are unchanged and not copied.",
+    "relation": "Plates A and B are not ILS plates. Their chart records are not in the catalog or the matching corpus."
+  },
+  "files": [
+    {
+      "id": "yssy-diagram",
+      "kind": "runway_diagram",
+      "path": "yssy-diagram.pdf",
+      "mediaType": "application/pdf",
+      "bytes": 4319,
+      "sha256": "e47b5e2730122f60f3933c21a8a5dd92e36c01f811124f04b2a7e50c138ff7d8",
+      "pages": 1,
+      "airport": "YSSY",
+      "title": "Synthetic YSSY runway diagram",
+      "edition": "test-1",
+      "synthetic": true,
+      "scaleMetersPerPoint": 8,
+      "notes": "Three runways drawn from the OurAirports runway end coordinates. Reference points are graticule crossings. Check points are the six runway ends.",
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "ourairports:runways.csv@e47cce3+generated:tools/fixtures",
+        "reviewedOn": "2027-01-01"
+      },
+      "regions": [
+        {
+          "name": "plan",
+          "kind": "plan",
+          "rectPage": [
+            0.060504,
+            0.07601,
+            0.939496,
+            0.938242
+          ],
+          "calibrated": true
+        }
+      ],
+      "referenceBasis": [
+        {
+          "id": "P1",
+          "page": [
+            0.135734,
+            0.173326
+          ],
+          "geo": {
+            "lat": -33.93,
+            "lon": 151.16
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P2",
+          "page": [
+            0.910851,
+            0.173326
+          ],
+          "geo": {
+            "lat": -33.93,
+            "lon": 151.2
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P3",
+          "page": [
+            0.910851,
+            0.833629
+          ],
+          "geo": {
+            "lat": -33.97,
+            "lon": 151.2
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P4",
+          "page": [
+            0.135734,
+            0.833629
+          ],
+          "geo": {
+            "lat": -33.97,
+            "lon": 151.16
+          },
+          "basis": "graticule crossing"
+        }
+      ],
+      "checkNames": [
+        "07/25 07",
+        "07/25 25",
+        "16L/34R 16L",
+        "16L/34R 34R",
+        "16R/34L 16R",
+        "16R/34L 34L"
+      ],
+      "syntheticFixes": [],
+      "calibrations": [
+        {
+          "schemaVersion": "1.0",
+          "assetSha256": "e47b5e2730122f60f3933c21a8a5dd92e36c01f811124f04b2a7e50c138ff7d8",
+          "edition": "test-1",
+          "page": 1,
+          "frame": "plan",
+          "origin": "manual",
+          "transform": {
+            "kind": "affine",
+            "matrix": [
+              0,
+              -0.0605782197,
+              -33.919500216375,
+              0.051605132877,
+              0,
+              151.152995433561
+            ]
+          },
+          "referencePoints": [
+            {
+              "page": [
+                0.135734,
+                0.173326
+              ],
+              "geo": {
+                "lat": -33.93,
+                "lon": 151.16
+              }
+            },
+            {
+              "page": [
+                0.910851,
+                0.173326
+              ],
+              "geo": {
+                "lat": -33.93,
+                "lon": 151.2
+              }
+            },
+            {
+              "page": [
+                0.910851,
+                0.833629
+              ],
+              "geo": {
+                "lat": -33.97,
+                "lon": 151.2
+              }
+            },
+            {
+              "page": [
+                0.135734,
+                0.833629
+              ],
+              "geo": {
+                "lat": -33.97,
+                "lon": 151.16
+              }
+            }
+          ],
+          "checkPoints": [
+            {
+              "page": [
+                0.205417,
+                0.400256
+              ],
+              "geo": {
+                "lat": -33.943747,
+                "lon": 151.163596
+              },
+              "residualMeters": 0.001
+            },
+            {
+              "page": [
+                0.71711,
+                0.297133
+              ],
+              "geo": {
+                "lat": -33.9375,
+                "lon": 151.190002
+              },
+              "residualMeters": 0.001
+            },
+            {
+              "page": [
+                0.684555,
+                0.496891
+              ],
+              "geo": {
+                "lat": -33.949601,
+                "lon": 151.188322
+              },
+              "residualMeters": 0.002
+            },
+            {
+              "page": [
+                0.794583,
+                0.851788
+              ],
+              "geo": {
+                "lat": -33.9711,
+                "lon": 151.194
+              },
+              "residualMeters": 0.002
+            },
+            {
+              "page": [
+                0.360324,
+                0.162481
+              ],
+              "geo": {
+                "lat": -33.929343,
+                "lon": 151.17159
+              },
+              "residualMeters": 0.003
+            },
+            {
+              "page": [
+                0.53581,
+                0.738991
+              ],
+              "geo": {
+                "lat": -33.964267,
+                "lon": 151.180646
+              },
+              "residualMeters": 0.003
+            }
+          ],
+          "validity": {
+            "regionPage": [
+              [
+                0.060504,
+                0.07601
+              ],
+              [
+                0.939496,
+                0.07601
+              ],
+              [
+                0.939496,
+                0.938242
+              ],
+              [
+                0.060504,
+                0.938242
+              ]
+            ],
+            "chartClass": "synthetic_runway_diagram",
+            "maxResidualMeters": 5,
+            "result": "valid",
+            "validatedAt": "2027-01-01T00:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yssy-plate-a",
+      "kind": "synthetic_plate",
+      "path": "yssy-plate-a.pdf",
+      "mediaType": "application/pdf",
+      "bytes": 6381,
+      "sha256": "a39b794636a523f09c85625b25c5e0375ab0ba90966db19cc7df740f090db4ba",
+      "pages": 1,
+      "airport": "YSSY",
+      "title": "SYNTHETIC TEST PLATE A  YSSY RWY 34L",
+      "edition": "2026-A",
+      "synthetic": true,
+      "scaleMetersPerPoint": 28,
+      "notes": "Straight leg on the extended runway centreline. Wide view that keeps all three runways in the plan area. Inset at bottom left.",
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "ourairports:runways.csv@e47cce3+generated:tools/fixtures",
+        "reviewedOn": "2027-01-01"
+      },
+      "regions": [
+        {
+          "name": "plan",
+          "kind": "plan",
+          "rectPage": [
+            0.060504,
+            0.102138,
+            0.939496,
+            0.672209
+          ],
+          "calibrated": true
+        },
+        {
+          "name": "runway inset",
+          "kind": "inset",
+          "rectPage": [
+            0.060504,
+            0.700713,
+            0.487395,
+            0.950119
+          ],
+          "calibrated": false
+        }
+      ],
+      "referenceBasis": [
+        {
+          "id": "P1",
+          "page": [
+            0.13635,
+            0.178753
+          ],
+          "geo": {
+            "lat": -33.94,
+            "lon": 151.12
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P2",
+          "page": [
+            0.80047,
+            0.178753
+          ],
+          "geo": {
+            "lat": -33.94,
+            "lon": 151.24
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P3",
+          "page": [
+            0.80047,
+            0.650399
+          ],
+          "geo": {
+            "lat": -34.04,
+            "lon": 151.24
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P4",
+          "page": [
+            0.13635,
+            0.650399
+          ],
+          "geo": {
+            "lat": -34.04,
+            "lon": 151.12
+          },
+          "basis": "graticule crossing"
+        }
+      ],
+      "checkNames": [
+        "16R/34L 34L",
+        "07/25 07",
+        "07/25 25",
+        "16L/34R 16L"
+      ],
+      "syntheticFixes": [
+        {
+          "name": "SYN01",
+          "lat": -33.990657,
+          "lon": 151.187411,
+          "rule": "3000 m from 34L end on bearing 168"
+        },
+        {
+          "name": "SYN02",
+          "lat": -34.017046,
+          "lon": 151.194181,
+          "rule": "6000 m from 34L end on bearing 168"
+        },
+        {
+          "name": "SYN03",
+          "lat": -34.039037,
+          "lon": 151.199826,
+          "rule": "8500 m from 34L end on bearing 168"
+        }
+      ],
+      "calibrations": [
+        {
+          "schemaVersion": "1.0",
+          "assetSha256": "a39b794636a523f09c85625b25c5e0375ab0ba90966db19cc7df740f090db4ba",
+          "edition": "2026-A",
+          "page": 1,
+          "frame": "plan",
+          "origin": "manual",
+          "transform": {
+            "kind": "affine",
+            "matrix": [
+              0,
+              -0.212023768952,
+              -33.902100037199,
+              0.180690118826,
+              0,
+              151.095362940587
+            ]
+          },
+          "referencePoints": [
+            {
+              "page": [
+                0.13635,
+                0.178753
+              ],
+              "geo": {
+                "lat": -33.94,
+                "lon": 151.12
+              }
+            },
+            {
+              "page": [
+                0.80047,
+                0.178753
+              ],
+              "geo": {
+                "lat": -33.94,
+                "lon": 151.24
+              }
+            },
+            {
+              "page": [
+                0.80047,
+                0.650399
+              ],
+              "geo": {
+                "lat": -34.04,
+                "lon": 151.24
+              }
+            },
+            {
+              "page": [
+                0.13635,
+                0.650399
+              ],
+              "geo": {
+                "lat": -34.04,
+                "lon": 151.12
+              }
+            }
+          ],
+          "checkPoints": [
+            {
+              "page": [
+                0.471985,
+                0.293208
+              ],
+              "geo": {
+                "lat": -33.964267,
+                "lon": 151.180646
+              },
+              "residualMeters": 0.012
+            },
+            {
+              "page": [
+                0.377625,
+                0.196426
+              ],
+              "geo": {
+                "lat": -33.943747,
+                "lon": 151.163596
+              },
+              "residualMeters": 0.005
+            },
+            {
+              "page": [
+                0.523764,
+                0.166962
+              ],
+              "geo": {
+                "lat": -33.9375,
+                "lon": 151.190002
+              },
+              "residualMeters": 0.009
+            },
+            {
+              "page": [
+                0.514467,
+                0.224036
+              ],
+              "geo": {
+                "lat": -33.949601,
+                "lon": 151.188322
+              },
+              "residualMeters": 0.004
+            }
+          ],
+          "validity": {
+            "regionPage": [
+              [
+                0.060504,
+                0.102138
+              ],
+              [
+                0.939496,
+                0.102138
+              ],
+              [
+                0.939496,
+                0.672209
+              ],
+              [
+                0.060504,
+                0.672209
+              ]
+            ],
+            "chartClass": "synthetic_test_plate",
+            "maxResidualMeters": 5,
+            "result": "valid",
+            "validatedAt": "2027-01-01T00:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yssy-plate-b",
+      "kind": "synthetic_plate",
+      "path": "yssy-plate-b.pdf",
+      "mediaType": "application/pdf",
+      "bytes": 6353,
+      "sha256": "c3d390dfa127727ffb75153952898456e71a1324e940b24618cf68feec679f53",
+      "pages": 1,
+      "airport": "YSSY",
+      "title": "SYNTHETIC TEST PLATE B  YSSY RWY 34L",
+      "edition": "2026-B",
+      "synthetic": true,
+      "scaleMetersPerPoint": 16,
+      "notes": "Offset leg with one turn. Closer view that crops the north end of the runways. Inset at bottom right.",
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "ourairports:runways.csv@e47cce3+generated:tools/fixtures",
+        "reviewedOn": "2027-01-01"
+      },
+      "regions": [
+        {
+          "name": "plan",
+          "kind": "plan",
+          "rectPage": [
+            0.060504,
+            0.102138,
+            0.939496,
+            0.672209
+          ],
+          "calibrated": true
+        },
+        {
+          "name": "runway inset",
+          "kind": "inset",
+          "rectPage": [
+            0.512605,
+            0.700713,
+            0.939496,
+            0.950119
+          ],
+          "calibrated": false
+        }
+      ],
+      "referenceBasis": [
+        {
+          "id": "P1",
+          "page": [
+            0.154863,
+            0.145436
+          ],
+          "geo": {
+            "lat": -33.96,
+            "lon": 151.14
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P2",
+          "page": [
+            0.832779,
+            0.145436
+          ],
+          "geo": {
+            "lat": -33.96,
+            "lon": 151.21
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P3",
+          "page": [
+            0.832779,
+            0.640664
+          ],
+          "geo": {
+            "lat": -34.02,
+            "lon": 151.21
+          },
+          "basis": "graticule crossing"
+        },
+        {
+          "id": "P4",
+          "page": [
+            0.154863,
+            0.640664
+          ],
+          "geo": {
+            "lat": -34.02,
+            "lon": 151.14
+          },
+          "basis": "graticule crossing"
+        }
+      ],
+      "checkNames": [
+        "16L/34R 34R",
+        "16R/34L 34L"
+      ],
+      "syntheticFixes": [
+        {
+          "name": "SYN05",
+          "lat": -33.995055,
+          "lon": 151.188539,
+          "rule": "3500 m from 34L end on bearing 168"
+        },
+        {
+          "name": "SYN04",
+          "lat": -34.014309,
+          "lon": 151.162738,
+          "rule": "3200 m from SYN05 on bearing 228"
+        }
+      ],
+      "calibrations": [
+        {
+          "schemaVersion": "1.0",
+          "assetSha256": "c3d390dfa127727ffb75153952898456e71a1324e940b24618cf68feec679f53",
+          "edition": "2026-B",
+          "page": 1,
+          "frame": "plan",
+          "origin": "manual",
+          "transform": {
+            "kind": "affine",
+            "matrix": [
+              0,
+              -0.121156439401,
+              -33.942379449828,
+              0.103257690272,
+              0,
+              151.124009154864
+            ]
+          },
+          "referencePoints": [
+            {
+              "page": [
+                0.154863,
+                0.145436
+              ],
+              "geo": {
+                "lat": -33.96,
+                "lon": 151.14
+              }
+            },
+            {
+              "page": [
+                0.832779,
+                0.145436
+              ],
+              "geo": {
+                "lat": -33.96,
+                "lon": 151.21
+              }
+            },
+            {
+              "page": [
+                0.832779,
+                0.640664
+              ],
+              "geo": {
+                "lat": -34.02,
+                "lon": 151.21
+              }
+            },
+            {
+              "page": [
+                0.154863,
+                0.640664
+              ],
+              "geo": {
+                "lat": -34.02,
+                "lon": 151.14
+              }
+            }
+          ],
+          "checkPoints": [
+            {
+              "page": [
+                0.677827,
+                0.237053
+              ],
+              "geo": {
+                "lat": -33.9711,
+                "lon": 151.194
+              },
+              "residualMeters": 0.006
+            },
+            {
+              "page": [
+                0.5485,
+                0.180655
+              ],
+              "geo": {
+                "lat": -33.964267,
+                "lon": 151.180646
+              },
+              "residualMeters": 0.004
+            }
+          ],
+          "validity": {
+            "regionPage": [
+              [
+                0.060504,
+                0.102138
+              ],
+              [
+                0.939496,
+                0.102138
+              ],
+              [
+                0.939496,
+                0.672209
+              ],
+              [
+                0.060504,
+                0.672209
+              ]
+            ],
+            "chartClass": "synthetic_test_plate",
+            "maxResidualMeters": 5,
+            "result": "valid",
+            "validatedAt": "2027-01-01T00:00:00Z"
+          }
+        }
+      ]
+    }
+  ]
+}

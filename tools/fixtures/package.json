@@ -7,6 +7,8 @@
   "scripts": {
     "generate": "node src/cli.ts generate",
     "check": "node src/cli.ts check",
+    "yssy:generate": "node src/yssy-cli.ts generate",
+    "yssy:check": "node src/yssy-cli.ts check",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

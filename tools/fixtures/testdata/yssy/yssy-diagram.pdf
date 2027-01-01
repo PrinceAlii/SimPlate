@@ -1,0 +1,147 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [6 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Title (SYNTHETIC FIXTURE: YSSY runway diagram) /Subject (SYNTHETIC FIXTURE - NOT FOR NAVIGATION) /Producer (SimPlate tools/fixtures) /CreationDate (D:20261230000000Z) >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<<  /Length 3439 >>
+stream
+0.86 g 0.86 G
+BT /F2 40 Tf 0.707 0.707 -0.707 0.707 90 260 Tm (SYNTHETIC) Tj ET
+BT /F2 40 Tf 0.707 0.707 -0.707 0.707 150 560 Tm (SYNTHETIC) Tj ET
+0.15 g 0.15 G
+0 816 595 26 re f
+1 g 1 G
+BT /F2 10 Tf 12 825 Td (SYNTHETIC FIXTURE - NOT FOR NAVIGATION) Tj ET
+0.15 g 0.15 G
+BT /F1 6.5 Tf 12 19 Td (Runway diagram drawn from runway end coordinates only. Runway width drawn at least 3 points. Not an airport chart.) Tj ET
+BT /F1 6.5 Tf 12 9 Td (Runway data: OurAirports, public domain, runways.csv @ e47cce3.) Tj ET
+0 g 0 G
+BT /F2 14 Tf 36 800 Td (SYNTHETIC YSSY RUNWAY DIAGRAM) Tj ET
+BT /F1 8 Tf 36 787 Td (Edition test-1. Plan area calibrated. Grid 0.01 degrees.) Tj ET
+q
+36 52 523 726 re W n
+0.3 w
+0.72 g 0.72 G
+36 140.084 m 559 140.084 l S
+36 279.078 m 559 279.078 l S
+36 418.072 m 559 418.072 l S
+36 557.066 m 559 557.066 l S
+36 696.059 m 559 696.059 l S
+80.762 778 m 80.762 52 l S
+196.06 778 m 196.06 52 l S
+311.359 778 m 311.359 52 l S
+426.658 778 m 426.658 52 l S
+541.956 778 m 541.956 52 l S
+0.35 g 0.35 G
+BT /F1 6 Tf 38 142.084 Td (33.97 S) Tj ET
+BT /F1 6 Tf 38 281.078 Td (33.96 S) Tj ET
+BT /F1 6 Tf 38 420.072 Td (33.95 S) Tj ET
+BT /F1 6 Tf 38 559.066 Td (33.94 S) Tj ET
+BT /F1 6 Tf 38 698.059 Td (33.93 S) Tj ET
+BT /F1 6 Tf 82.762 770 Td (151.16 E) Tj ET
+BT /F1 6 Tf 198.06 770 Td (151.17 E) Tj ET
+BT /F1 6 Tf 313.359 770 Td (151.18 E) Tj ET
+BT /F1 6 Tf 428.658 770 Td (151.19 E) Tj ET
+BT /F1 6 Tf 543.956 770 Td (151.20 E) Tj ET
+0.3 g 0.3 G
+122.996 502.273 m 427.454 589.103 l 425.907 594.525 l 121.45 507.696 l h f
+0 g 0 G
+BT /F2 8 Tf 107.034 499.217 Td (07) Tj ET
+BT /F2 8 Tf 433.07 591.981 Td (25) Tj ET
+0.3 g 0.3 G
+404.556 423.014 m 470.023 124.191 l 475.531 125.398 l 410.064 424.221 l h f
+0 g 0 G
+BT /F2 8 Tf 397.839 431.386 Td (16L) Tj ET
+BT /F2 8 Tf 469.049 111.426 Td (34R) Tj ET
+0.3 g 0.3 G
+211.636 704.598 m 316.051 219.176 l 321.564 220.362 l 217.149 705.784 l h f
+0 g 0 G
+BT /F2 8 Tf 204.971 712.969 Td (16R) Tj ET
+BT /F2 8 Tf 315.029 206.392 Td (34L) Tj ET
+0.55 g 0.55 G
+0.6 w
+118.223 504.985 m 126.223 504.985 l S
+122.223 500.985 m 122.223 508.985 l S
+422.681 591.814 m 430.681 591.814 l S
+426.681 587.814 m 426.681 595.814 l S
+403.31 423.618 m 411.31 423.618 l S
+407.31 419.618 m 407.31 427.618 l S
+468.777 124.795 m 476.777 124.795 l S
+472.777 120.795 m 472.777 128.795 l S
+210.393 705.191 m 218.393 705.191 l S
+214.393 701.191 m 214.393 709.191 l S
+314.807 219.769 m 322.807 219.769 l S
+318.807 215.769 m 318.807 223.769 l S
+Q
+0 g 0 G
+1.2 w
+36 52 523 726 re S
+0 g 0 G
+1 w
+73.762 696.06 m 87.762 696.06 l S
+80.762 689.06 m 80.762 703.06 l S
+BT /F2 7 Tf 90.762 701.06 Td (P1) Tj ET
+BT /F1 5.5 Tf 90.762 688.06 Td (33.93 S 151.16 E) Tj ET
+0 g 0 G
+1 w
+534.956 696.06 m 548.956 696.06 l S
+541.956 689.06 m 541.956 703.06 l S
+BT /F2 7 Tf 524.256 701.06 Td (P2) Tj ET
+BT /F1 5.5 Tf 483.556 688.06 Td (33.93 S 151.20 E) Tj ET
+0 g 0 G
+1 w
+534.956 140.084 m 548.956 140.084 l S
+541.956 133.084 m 541.956 147.084 l S
+BT /F2 7 Tf 524.256 145.084 Td (P3) Tj ET
+BT /F1 5.5 Tf 483.556 132.084 Td (33.97 S 151.20 E) Tj ET
+0 g 0 G
+1 w
+73.762 140.084 m 87.762 140.084 l S
+80.762 133.084 m 80.762 147.084 l S
+BT /F2 7 Tf 90.762 145.084 Td (P4) Tj ET
+BT /F1 5.5 Tf 90.762 132.084 Td (33.97 S 151.16 E) Tj ET
+0 g 0 G
+1 w
+537 560.2 m 537 586.2 l S
+537 592.2 m 533 582.2 l 541 582.2 l h f
+BT /F2 8 Tf 534.5 550.2 Td (N) Tj ET
+0 g 0 G
+1.2 w
+200 68 m 325 68 l S
+200 65 m 200 71 l S
+325 65 m 325 71 l S
+BT /F1 7 Tf 200 74 Td (1 km) Tj ET
+
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000455 00000 n 
+0000000591 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 5 0 R >>
+startxref
+4083
+%%EOF

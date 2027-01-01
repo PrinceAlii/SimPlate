@@ -1,0 +1,4 @@
+"id","airport_ref","airport_ident","length_ft","width_ft","surface","lighted","closed","le_ident","le_latitude_deg","le_longitude_deg","le_elevation_ft","le_heading_degT","le_displaced_threshold_ft","he_ident","he_latitude_deg","he_longitude_deg","he_elevation_ft","he_heading_degT","he_displaced_threshold_ft"
+233266,27145,"YSSY",8300,148,"ASP",1,0,"07",-33.943747,151.163596,16,74,,"25",-33.9375,151.190002,20,254,324
+233268,27145,"YSSY",7999,148,"ASP",1,0,"16L",-33.949601,151.188322,16,168,758,"34R",-33.9711,151.194,13,348,125
+233267,27145,"YSSY",12999,148,"ASP",1,0,"16R",-33.929343,151.17159,8,168,279,"34L",-33.964267,151.180646,14,348,
