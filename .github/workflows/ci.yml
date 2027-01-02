@@ -62,7 +62,7 @@ jobs:
 
   web-e2e:
     name: Web (Playwright, Chromium)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out
