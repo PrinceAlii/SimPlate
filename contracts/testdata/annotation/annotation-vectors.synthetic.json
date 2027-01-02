@@ -1,0 +1,3016 @@
+{
+  "fixtureLabel": "SYNTHETIC ANNOTATION VECTORS — NOT FOR NAVIGATION",
+  "conventions": {
+    "steps": "Each vector starts from an empty state for localDeviceId and applies steps in order. type op: a wire operation per annotation.schema.json, built by merging the step's op over `base`. type undo or redo: a local command for one named scope, with the ids and time of the operation it emits. type setVisibility, annotationsVisibility, setName: local view state. A step result is an outcome, plus the emitted operation for undo and redo.",
+    "outcomes": "applied, tombstoned_early, duplicate, op_id_conflict, invalid, unknown_target, scope_mismatch, target_removed, already_removed, nothing_to_undo, nothing_to_redo, unknown_set.",
+    "emitted": "null, or {op, targetId?} of the operation an undo or redo produced. Its opId, clientOpId and time come from the step. An emitted add carries the element's previous content under a new id (the step's opId).",
+    "ids": "An element id is the opId of its add. Dedup key is (deviceId, clientOpId). opId must be unique. Only a consumed op marks its ids as used: applied ops, early and repeated removes, and updates for removed elements are consumed. Invalid, unknown_target and scope_mismatch ops are not.",
+    "tombstones": "remove marks the element removed and keeps it. Removed elements never come back. An update for a removed element is target_removed. A remove whose target is unknown is remembered (tombstoned_early) and applies when the add arrives in the same scope. When the add arrives in a different scope, the remembered remove is dropped and the element is created live in the add's scope.",
+    "update": "update replaces the whole element. Set, rotation and crop stay as created. A remove or update must match the target's scope (flightId, assetSha256, edition, page, frame) or it is a scope_mismatch.",
+    "history": "Only operations by localDeviceId are recorded, per scope. A new local op adds an undo entry and clears that scope's redo entries. Undo pops entries from the top until one applies: added needs a live element (emits remove), removed emits an add of the prior element under a new id, updated needs a live element (emits update with the prior element). Redo mirrors it. Entries whose element is already removed are discarded. Undo and redo operations are not recorded as new actions. At most 100 entries are kept per stack.",
+    "validation": "Element points: pen and highlight 1 or more, line, arrow, circle and rect exactly 2, label and pin exactly 1, each [x, y] in 0...1. label needs non-empty text. text is at most 500 code points. color is #RRGGBB. width is above 0. Other op fields: non-empty ids, time and edition, page an integer from 1, rotation 0, 90, 180 or 270, crop four numbers.",
+    "state": "expected.state is a projection. annotationsVisible is the master toggle. sets lists {id, name, visible} in creation order. elements lists every element including tombstones in creation order, with its scope name, rotation, crop when given, removed and the count of applied updates. visible lists element ids to draw per named scope in draw order: live, in a visible set, master toggle on. history gives undo and redo entry counts per named scope. scopeSummaries lists scopes with live elements in first-seen order with their live count.",
+    "localState": "Set names and visibility are local view state. The contract has no operation for them, so they do not sync."
+  },
+  "syntheticNote": "Ids, hashes, coordinates and colors are test values.",
+  "scopes": {
+    "A1": {
+      "flightId": "flt_000001",
+      "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "edition": "2026-A",
+      "page": 1
+    },
+    "A2": {
+      "flightId": "flt_000001",
+      "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "edition": "2026-A",
+      "page": 2
+    },
+    "B1": {
+      "flightId": "flt_000001",
+      "assetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "edition": "2026-B",
+      "page": 1
+    }
+  },
+  "base": {
+    "schemaVersion": "1.0",
+    "deviceId": "dev_000001",
+    "flightId": "flt_000001",
+    "setId": "set_000001",
+    "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "edition": "2026-A",
+    "page": 1,
+    "rotation": 0,
+    "at": "2026-12-30T00:00:00Z"
+  },
+  "vectors": [
+    {
+      "id": "every-tool-adds-its-element",
+      "description": "One add per element kind. Colors are kept as given, including case.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.2,
+                  0.15
+                ],
+                [
+                  0.3,
+                  0.3
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "highlight",
+              "points": [
+                [
+                  0.1,
+                  0.5
+                ],
+                [
+                  0.6,
+                  0.5
+                ]
+              ],
+              "color": "#ffff00",
+              "width": 12
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "add",
+            "element": {
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.9,
+                  0.1
+                ]
+              ],
+              "width": 1.5
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000004",
+            "clientOpId": "cop_000004",
+            "op": "add",
+            "element": {
+              "kind": "arrow",
+              "points": [
+                [
+                  0.2,
+                  0.2
+                ],
+                [
+                  0.4,
+                  0.6
+                ]
+              ],
+              "color": "#00ff00"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000005",
+            "clientOpId": "cop_000005",
+            "op": "add",
+            "element": {
+              "kind": "circle",
+              "points": [
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  0.6,
+                  0.5
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000006",
+            "clientOpId": "cop_000006",
+            "op": "add",
+            "element": {
+              "kind": "rect",
+              "points": [
+                [
+                  0.1,
+                  0.7
+                ],
+                [
+                  0.3,
+                  0.9
+                ]
+              ],
+              "color": "#0000FF"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000007",
+            "clientOpId": "cop_000007",
+            "op": "add",
+            "element": {
+              "kind": "label",
+              "points": [
+                [
+                  0.5,
+                  0.5
+                ]
+              ],
+              "text": "Level at 3000"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000008",
+            "clientOpId": "cop_000008",
+            "op": "add",
+            "element": {
+              "kind": "pin",
+              "points": [
+                [
+                  0.75,
+                  0.25
+                ]
+              ],
+              "color": "#ff0000"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.2,
+                  0.15
+                ],
+                [
+                  0.3,
+                  0.3
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "highlight",
+              "points": [
+                [
+                  0.1,
+                  0.5
+                ],
+                [
+                  0.6,
+                  0.5
+                ]
+              ],
+              "color": "#ffff00",
+              "width": 12,
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000003",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.9,
+                  0.1
+                ]
+              ],
+              "width": 1.5,
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000004",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "arrow",
+              "points": [
+                [
+                  0.2,
+                  0.2
+                ],
+                [
+                  0.4,
+                  0.6
+                ]
+              ],
+              "color": "#00ff00",
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000005",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "circle",
+              "points": [
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  0.6,
+                  0.5
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000006",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "rect",
+              "points": [
+                [
+                  0.1,
+                  0.7
+                ],
+                [
+                  0.3,
+                  0.9
+                ]
+              ],
+              "color": "#0000FF",
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000007",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "label",
+              "points": [
+                [
+                  0.5,
+                  0.5
+                ]
+              ],
+              "text": "Level at 3000",
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000008",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pin",
+              "points": [
+                [
+                  0.75,
+                  0.25
+                ]
+              ],
+              "color": "#ff0000",
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001",
+              "op_000002",
+              "op_000003",
+              "op_000004",
+              "op_000005",
+              "op_000006",
+              "op_000007",
+              "op_000008"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 8,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "invalid-elements-are-rejected",
+      "description": "Each add breaks one rule: point count, label text, color, width, range, missing points, text length. Nothing is stored and no op id is consumed.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": []
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "line",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.2,
+                  0.2
+                ],
+                [
+                  0.3,
+                  0.3
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "add",
+            "element": {
+              "kind": "label",
+              "points": [
+                [
+                  0.5,
+                  0.5
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000004",
+            "clientOpId": "cop_000004",
+            "op": "add",
+            "element": {
+              "kind": "pin",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.2,
+                  0.2
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000005",
+            "clientOpId": "cop_000005",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "red"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000006",
+            "clientOpId": "cop_000006",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "width": 0
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000007",
+            "clientOpId": "cop_000007",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  1.2,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000008",
+            "clientOpId": "cop_000008",
+            "op": "add",
+            "element": {
+              "kind": "circle",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000009",
+            "clientOpId": "cop_000009",
+            "op": "add",
+            "element": {
+              "kind": "pen"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000010",
+            "clientOpId": "cop_000010",
+            "op": "add",
+            "element": {
+              "kind": "label",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid",
+          "invalid"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [],
+          "elements": [],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 0,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": []
+        }
+      }
+    },
+    {
+      "id": "retried-ops-are-deduplicated",
+      "description": "Same (deviceId, clientOpId) is applied once. The same clientOpId from another device is a different op. A reused opId with a new clientOpId conflicts.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            },
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000003",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "duplicate",
+          "applied",
+          "op_id_conflict"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001",
+              "op_000002"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 1,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "remove-is-a-terminal-tombstone",
+      "description": "A removed element stays in the log as a tombstone. A later update is ignored, a second remove is reported, and neither revives it.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "remove",
+            "targetId": "op_000001"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "update",
+            "targetId": "op_000001",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000004",
+            "clientOpId": "cop_000004",
+            "op": "remove",
+            "targetId": "op_000001"
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "target_removed",
+          "already_removed"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": []
+        }
+      }
+    },
+    {
+      "id": "remove-before-add-is-remembered",
+      "description": "A remove from another device arrives before the add it targets. The element is created already removed.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "remove",
+            "targetId": "op_000001",
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            },
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "tombstoned_early",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000003",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000003"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 1,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "early-remove-in-another-scope-is-dropped",
+      "description": "A remove arrives before its add, and the add arrives in a different scope. The remembered remove does not apply and is dropped. The element is created live in the add's scope.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "remove",
+            "targetId": "op_000001",
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            },
+            "assetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "edition": "2026-B",
+            "page": 1
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "tombstoned_early",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "B1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": [
+              "op_000001"
+            ]
+          },
+          "history": {
+            "A1": {
+              "undo": 0,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 1,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "B1",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "update-replaces-the-whole-element",
+      "description": "Width is not carried over because the update element has none. Set, page and rotation stay as created even when the update op names other values.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            },
+            "rotation": 90,
+            "crop": [
+              0,
+              0,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "update",
+            "targetId": "op_000001",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00"
+            },
+            "setId": "set_000002",
+            "rotation": 180
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00",
+              "rotation": 90,
+              "crop": [
+                0,
+                0,
+                0.5,
+                0.5
+              ],
+              "removed": false,
+              "updates": 1
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "update-and-remove-need-a-known-target-in-the-same-scope",
+      "description": "An update for an unknown element is dropped and not consumed. A remove from another page is a scope mismatch. The element is unchanged.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "update",
+            "targetId": "op_000009",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "remove",
+            "targetId": "op_000001",
+            "page": 2
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000004",
+            "clientOpId": "cop_000004",
+            "op": "update",
+            "targetId": "op_000001",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00"
+            },
+            "edition": "2026-B"
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "unknown_target",
+          "applied",
+          "scope_mismatch",
+          "scope_mismatch"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 1,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo-and-redo-of-adds",
+      "description": "Undo removes the latest own element. Redo adds it again as a new element, because tombstones are final. A new op then clears redo.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#ff0000"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#00ff00"
+            }
+          }
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000003",
+          "clientOpId": "cop_000003",
+          "at": "2026-12-30T01:03:00Z"
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000004",
+          "clientOpId": "cop_000004",
+          "at": "2026-12-30T01:04:00Z"
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000005",
+          "clientOpId": "cop_000005",
+          "at": "2026-12-30T01:05:00Z"
+        },
+        {
+          "type": "redo",
+          "scope": "A1",
+          "opId": "op_000006",
+          "clientOpId": "cop_000006",
+          "at": "2026-12-30T01:06:00Z"
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000007",
+            "clientOpId": "cop_000007",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "nothing_to_undo",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          {
+            "op": "remove",
+            "targetId": "op_000002"
+          },
+          {
+            "op": "remove",
+            "targetId": "op_000001"
+          },
+          null,
+          {
+            "op": "add"
+          },
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#ff0000",
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#00ff00",
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000006",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#ff0000",
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000007",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000006",
+              "op_000007"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo-of-an-erase-adds-a-new-element",
+      "description": "Undoing an erase adds the element again under a new id. Redo removes that new element. The original tombstone stays.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "remove",
+            "targetId": "op_000001"
+          }
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000003",
+          "clientOpId": "cop_000003",
+          "at": "2026-12-30T01:03:00Z"
+        },
+        {
+          "type": "redo",
+          "scope": "A1",
+          "opId": "op_000004",
+          "clientOpId": "cop_000004",
+          "at": "2026-12-30T01:04:00Z"
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          {
+            "op": "add"
+          },
+          {
+            "op": "remove",
+            "targetId": "op_000003"
+          }
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000003",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "color": "#ff0000",
+              "width": 2,
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": []
+        }
+      }
+    },
+    {
+      "id": "undo-and-redo-of-an-update",
+      "description": "Undo writes the previous element back with an update, redo writes the new one. Each counts as an update.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#ff0000"
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "update",
+            "targetId": "op_000001",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00"
+            }
+          }
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000003",
+          "clientOpId": "cop_000003",
+          "at": "2026-12-30T01:03:00Z"
+        },
+        {
+          "type": "redo",
+          "scope": "A1",
+          "opId": "op_000004",
+          "clientOpId": "cop_000004",
+          "at": "2026-12-30T01:04:00Z"
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          {
+            "op": "update",
+            "targetId": "op_000001"
+          },
+          {
+            "op": "update",
+            "targetId": "op_000001"
+          }
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "color": "#00ff00",
+              "rotation": 0,
+              "removed": false,
+              "updates": 3
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo-acts-on-own-ops-in-one-scope",
+      "description": "Another device's element never enters the local undo stack. Undo in A1 leaves the element on page 2 alone.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            },
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            },
+            "page": 2
+          }
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000004",
+          "clientOpId": "cop_000004",
+          "at": "2026-12-30T01:04:00Z"
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000005",
+          "clientOpId": "cop_000005",
+          "at": "2026-12-30T01:05:00Z"
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "nothing_to_undo"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          {
+            "op": "remove",
+            "targetId": "op_000001"
+          },
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000003",
+              "setId": "set_000001",
+              "scope": "A2",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000002"
+            ],
+            "A2": [
+              "op_000003"
+            ],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 0,
+              "redo": 1
+            },
+            "A2": {
+              "undo": 1,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 1
+            },
+            {
+              "scope": "A2",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo-skips-entries-that-no-longer-apply",
+      "description": "Another device removed the latest element. Undo discards that entry and removes the previous own element.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "remove",
+            "targetId": "op_000002",
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000004",
+          "clientOpId": "cop_000004",
+          "at": "2026-12-30T01:04:00Z"
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          {
+            "op": "remove",
+            "targetId": "op_000001"
+          }
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 0,
+              "redo": 1
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": []
+        }
+      }
+    },
+    {
+      "id": "sets-and-visibility",
+      "description": "Hiding a set or all annotations hides elements from the visible list and keeps them stored. Naming creates a missing set. A hidden unknown set is reported.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            },
+            "setId": "set_000002"
+          }
+        },
+        {
+          "type": "setName",
+          "setId": "set_000002",
+          "name": "Approach notes"
+        },
+        {
+          "type": "setName",
+          "setId": "set_000003",
+          "name": "Reserve"
+        },
+        {
+          "type": "setVisibility",
+          "setId": "set_000002",
+          "visible": false
+        },
+        {
+          "type": "setVisibility",
+          "setId": "set_000009",
+          "visible": false
+        },
+        {
+          "type": "annotationsVisibility",
+          "visible": false
+        },
+        {
+          "type": "annotationsVisibility",
+          "visible": true
+        },
+        {
+          "type": "setName",
+          "setId": "set_000003",
+          "name": null
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "applied",
+          "unknown_set",
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            },
+            {
+              "id": "set_000002",
+              "name": "Approach notes",
+              "visible": false
+            },
+            {
+              "id": "set_000003",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000002",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001"
+            ],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "master-toggle-hides-everything",
+      "description": "With the master toggle off no element is visible. Ops still apply.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "annotationsVisibility",
+          "visible": false
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": false,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 2,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "annotations-are-pinned-to-the-exact-document",
+      "description": "Elements on edition 2026-A and 2026-B are separate. Each scope lists only its own elements.",
+      "localDeviceId": "dev_000001",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            },
+            "assetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "edition": "2026-B"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "add",
+            "element": {
+              "kind": "label",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "text": "Hold"
+            },
+            "page": 2
+          }
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "B1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            },
+            {
+              "id": "op_000003",
+              "setId": "set_000001",
+              "scope": "A2",
+              "kind": "label",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "text": "Hold",
+              "rotation": 0,
+              "removed": false,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [
+              "op_000001"
+            ],
+            "A2": [
+              "op_000003"
+            ],
+            "B1": [
+              "op_000002"
+            ]
+          },
+          "history": {
+            "A1": {
+              "undo": 1,
+              "redo": 0
+            },
+            "A2": {
+              "undo": 1,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 1,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": [
+            {
+              "scope": "A1",
+              "count": 1
+            },
+            {
+              "scope": "B1",
+              "count": 1
+            },
+            {
+              "scope": "A2",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo-is-local-to-the-device",
+      "description": "The same kind of log seen from the second device. Only its own add is undoable. The other device's element and its removal are remote.",
+      "localDeviceId": "dev_000002",
+      "steps": [
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000001",
+            "clientOpId": "cop_000001",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000002",
+            "clientOpId": "cop_000002",
+            "op": "add",
+            "element": {
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ]
+            },
+            "deviceId": "dev_000002"
+          }
+        },
+        {
+          "type": "op",
+          "op": {
+            "opId": "op_000003",
+            "clientOpId": "cop_000003",
+            "op": "remove",
+            "targetId": "op_000001"
+          }
+        },
+        {
+          "type": "undo",
+          "scope": "A1",
+          "opId": "op_000004",
+          "clientOpId": "cop_000004",
+          "at": "2026-12-30T01:04:00Z"
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "applied",
+          "applied",
+          "applied",
+          "applied"
+        ],
+        "emitted": [
+          null,
+          null,
+          null,
+          {
+            "op": "remove",
+            "targetId": "op_000002"
+          }
+        ],
+        "state": {
+          "annotationsVisible": true,
+          "sets": [
+            {
+              "id": "set_000001",
+              "name": null,
+              "visible": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "op_000001",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ]
+              ],
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            },
+            {
+              "id": "op_000002",
+              "setId": "set_000001",
+              "scope": "A1",
+              "kind": "pen",
+              "points": [
+                [
+                  0.1,
+                  0.1
+                ],
+                [
+                  0.4,
+                  0.4
+                ]
+              ],
+              "rotation": 0,
+              "removed": true,
+              "updates": 0
+            }
+          ],
+          "visible": {
+            "A1": [],
+            "A2": [],
+            "B1": []
+          },
+          "history": {
+            "A1": {
+              "undo": 0,
+              "redo": 1
+            },
+            "A2": {
+              "undo": 0,
+              "redo": 0
+            },
+            "B1": {
+              "undo": 0,
+              "redo": 0
+            }
+          },
+          "scopeSummaries": []
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,9 @@
     "dev": "wrangler dev --env dev",
     "types": "wrangler types --env-interface Env"
   },
+  "dependencies": {
+    "@simplate/providers": "*"
+  },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",
     "@cloudflare/workers-types": "^4.20260101.0",

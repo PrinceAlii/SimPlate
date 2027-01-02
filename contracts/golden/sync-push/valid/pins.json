@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "changes": [
+    {
+      "kind": "flight_field",
+      "clientOpId": "cop_000010",
+      "flightId": "flt_000001",
+      "at": "2026-12-30T00:20:00Z",
+      "field": "pins",
+      "baseRev": 0,
+      "value": [
+        {
+          "phase": "approach",
+          "slotLabel": "ILS RWY 34L",
+          "linkState": "unlinked"
+        }
+      ]
+    }
+  ]
+}

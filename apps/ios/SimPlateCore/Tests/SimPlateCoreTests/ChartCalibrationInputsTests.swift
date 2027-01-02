@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SimPlateCore
 
 /// Synthetic values only. Limits here are test settings, not product thresholds.
@@ -51,7 +52,8 @@ struct ChartCalibrationInputsTests {
         #expect(abs(coordinate.latitude - Synthetic.geo(0.5, 0.5).latitude) < 1e-4)
         #expect(calibration.coordinate(for: CalibrationPagePoint(x: 0.01, y: 0.5), matching: binding) == nil)
         for other in [
-            CalibrationDocumentBinding(assetSHA256: String(repeating: "cd", count: 32), edition: "synthetic-A", page: 2),
+            CalibrationDocumentBinding(
+                assetSHA256: String(repeating: "cd", count: 32), edition: "synthetic-A", page: 2),
             CalibrationDocumentBinding(assetSHA256: Synthetic.sha, edition: "synthetic-B", page: 2),
             CalibrationDocumentBinding(assetSHA256: Synthetic.sha, edition: "synthetic-A", page: 3),
         ] {
@@ -146,7 +148,8 @@ struct ChartCalibrationInputsTests {
         #expect(Synthetic.inputs().scopeKey != Synthetic.inputs(page: 3).scopeKey)
         #expect(Synthetic.inputs().scopeKey == Synthetic.inputs(edition: "synthetic-B").scopeKey)
         let other = ChartCalibrationInputs(
-            binding: CalibrationDocumentBinding(assetSHA256: String(repeating: "cd", count: 32), edition: "synthetic-A", page: 2),
+            binding: CalibrationDocumentBinding(
+                assetSHA256: String(repeating: "cd", count: 32), edition: "synthetic-A", page: 2),
             kind: .affine, chartClass: "c", policy: Synthetic.inputs().policy,
             referencePoints: [], checkPoints: [], validRegion: [], regionApprovedAt: nil, savedAt: Date()
         )
@@ -168,14 +171,33 @@ struct CalibrationPageGeometryTests {
         #expect(surface.x == 200 && surface.y == 150)
     }
 
-    @Test("gates intrinsic rotation and unusable crop rects")
+    @Test("reduces any multiple of 90 degrees and swaps the surface for quarter turns")
+    func rotations() throws {
+        let expected: [(input: Int, reduced: Int, width: Double, height: Double)] = [
+            (0, 0, 400, 200), (90, 90, 200, 400), (180, 180, 400, 200), (270, 270, 200, 400),
+            (360, 0, 400, 200), (-90, 270, 200, 400), (450, 90, 200, 400), (-180, 180, 400, 200),
+        ]
+        for row in expected {
+            let geometry = try CalibrationPageGeometry(
+                cropWidth: 400, cropHeight: 200, intrinsicRotationDegrees: row.input)
+            #expect(geometry.intrinsicRotationDegrees == row.reduced, "\(row.input)")
+            #expect(geometry.surfaceWidth == row.width && geometry.surfaceHeight == row.height, "\(row.input)")
+            #expect(geometry.cropWidth == 400 && geometry.cropHeight == 200)
+        }
+        let turned = try CalibrationPageGeometry(cropWidth: 400, cropHeight: 200, intrinsicRotationDegrees: 90)
+        #expect(turned.normalizedPoint(surfaceX: 100, surfaceY: 300) == CalibrationPagePoint(x: 0.5, y: 0.75))
+        #expect(turned.normalizedPoint(surfaceX: 300, surfaceY: 10) == nil)
+        let surface = turned.surfacePoint(for: CalibrationPagePoint(x: 0.5, y: 0.75))
+        #expect(surface.x == 100 && surface.y == 300)
+    }
+
+    @Test("rejects rotations that aren't multiples of 90 and unusable crop rects")
     func gates() {
-        for rotation in [90, 180, 270, -90, 450] {
-            #expect(throws: CalibrationPageGeometryError.intrinsicRotationUnsupported) {
+        for rotation in [1, 45, 89, -30, 135] {
+            #expect(throws: CalibrationPageGeometryError.invalidRotation, "\(rotation)") {
                 try CalibrationPageGeometry(cropWidth: 10, cropHeight: 10, intrinsicRotationDegrees: rotation)
             }
         }
-        #expect(throws: Never.self) { try CalibrationPageGeometry(cropWidth: 10, cropHeight: 10, intrinsicRotationDegrees: 360) }
         for size in [(0.0, 10.0), (10.0, -1.0), (.nan, 10.0), (10.0, .infinity)] {
             #expect(throws: CalibrationPageGeometryError.invalidCropRect) {
                 try CalibrationPageGeometry(cropWidth: size.0, cropHeight: size.1, intrinsicRotationDegrees: 0)

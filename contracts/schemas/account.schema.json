@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/account.schema.json",
+  "title": "Account",
+  "description": "Answer to GET /v1/account. An account holds at most one identity per method. For vatsim_connect the subject is the VATSIM CID. For email_otp it is the address in lower case. Nothing else about the person is stored.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "accountId": { "$ref": "common.schema.json#/$defs/id" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "identities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "method": { "enum": ["vatsim_connect", "email_otp"] },
+          "subject": { "type": "string", "minLength": 1, "maxLength": 254 },
+          "linkedAt": { "$ref": "common.schema.json#/$defs/timestamp" }
+        },
+        "required": ["method", "subject", "linkedAt"],
+        "additionalProperties": false
+      }
+    },
+    "devices": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string", "maxLength": 80 },
+          "createdAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+          "lastSeenAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+          "current": { "type": "boolean" }
+        },
+        "required": ["deviceId", "createdAt", "lastSeenAt", "current"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "accountId", "createdAt", "identities", "devices"],
+  "additionalProperties": false
+}

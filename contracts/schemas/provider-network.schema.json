@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/provider-network.schema.json",
+  "title": "Network traffic proxy response",
+  "description": "Success body of GET /v1/providers/network/vatsim and /ivao. Times are milliseconds since the epoch. feedUpdatedAt is the feed's own time and fetchedAt is when SimPlate received it. Callsigns are untrusted text. Member ids, names and flight plans from the feed never appear. rejectedCount is the number of feed entries dropped. Failures use the errors contract.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "provider": { "$ref": "#/$defs/provider" },
+    "snapshot": { "$ref": "#/$defs/snapshot" }
+  },
+  "required": ["schemaVersion", "provider", "snapshot"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "provider": { "type": "object", "properties": { "id": { "const": "vatsim" } } } } },
+      "then": { "properties": { "snapshot": { "type": "object", "properties": { "network": { "const": "vatsim" } } } } }
+    },
+    {
+      "if": { "properties": { "provider": { "type": "object", "properties": { "id": { "const": "ivao" } } } } },
+      "then": { "properties": { "snapshot": { "type": "object", "properties": { "network": { "const": "ivao" } } } } }
+    }
+  ],
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "properties": {
+        "id": { "enum": ["vatsim", "ivao"] },
+        "name": { "type": "string", "minLength": 1 },
+        "attribution": { "$ref": "#/$defs/attribution" }
+      },
+      "required": ["id", "name", "attribution"],
+      "additionalProperties": false
+    },
+    "attribution": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "url": { "type": ["string", "null"], "pattern": "^https://" }
+      },
+      "required": ["text", "url"],
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "network": { "enum": ["vatsim", "ivao"] },
+        "feedUpdatedAt": { "type": "number" },
+        "fetchedAt": { "type": "number" },
+        "pilots": { "type": "array", "items": { "$ref": "#/$defs/pilot" } },
+        "controllers": { "type": "array", "items": { "$ref": "#/$defs/controller" } },
+        "rejectedCount": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["network", "feedUpdatedAt", "fetchedAt", "pilots", "controllers", "rejectedCount"],
+      "additionalProperties": false
+    },
+    "callsign": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,16}$" },
+    "pilot": {
+      "type": "object",
+      "properties": {
+        "callsign": { "$ref": "#/$defs/callsign" },
+        "latitude": { "$ref": "common.schema.json#/$defs/latitude" },
+        "longitude": { "$ref": "common.schema.json#/$defs/longitude" },
+        "altitudeFt": { "type": ["number", "null"] },
+        "groundspeedKt": { "type": ["number", "null"], "minimum": 0 },
+        "headingDeg": { "type": ["number", "null"], "minimum": 0, "exclusiveMaximum": 360 },
+        "lastUpdatedAt": { "type": "number" }
+      },
+      "required": ["callsign", "latitude", "longitude", "altitudeFt", "groundspeedKt", "headingDeg", "lastUpdatedAt"],
+      "additionalProperties": false
+    },
+    "controller": {
+      "type": "object",
+      "properties": {
+        "callsign": { "$ref": "#/$defs/callsign" },
+        "frequencyMhz": { "type": ["number", "null"], "minimum": 118, "exclusiveMaximum": 138 },
+        "position": { "type": ["string", "null"], "pattern": "^[A-Z]{1,5}$" },
+        "lastUpdatedAt": { "type": "number" }
+      },
+      "required": ["callsign", "frequencyMhz", "position", "lastUpdatedAt"],
+      "additionalProperties": false
+    }
+  }
+}

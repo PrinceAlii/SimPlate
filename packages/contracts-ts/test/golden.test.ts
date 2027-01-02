@@ -4,11 +4,21 @@ import { join } from "node:path";
 import { CONTRACTS_DIR, SCHEMA_NAMES, validate } from "../src/index";
 
 const golden = join(CONTRACTS_DIR, "golden");
-const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
+const load = (p: string) => JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>;
 const files = (dir: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : [];
 
 describe("VC-CONTRACT-1 golden documents", () => {
+  it("has one golden folder per schema and one schema file per name", () => {
+    const folders = readdirSync(golden, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith("."))
+      .map((e) => e.name);
+    expect([...folders].sort()).toEqual([...SCHEMA_NAMES].sort());
+    for (const name of SCHEMA_NAMES) {
+      expect(existsSync(join(CONTRACTS_DIR, "schemas", `${name}.schema.json`)), name).toBe(true);
+    }
+  });
+
   for (const name of SCHEMA_NAMES) {
     describe(name, () => {
       const valid = files(join(golden, name, "valid"));

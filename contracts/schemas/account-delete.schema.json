@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/account-delete.schema.json",
+  "title": "Delete the account",
+  "description": "Body of POST /v1/account/delete. Deletion is immediate and cannot be undone. It needs a fresh proof of one identity that belongs to the account, so a stolen session token is not enough. An email code must have been requested for the purpose delete.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "confirm": { "const": "delete_account" },
+    "proof": { "$ref": "auth-sign-in.schema.json#/$defs/proof" }
+  },
+  "required": ["schemaVersion", "confirm", "proof"],
+  "additionalProperties": false
+}

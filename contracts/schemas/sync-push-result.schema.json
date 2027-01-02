@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/sync-push-result.schema.json",
+  "title": "Sync push result",
+  "description": "Answer to POST /v1/sync/push, one result per change in request order. applied: took effect at serverRev. ignored: stored at serverRev and changes nothing, because a deletion wins or the value did not change. conflict: stored at serverRev and not applied, because the write was based on an old revision. duplicate: the change was already stored at serverRev, and originalOutcome is what happened then. rejected: not stored and never valid as sent. A reason is a key for the client to map to its own text.",
+  "type": "object",
+  "$defs": {
+    "reason": {
+      "enum": [
+        "unknown_flight", "flight_deleted", "flight_exists", "element_exists", "element_deleted",
+        "unknown_element", "unknown_revision", "base_rev_mismatch", "no_change", "limit_reached",
+        "device_mismatch"
+      ]
+    },
+    "outcome": { "enum": ["applied", "ignored", "conflict"] },
+    "result": {
+      "type": "object",
+      "properties": {
+        "clientOpId": { "$ref": "common.schema.json#/$defs/id" },
+        "outcome": { "enum": ["applied", "ignored", "conflict", "duplicate", "rejected"] },
+        "serverRev": { "type": "integer", "minimum": 1 },
+        "reason": { "$ref": "#/$defs/reason" },
+        "originalOutcome": { "$ref": "#/$defs/outcome" }
+      },
+      "required": ["clientOpId", "outcome"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "outcome": { "enum": ["applied", "ignored", "conflict", "duplicate"] } }, "required": ["outcome"] },
+          "then": { "required": ["serverRev"] }
+        },
+        {
+          "if": { "properties": { "outcome": { "enum": ["ignored", "conflict", "rejected"] } }, "required": ["outcome"] },
+          "then": { "required": ["reason"] }
+        },
+        {
+          "if": { "properties": { "outcome": { "const": "duplicate" } }, "required": ["outcome"] },
+          "then": { "required": ["originalOutcome"] }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "accountId": { "$ref": "common.schema.json#/$defs/id" },
+    "serverRev": { "type": "integer", "minimum": 0 },
+    "results": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/result" } }
+  },
+  "required": ["schemaVersion", "accountId", "serverRev", "results"],
+  "additionalProperties": false
+}

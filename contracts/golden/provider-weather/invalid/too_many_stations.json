@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "id": "weather",
+    "name": "Aviation Weather Center",
+    "attribution": {
+      "text": "Aviation Weather Center",
+      "url": "https://aviationweather.gov/"
+    }
+  },
+  "stations": [
+    {
+      "icao": "Y100",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y101",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y102",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y103",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y104",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y105",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y106",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y107",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y108",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y109",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y110",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y111",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y112",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y113",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y114",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y115",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y116",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y117",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y118",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y119",
+      "fetchedAt": 1898300400000,
+      "report": null
+    },
+    {
+      "icao": "Y120",
+      "fetchedAt": 1898300400000,
+      "report": null
+    }
+  ]
+}

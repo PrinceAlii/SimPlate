@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "flightId": "flt_000001",
+  "deleted": false,
+  "createdRev": 1,
+  "updatedRev": 9,
+  "title": {
+    "value": "Sydney to Melbourne",
+    "rev": 2,
+    "at": "2026-12-30T00:20:00Z",
+    "deviceId": "dev_000001"
+  },
+  "route": {
+    "value": {
+      "source": "manual",
+      "departure": "YSSY",
+      "destination": "YMML",
+      "alternates": [
+        "YMAV"
+      ],
+      "waypoints": [
+        {
+          "ident": "SY",
+          "lat": -33.9,
+          "lon": 151.2
+        }
+      ]
+    },
+    "rev": 1,
+    "at": "2026-12-30T00:20:00Z",
+    "deviceId": "dev_000001"
+  },
+  "pins": {
+    "value": [
+      {
+        "phase": "approach",
+        "slotLabel": "ILS RWY 34L",
+        "linkState": "unlinked"
+      }
+    ],
+    "rev": 2,
+    "at": "2026-12-30T00:20:00Z",
+    "deviceId": "dev_000001"
+  },
+  "notes": {
+    "value": "Brief at 0600.",
+    "rev": 2,
+    "at": "2026-12-30T00:20:00Z",
+    "deviceId": "dev_000001"
+  },
+  "choices": {
+    "arrivalRunway": {
+      "value": "34R",
+      "rev": 3,
+      "at": "2026-12-30T00:20:00Z",
+      "deviceId": "dev_000002",
+      "history": [
+        {
+          "value": "34L",
+          "rev": 1,
+          "at": "2026-12-30T00:20:00Z"
+        },
+        {
+          "value": "16R",
+          "rev": 2,
+          "at": "2026-12-30T00:20:00Z"
+        },
+        {
+          "value": "34R",
+          "rev": 3,
+          "at": "2026-12-30T00:20:00Z",
+          "restoredFromRev": 2
+        }
+      ]
+    }
+  },
+  "conflicts": [
+    {
+      "serverRev": 8,
+      "field": "notes",
+      "deviceId": "dev_000002"
+    }
+  ]
+}

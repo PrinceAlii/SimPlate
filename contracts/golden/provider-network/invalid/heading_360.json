@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "id": "vatsim",
+    "name": "VATSIM",
+    "attribution": {
+      "text": "VATSIM",
+      "url": null
+    }
+  },
+  "snapshot": {
+    "network": "vatsim",
+    "feedUpdatedAt": 1898300400000,
+    "fetchedAt": 1898300402000,
+    "pilots": [
+      {
+        "callsign": "TST101",
+        "latitude": -33.5,
+        "longitude": 151.2,
+        "altitudeFt": 12000,
+        "groundspeedKt": 250,
+        "headingDeg": 360,
+        "lastUpdatedAt": 1898300397000
+      }
+    ],
+    "controllers": [
+      {
+        "callsign": "TSTX_TWR",
+        "frequencyMhz": 118.1,
+        "position": "TWR",
+        "lastUpdatedAt": 1898300398000
+      }
+    ],
+    "rejectedCount": 0
+  }
+}

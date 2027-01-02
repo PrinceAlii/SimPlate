@@ -1,0 +1,111 @@
+{
+  "synthetic_fixture": "Synthetic test data invented for SimPlate. Not a SimBrief export and not navigation data. Waypoints are invented and the cycle is a placeholder.",
+  "general": {
+    "flight_number": "0001",
+    "route": "SYNAA SYNBB SYNCC SYNDD SYNEE",
+    "initial_altitude": "34000"
+  },
+  "origin": {
+    "icao_code": "YSSY",
+    "name": "Synthetic origin",
+    "pos_lat": "-33.95",
+    "pos_long": "151.18",
+    "plan_rwy": "34L"
+  },
+  "destination": {
+    "icao_code": "YMML",
+    "name": "Synthetic destination",
+    "pos_lat": "-37.67",
+    "pos_long": "144.84",
+    "plan_rwy": "16"
+  },
+  "alternate": {
+    "icao_code": "YMAV",
+    "name": "Synthetic alternate",
+    "pos_lat": "-38.04",
+    "pos_long": "144.47",
+    "plan_rwy": "18"
+  },
+  "navlog": {
+    "fix": [
+      {
+        "ident": "YSSY",
+        "name": "Yssy",
+        "type": "apt",
+        "via_airway": "DCT",
+        "pos_lat": "-33.95",
+        "pos_long": "151.18"
+      },
+      {
+        "ident": "SYNAA",
+        "name": "Synaa",
+        "type": "wpt",
+        "via_airway": "DCT",
+        "pos_lat": "-34.20",
+        "pos_long": "150.95"
+      },
+      {
+        "ident": "TOC",
+        "name": "Toc",
+        "type": "ltlg",
+        "via_airway": "DCT",
+        "pos_lat": "-34.60",
+        "pos_long": "150.50"
+      },
+      {
+        "ident": "SYNBB",
+        "name": "Synbb",
+        "type": "wpt",
+        "via_airway": "DCT",
+        "pos_lat": "-35.10",
+        "pos_long": "149.80"
+      },
+      {
+        "ident": "SYNCC",
+        "name": "Syncc",
+        "type": "wpt",
+        "via_airway": "DCT",
+        "pos_lat": "-35.90",
+        "pos_long": "148.30"
+      },
+      {
+        "ident": "SYNDD",
+        "name": "Syndd",
+        "type": "wpt",
+        "via_airway": "DCT",
+        "pos_lat": "-36.60",
+        "pos_long": "146.90"
+      },
+      {
+        "ident": "TOD",
+        "name": "Tod",
+        "type": "ltlg",
+        "via_airway": "DCT",
+        "pos_lat": "-37.00",
+        "pos_long": "146.20"
+      },
+      {
+        "ident": "SYNEE",
+        "name": "Synee",
+        "type": "wpt",
+        "via_airway": "DCT",
+        "pos_lat": "-37.50",
+        "pos_long": "145.40"
+      },
+      {
+        "ident": "YMML",
+        "name": "Ymml",
+        "type": "apt",
+        "via_airway": "DCT",
+        "pos_lat": "-37.67",
+        "pos_long": "144.84"
+      }
+    ]
+  },
+  "params": {
+    "request_id": "0000000",
+    "time_generated": "1700000000",
+    "airac": "2613",
+    "units": "kgs"
+  }
+}

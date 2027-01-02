@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "proof": {
+    "method": "email_otp",
+    "challengeId": "chl_000001",
+    "code": "12345678"
+  },
+  "device": {
+    "deviceId": "dev_000001",
+    "name": "Pilot iPad"
+  }
+}

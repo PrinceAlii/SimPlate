@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "accountId": "acc_000001",
+  "serverRev": 7,
+  "results": [
+    {
+      "clientOpId": "cop_000010",
+      "outcome": "applied",
+      "serverRev": 1
+    },
+    {
+      "clientOpId": "cop_000011",
+      "outcome": "ignored",
+      "serverRev": 2,
+      "reason": "no_change"
+    },
+    {
+      "clientOpId": "cop_000012",
+      "outcome": "conflict",
+      "serverRev": 3,
+      "reason": "base_rev_mismatch"
+    },
+    {
+      "clientOpId": "cop_000013",
+      "outcome": "duplicate",
+      "serverRev": 1,
+      "originalOutcome": "applied"
+    },
+    {
+      "clientOpId": "cop_000014",
+      "outcome": "rejected",
+      "reason": "unknown_flight"
+    }
+  ]
+}

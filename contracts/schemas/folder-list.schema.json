@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/folder-list.schema.json",
+  "title": "Shared folder list",
+  "description": "Response to GET /v1/folders. Each folder has an opaque id and the folder's own name. A device never receives the folder's location.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "folders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{16}$" },
+          "name": { "type": "string", "minLength": 1 }
+        },
+        "required": ["id", "name"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "folders"],
+  "additionalProperties": false
+}

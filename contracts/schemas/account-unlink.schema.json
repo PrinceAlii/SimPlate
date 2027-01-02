@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/account-unlink.schema.json",
+  "title": "Unlink a sign-in method",
+  "description": "Body of POST /v1/account/identities/unlink. A signed-in user removes the identity of one method. It needs a fresh proof of one identity the account has, as deleting the account does, so a stolen session token is not enough. An email code must have been requested for the purpose unlink. The last identity of an account cannot be removed.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "method": { "enum": ["vatsim_connect", "email_otp"] },
+    "proof": { "$ref": "auth-sign-in.schema.json#/$defs/proof" }
+  },
+  "required": ["schemaVersion", "method", "proof"],
+  "additionalProperties": false
+}

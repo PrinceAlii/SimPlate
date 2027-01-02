@@ -1,0 +1,524 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "error.code.asset_hash_mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chart file does not match what SimPlate expected."
+          }
+        }
+      }
+    },
+    "error.code.asset_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chart file is missing."
+          }
+        }
+      }
+    },
+    "error.code.asset_rights_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The source of this chart does not permit SimPlate to provide it."
+          }
+        }
+      }
+    },
+    "error.code.bridge_certificate_mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This SimBridge does not match the one paired with this device."
+          }
+        }
+      }
+    },
+    "error.code.bridge_unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimPlate cannot reach SimBridge."
+          }
+        }
+      }
+    },
+    "error.code.calibration_edition_mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This calibration was made for a different edition of the chart."
+          }
+        }
+      }
+    },
+    "error.code.calibration_invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calibration for this chart is not valid."
+          }
+        }
+      }
+    },
+    "error.code.device_not_approved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimBridge has not approved this device."
+          }
+        }
+      }
+    },
+    "error.code.device_revoked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimBridge no longer allows this device."
+          }
+        }
+      }
+    },
+    "error.code.firewall_blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A firewall is blocking the connection to SimBridge."
+          }
+        }
+      }
+    },
+    "error.code.internal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimPlate ran into an unexpected problem."
+          }
+        }
+      }
+    },
+    "error.code.invite_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This pairing invite has expired."
+          }
+        }
+      }
+    },
+    "error.code.invite_used": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This pairing invite was already used."
+          }
+        }
+      }
+    },
+    "error.code.match_result_invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart matching did not return a usable result."
+          }
+        }
+      }
+    },
+    "error.code.match_service_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart matching is not available right now."
+          }
+        }
+      }
+    },
+    "error.code.pack_update_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chart pack could not be updated."
+          }
+        }
+      }
+    },
+    "error.code.permission_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimPlate does not have permission to do this."
+          }
+        }
+      }
+    },
+    "error.code.provider_stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data from this source is out of date."
+          }
+        }
+      }
+    },
+    "error.code.provider_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This data source is not available right now."
+          }
+        }
+      }
+    },
+    "error.code.rate_limited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests in a short time."
+          }
+        }
+      }
+    },
+    "error.code.simulator_disconnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimBridge is not connected to the simulator."
+          }
+        }
+      }
+    },
+    "error.code.simulator_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The simulator is paused."
+          }
+        }
+      }
+    },
+    "error.code.storage_evicted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved chart data was removed from this device."
+          }
+        }
+      }
+    },
+    "error.code.storage_quota_exceeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is not enough free storage."
+          }
+        }
+      }
+    },
+    "error.code.sync_account_mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The synced data belongs to a different account."
+          }
+        }
+      }
+    },
+    "error.code.sync_conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another device changed the same item."
+          }
+        }
+      }
+    },
+    "error.code.sync_offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync is unavailable while offline."
+          }
+        }
+      }
+    },
+    "error.code.telemetry_stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aircraft position has stopped updating."
+          }
+        }
+      }
+    },
+    "error.code.unsupported_schema_version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This data is from an incompatible version of SimPlate."
+          }
+        }
+      }
+    },
+    "error.remedy.contact_support": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact support"
+          }
+        }
+      }
+    },
+    "error.remedy.free_storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free up storage"
+          }
+        }
+      }
+    },
+    "error.remedy.import_pdf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import PDF"
+          }
+        }
+      }
+    },
+    "error.remedy.link_manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link manually"
+          }
+        }
+      }
+    },
+    "error.remedy.locate_pdf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locate PDF"
+          }
+        }
+      }
+    },
+    "error.remedy.open_settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open settings"
+          }
+        }
+      }
+    },
+    "error.remedy.pair_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair again"
+          }
+        }
+      }
+    },
+    "error.remedy.redownload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download again"
+          }
+        }
+      }
+    },
+    "error.remedy.repair_pairing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair pairing"
+          }
+        }
+      }
+    },
+    "error.remedy.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "error.remedy.sign_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        }
+      }
+    },
+    "error.supportRef": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support reference %@"
+          }
+        }
+      }
+    },
+    "telemetry.state.bridge_unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SimBridge is unreachable"
+          }
+        }
+      }
+    },
+    "telemetry.state.disconnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator disconnected"
+          }
+        }
+      }
+    },
+    "telemetry.state.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        }
+      }
+    },
+    "telemetry.state.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator paused"
+          }
+        }
+      }
+    },
+    "telemetry.state.stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aircraft position is %lld second old"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aircraft position is %lld seconds old"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

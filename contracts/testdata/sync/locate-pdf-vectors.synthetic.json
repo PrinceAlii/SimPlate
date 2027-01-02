@@ -1,0 +1,58 @@
+{
+  "fixtureLabel": "SYNTHETIC SYNC VECTORS — NOT FOR NAVIGATION",
+  "conventions": {
+    "decision": "restore: the located file has the hash stored with the notes, so the notes are restored to the plate. unresolved: the notes stay saved and the plate stays unresolved. A different file is imported on its own.",
+    "hashes": "expected is the assetSha256 the service stores with the notes, 64 lower-case hex digits. candidate is the SHA-256 the client computed for the located file. An upper-case candidate is read as lower case. Any candidate that is not 64 hex digits is unresolved, and so is an expected value that is not."
+  },
+  "vectors": [
+    {
+      "id": "same-file",
+      "description": "The located file is the file the notes were made on.",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision": "restore"
+    },
+    {
+      "id": "same-file-upper-case",
+      "description": "The client wrote the digest in upper case.",
+      "expected": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "candidate": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+      "decision": "restore"
+    },
+    {
+      "id": "different-edition",
+      "description": "A file with other bytes, for example a newer edition of the same plate.",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+      "decision": "unresolved"
+    },
+    {
+      "id": "one-digit-short",
+      "description": "A truncated digest never matches.",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision": "unresolved"
+    },
+    {
+      "id": "empty-candidate",
+      "description": "No digest was computed.",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate": "",
+      "decision": "unresolved"
+    },
+    {
+      "id": "not-hex",
+      "description": "Sixty-four characters that are not all hex digits.",
+      "expected": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+      "candidate": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+      "decision": "unresolved"
+    },
+    {
+      "id": "prefixed-digest",
+      "description": "A digest with an algorithm prefix is not accepted as is.",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision": "unresolved"
+    }
+  ]
+}

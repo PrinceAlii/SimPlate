@@ -6,7 +6,7 @@ declare global {
   namespace Cloudflare {
     interface GlobalProps {
       mainModule: typeof Main;
-      durableNamespaces: "PairRelay";
+      durableNamespaces: "PairRelay" | "ProviderGate" | "MatchBudget";
     }
     interface Env extends AppEnv {
       TEST_MIGRATIONS: D1Migration[];

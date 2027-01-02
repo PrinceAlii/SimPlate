@@ -1,0 +1,488 @@
+{
+  "fixtureLabel": "SYNTHETIC FRESHNESS VECTORS — NOT FOR NAVIGATION",
+  "conventions": {
+    "states": "fresh below policy.staleAfterMs, stale from staleAfterMs, expired from expiredAfterMs. Boundaries belong to the more degraded state.",
+    "age": "ageMs is floored to whole milliseconds and clamped at 0 (futureDated true when it was negative). ageSeconds is ageMs / 1000 rounded down. Both are null when the age is unknown.",
+    "nonFiniteAges": "ageMs values given as the strings NaN, Infinity and -Infinity are those numbers. They read as expired with null ages.",
+    "invalidPolicy": "A policy needs staleAfterMs > 0 and expiredAfterMs >= staleAfterMs, both finite. Otherwise every reading is expired.",
+    "instants": "observedAt must be an RFC 3339 date-time with Z or a numeric offset. The date must exist, the hour is 00 to 23, minutes and seconds are 00 to 59 and an offset is at most 23:59. Anything else reads as expired with null ages. nowMs is epoch milliseconds."
+  },
+  "syntheticPolicyNote": "All thresholds are test values. telemetry uses the indicative R5 defaults (live under 2 s, stale from 2 s, hidden from 10 s). syntheticReport is not a recommended weather threshold.",
+  "policies": {
+    "telemetry": {
+      "staleAfterMs": 2000,
+      "expiredAfterMs": 10000
+    },
+    "syntheticReport": {
+      "staleAfterMs": 1800000,
+      "expiredAfterMs": 7200000
+    },
+    "invalidZeroStale": {
+      "staleAfterMs": 0,
+      "expiredAfterMs": 10000
+    },
+    "invalidInverted": {
+      "staleAfterMs": 5000,
+      "expiredAfterMs": 4000
+    }
+  },
+  "ageVectors": [
+    {
+      "id": "telemetry-zero",
+      "policy": "telemetry",
+      "ageMs": 0,
+      "expected": {
+        "state": "fresh",
+        "ageMs": 0,
+        "ageSeconds": 0,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-below-stale",
+      "policy": "telemetry",
+      "ageMs": 1999,
+      "expected": {
+        "state": "fresh",
+        "ageMs": 1999,
+        "ageSeconds": 1,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-at-stale",
+      "policy": "telemetry",
+      "ageMs": 2000,
+      "expected": {
+        "state": "stale",
+        "ageMs": 2000,
+        "ageSeconds": 2,
+        "futureDated": false
+      },
+      "note": "The boundary belongs to the more degraded state."
+    },
+    {
+      "id": "telemetry-8-seconds",
+      "policy": "telemetry",
+      "ageMs": 8400,
+      "expected": {
+        "state": "stale",
+        "ageMs": 8400,
+        "ageSeconds": 8,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-below-expired",
+      "policy": "telemetry",
+      "ageMs": 9999,
+      "expected": {
+        "state": "stale",
+        "ageMs": 9999,
+        "ageSeconds": 9,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-at-expired",
+      "policy": "telemetry",
+      "ageMs": 10000,
+      "expected": {
+        "state": "expired",
+        "ageMs": 10000,
+        "ageSeconds": 10,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-long",
+      "policy": "telemetry",
+      "ageMs": 600000,
+      "expected": {
+        "state": "expired",
+        "ageMs": 600000,
+        "ageSeconds": 600,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-fraction-floors",
+      "policy": "telemetry",
+      "ageMs": 2000.9,
+      "expected": {
+        "state": "stale",
+        "ageMs": 2000,
+        "ageSeconds": 2,
+        "futureDated": false
+      },
+      "note": "Age is floored to whole milliseconds."
+    },
+    {
+      "id": "telemetry-negative",
+      "policy": "telemetry",
+      "ageMs": -5,
+      "expected": {
+        "state": "fresh",
+        "ageMs": 0,
+        "ageSeconds": 0,
+        "futureDated": true
+      },
+      "note": "A negative age clamps to 0 and is flagged futureDated."
+    },
+    {
+      "id": "telemetry-nan",
+      "policy": "telemetry",
+      "ageMs": "NaN",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "Unknown age never reads as current."
+    },
+    {
+      "id": "telemetry-infinity",
+      "policy": "telemetry",
+      "ageMs": "Infinity",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "telemetry-negative-infinity",
+      "policy": "telemetry",
+      "ageMs": "-Infinity",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "report-fresh",
+      "policy": "syntheticReport",
+      "ageMs": 1799999,
+      "expected": {
+        "state": "fresh",
+        "ageMs": 1799999,
+        "ageSeconds": 1799,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "report-stale",
+      "policy": "syntheticReport",
+      "ageMs": 1800000,
+      "expected": {
+        "state": "stale",
+        "ageMs": 1800000,
+        "ageSeconds": 1800,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "report-expired",
+      "policy": "syntheticReport",
+      "ageMs": 7200000,
+      "expected": {
+        "state": "expired",
+        "ageMs": 7200000,
+        "ageSeconds": 7200,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "policy-zero-stale",
+      "policy": "invalidZeroStale",
+      "ageMs": 0,
+      "expected": {
+        "state": "expired",
+        "ageMs": 0,
+        "ageSeconds": 0,
+        "futureDated": false
+      },
+      "note": "An invalid policy classifies everything as expired."
+    },
+    {
+      "id": "policy-inverted",
+      "policy": "invalidInverted",
+      "ageMs": 100,
+      "expected": {
+        "state": "expired",
+        "ageMs": 100,
+        "ageSeconds": 0,
+        "futureDated": false
+      }
+    }
+  ],
+  "instantVectors": [
+    {
+      "id": "instant-utc",
+      "observedAt": "2026-12-30T00:00:00Z",
+      "nowMs": 1798588805000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "stale",
+        "ageMs": 5000,
+        "ageSeconds": 5,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-offset",
+      "observedAt": "2026-12-30T10:00:00+10:00",
+      "nowMs": 1798588805000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "stale",
+        "ageMs": 5000,
+        "ageSeconds": 5,
+        "futureDated": false
+      },
+      "note": "Same instant as 00:00:00Z."
+    },
+    {
+      "id": "instant-fraction",
+      "observedAt": "2026-12-30T00:00:00.500Z",
+      "nowMs": 1798588801000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "fresh",
+        "ageMs": 500,
+        "ageSeconds": 0,
+        "futureDated": false
+      },
+      "note": "Fractional seconds count. 500 ms old."
+    },
+    {
+      "id": "instant-report-stale",
+      "observedAt": "2026-12-30T00:00:00Z",
+      "nowMs": 1798591200000,
+      "policy": "syntheticReport",
+      "expected": {
+        "state": "stale",
+        "ageMs": 2400000,
+        "ageSeconds": 2400,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-future",
+      "observedAt": "2026-12-30T00:00:10Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "fresh",
+        "ageMs": 0,
+        "ageSeconds": 0,
+        "futureDated": true
+      }
+    },
+    {
+      "id": "instant-no-zone",
+      "observedAt": "2026-12-30T00:00:00",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "A timestamp without an explicit offset is not read in any local zone."
+    },
+    {
+      "id": "instant-garbage",
+      "observedAt": "yesterday",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-empty",
+      "observedAt": "",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-feb-30",
+      "observedAt": "2026-02-30T00:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "The date does not exist."
+    },
+    {
+      "id": "instant-feb-29-common-year",
+      "observedAt": "2026-02-29T00:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "2026 is not a leap year."
+    },
+    {
+      "id": "instant-feb-29-century",
+      "observedAt": "1900-02-29T00:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "1900 is not a leap year."
+    },
+    {
+      "id": "instant-apr-31",
+      "observedAt": "2026-04-31T00:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "April has 30 days."
+    },
+    {
+      "id": "instant-hour-24",
+      "observedAt": "2026-12-30T24:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "24:00:00 is not accepted."
+    },
+    {
+      "id": "instant-hour-25",
+      "observedAt": "2026-12-30T25:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-minute-60",
+      "observedAt": "2026-12-30T00:60:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-second-60",
+      "observedAt": "2026-12-30T00:00:60Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      },
+      "note": "Leap seconds are not accepted."
+    },
+    {
+      "id": "instant-offset-hour-24",
+      "observedAt": "2026-12-30T00:00:00+24:00",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-offset-minute-60",
+      "observedAt": "2026-12-30T00:00:00+00:60",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-lowercase-t",
+      "observedAt": "2026-12-30t00:00:00Z",
+      "nowMs": 1798588800000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "expired",
+        "ageMs": null,
+        "ageSeconds": null,
+        "futureDated": false
+      }
+    },
+    {
+      "id": "instant-leap-day",
+      "observedAt": "2028-02-29T00:00:00Z",
+      "nowMs": 1835395201000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "fresh",
+        "ageMs": 1000,
+        "ageSeconds": 1,
+        "futureDated": false
+      },
+      "note": "2028 is a leap year."
+    },
+    {
+      "id": "instant-leap-century",
+      "observedAt": "2000-02-29T00:00:00Z",
+      "nowMs": 951782401000,
+      "policy": "telemetry",
+      "expected": {
+        "state": "fresh",
+        "ageMs": 1000,
+        "ageSeconds": 1,
+        "futureDated": false
+      },
+      "note": "2000 is a leap year."
+    }
+  ]
+}

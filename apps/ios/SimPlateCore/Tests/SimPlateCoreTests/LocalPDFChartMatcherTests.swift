@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SimPlateCore
 
 private struct MatchingCorpus: Decodable {
@@ -67,9 +68,11 @@ struct LocalPDFChartMatcherTests {
                 flightAirports: testCase.flightAirports ?? []
             )
             let result = matcher.match(input)
-            let actualReferences = Set(result.rankedCandidates.map {
-                MatchingCorpus.Case.Expected.CandidateReference(chartID: $0.candidate.chartID, edition: $0.candidate.edition)
-            })
+            let actualReferences = Set(
+                result.rankedCandidates.map {
+                    MatchingCorpus.Case.Expected.CandidateReference(
+                        chartID: $0.candidate.chartID, edition: $0.candidate.edition)
+                })
             let expectedReferences = Set(testCase.expected.candidates)
             if result.disposition == .suggested { predictedMatches += 1 }
 
@@ -80,7 +83,9 @@ struct LocalPDFChartMatcherTests {
                     truePositiveMatches += 1
                     correctOutcomes += 1
                 }
-                #expect(result.suggestedCandidate?.chartID == (testCase.expected.candidates.first?.chartID), "\(testCase.id)")
+                #expect(
+                    result.suggestedCandidate?.chartID == (testCase.expected.candidates.first?.chartID),
+                    "\(testCase.id)")
             case .ambiguous:
                 expectedAmbiguous += 1
                 if result.disposition == .ambiguous, actualReferences == expectedReferences {
@@ -116,13 +121,16 @@ struct LocalPDFChartMatcherTests {
         let filenameResult = matcher.match(.init(filename: filenameCase.filename))
         let filenameSuggestion = try #require(filenameResult.rankedCandidates.first)
         #expect(filenameSuggestion.evidence.contains(.init(kind: .airport, source: .filename, value: "YSSY")))
-        #expect(filenameSuggestion.evidence.contains(.init(kind: .procedureIdentifier, source: .filename, value: "ILS")))
+        #expect(
+            filenameSuggestion.evidence.contains(.init(kind: .procedureIdentifier, source: .filename, value: "ILS")))
         #expect(filenameSuggestion.evidence.contains(.init(kind: .runway, source: .filename, value: "34R")))
 
         let editionCase = try #require(corpus.cases.first { $0.id == "dup-005" })
-        let editionResult = matcher.match(.init(filename: editionCase.filename, metadataEdition: editionCase.metadata?.edition))
+        let editionResult = matcher.match(
+            .init(filename: editionCase.filename, metadataEdition: editionCase.metadata?.edition))
         let editionSuggestion = try #require(editionResult.suggestedCandidate)
-        let editionRanked = try #require(editionResult.rankedCandidates.first { $0.candidate.id == editionSuggestion.id })
+        let editionRanked = try #require(
+            editionResult.rankedCandidates.first { $0.candidate.id == editionSuggestion.id })
         #expect(editionRanked.evidence.contains(.init(kind: .edition, source: .metadataEdition, value: "2026-B")))
     }
 
@@ -151,10 +159,11 @@ struct LocalPDFChartMatcherTests {
         #expect(result.disposition == .noMatch)
         #expect(result.suggestedCandidate == nil)
 
-        let lowercaseUnknownAirport = matcher.match(.init(
-            filename: "kjfk ILS RWY 34R.pdf",
-            flightAirports: ["YSSY"]
-        ))
+        let lowercaseUnknownAirport = matcher.match(
+            .init(
+                filename: "kjfk ILS RWY 34R.pdf",
+                flightAirports: ["YSSY"]
+            ))
         #expect(lowercaseUnknownAirport.disposition == .noMatch)
         #expect(lowercaseUnknownAirport.suggestedCandidate == nil)
     }
@@ -187,11 +196,12 @@ struct LocalPDFChartMatcherTests {
             procedure: .init(type: "approach", identifier: "ILS", runway: "34R")
         )
         let matcher = LocalPDFChartMatcher(candidates: [candidate])
-        let result = matcher.match(.init(
-            filename: "scan.pdf",
-            metadataEdition: "2026-A",
-            flightAirports: ["YSSY"]
-        ))
+        let result = matcher.match(
+            .init(
+                filename: "scan.pdf",
+                metadataEdition: "2026-A",
+                flightAirports: ["YSSY"]
+            ))
         #expect(result.disposition == .insufficientEvidence)
         #expect(result.suggestedCandidate == nil)
     }
@@ -226,11 +236,12 @@ struct LocalPDFChartMatcherTests {
     func conflictingExplicitAirportsStayUnlinked() throws {
         let corpus = try corpus()
         let matcher = LocalPDFChartMatcher(candidates: corpus.candidates)
-        let result = matcher.match(.init(
-            filename: "YSSY ILS RWY 34R.pdf",
-            metadataTitle: "YMML RNP RWY 03",
-            flightAirports: ["YSSY", "YMML"]
-        ))
+        let result = matcher.match(
+            .init(
+                filename: "YSSY ILS RWY 34R.pdf",
+                metadataTitle: "YMML RNP RWY 03",
+                flightAirports: ["YSSY", "YMML"]
+            ))
         #expect(result.disposition == .noMatch)
         #expect(result.rankedCandidates.isEmpty)
     }
@@ -239,10 +250,11 @@ struct LocalPDFChartMatcherTests {
     func conflictingExplicitProceduresStayUnlinked() throws {
         let corpus = try corpus()
         let matcher = LocalPDFChartMatcher(candidates: corpus.candidates)
-        let result = matcher.match(.init(
-            filename: "YPPH ILS RWY 03.pdf",
-            metadataTitle: "YPPH RNP RWY 03"
-        ))
+        let result = matcher.match(
+            .init(
+                filename: "YPPH ILS RWY 03.pdf",
+                metadataTitle: "YPPH RNP RWY 03"
+            ))
         #expect(result.disposition == .noMatch)
         #expect(result.rankedCandidates.isEmpty)
     }

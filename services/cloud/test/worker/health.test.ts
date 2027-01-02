@@ -1,4 +1,4 @@
-import { applyD1Migrations, runInDurableObject } from "cloudflare:test";
+import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { HealthBody } from "../../src/health";
@@ -14,7 +14,7 @@ describe("health route", () => {
     const res = await worker.fetch("https://cloud.test/health");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    const body = (await res.json()) as HealthBody;
+    const body = await res.json<HealthBody>();
     expect(body).toEqual({
       status: "ok",
       service: "simplate-cloud",
@@ -38,7 +38,7 @@ describe("health route", () => {
 
   it("returns 503 without error detail when the database fails", async () => {
     const { health } = await import("../../src/health");
-    const res = await health("dev", { ping: async () => false });
+    const res = await health("dev", { ping: () => Promise.resolve(false) });
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({
       status: "unavailable",
@@ -64,15 +64,5 @@ describe("bindings", () => {
   it("binds an R2 bucket", async () => {
     await env.PACKS.put("probe", "x");
     expect(await (await env.PACKS.get("probe"))?.text()).toBe("x");
-  });
-});
-
-describe("PairRelay stub", () => {
-  it("answers 501 and stores nothing", async () => {
-    const stub = env.PAIR_RELAY.get(env.PAIR_RELAY.idFromName("pair-hash-test"));
-    const res = await stub.fetch("https://relay.test/");
-    expect(res.status).toBe(501);
-    const keys = await runInDurableObject(stub, async (_instance, state) => [...(await state.storage.list()).keys()]);
-    expect(keys).toEqual([]);
   });
 });

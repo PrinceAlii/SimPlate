@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "id": "weather",
+    "name": "Aviation Weather Center",
+    "attribution": {
+      "text": "Aviation Weather Center",
+      "url": "https://aviationweather.gov/"
+    }
+  },
+  "stations": []
+}

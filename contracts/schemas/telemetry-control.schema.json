@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/telemetry-control.schema.json",
+  "title": "Telemetry socket control message",
+  "description": "A text frame a client sends on the telemetry socket. The only message is requestFull, which queues the latest snapshot again. The bridge ignores any object that does not match, including unknown types, and closes the socket with 1007 for a frame that is not a JSON object, 1003 for a binary frame and 1009 above 256 bytes. It honors requestFull whatever schemaVersion it carries, because the version is in the subprotocol simplate-telemetry.v1.",
+  "type": "object",
+  "properties": {
+    "type": { "const": "requestFull" }
+  },
+  "required": ["type"]
+}

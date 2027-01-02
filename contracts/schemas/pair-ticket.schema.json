@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/pair-ticket.schema.json",
+  "title": "Pairing ticket",
+  "description": "Response to POST /v1/pair/redeem. The device keeps claimToken for collect and, after this answer, reveals its committed value in collect. It mixes authenticationSalt and that value into the authentication string it computes from the certificate it met. The string itself is never sent.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "requestId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{16}$" },
+    "claimToken": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
+    "expiresAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "authenticationSalt": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22}$" }
+  },
+  "required": ["schemaVersion", "requestId", "claimToken", "expiresAt", "authenticationSalt"],
+  "additionalProperties": false
+}

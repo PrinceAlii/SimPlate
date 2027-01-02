@@ -188,9 +188,12 @@ public struct LocalPDFChartMatcher: Sendable {
         let knownAirports = Set(candidates.map { $0.airport.uppercased() })
         let identifiers = Set(candidates.compactMap { $0.procedure?.identifier }.map { $0.uppercased() })
             .union(["ILS", "RNP", "VOR", "NDB", "LOC", "RNAV", "DME", "TACAN", "GNSS", "GPS", "LDA", "SDF"])
-        let filenameAirports = Self.airportCodes(in: input.filename, knownAirports: knownAirports, identifiers: identifiers)
-        let metadataAirports = Self.airportCodes(in: input.metadataTitle ?? "", knownAirports: knownAirports, identifiers: identifiers)
-        let flightAirports = Set(input.flightAirports.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() })
+        let filenameAirports = Self.airportCodes(
+            in: input.filename, knownAirports: knownAirports, identifiers: identifiers)
+        let metadataAirports = Self.airportCodes(
+            in: input.metadataTitle ?? "", knownAirports: knownAirports, identifiers: identifiers)
+        let flightAirports = Set(
+            input.flightAirports.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() })
 
         let airportSignalGroups = [filenameAirports, metadataAirports, flightAirports].filter { !$0.isEmpty }
         guard let airports = Self.consistentIntersection(airportSignalGroups), !airports.isEmpty else {
@@ -216,7 +219,8 @@ public struct LocalPDFChartMatcher: Sendable {
         let runwayGroups = [filenameRunways, metadataRunways].filter { !$0.isEmpty }
 
         let filenameVariants = Self.variantMentions(in: filenameTokens, identifiers: identifiers, source: .filename)
-        let metadataVariants = Self.variantMentions(in: metadataTokens, identifiers: identifiers, source: .metadataTitle)
+        let metadataVariants = Self.variantMentions(
+            in: metadataTokens, identifiers: identifiers, source: .metadataTitle)
         let variantGroups = [filenameVariants, metadataVariants].filter { !$0.isEmpty }
 
         let filenameEditionMarker = Self.hasEditionMarker(in: filenameTokens)
@@ -230,7 +234,8 @@ public struct LocalPDFChartMatcher: Sendable {
 
             let procedure = candidate.procedure
             if !identifierSignals.isEmpty {
-                guard let identifier = procedure?.identifier?.uppercased(), identifierSignals.contains(identifier) else { return nil }
+                guard let identifier = procedure?.identifier?.uppercased(), identifierSignals.contains(identifier)
+                else { return nil }
             }
             if !procedureTypeSignals.isEmpty {
                 guard let type = procedure?.type.lowercased(), procedureTypeSignals.contains(type) else { return nil }
@@ -243,8 +248,8 @@ public struct LocalPDFChartMatcher: Sendable {
                     if let side = mention.side {
                         return candidateRunway == mention.number + side
                     }
-                    return candidateRunway == mention.number ||
-                        ["L", "R", "C"].contains(where: { candidateRunway == mention.number + $0 })
+                    return candidateRunway == mention.number
+                        || ["L", "R", "C"].contains(where: { candidateRunway == mention.number + $0 })
                 }
             }
             if matchedRunwayGroups.contains(where: \.isEmpty) { return nil }
@@ -259,9 +264,10 @@ public struct LocalPDFChartMatcher: Sendable {
 
             let candidateEditionMatchesFilename = Self.containsEdition(candidate.edition, in: filenameTokens)
             let candidateEditionMatchesMetadataTitle = Self.containsEdition(candidate.edition, in: metadataTokens)
-            let candidateEditionMatchesMetadata = suppliedEdition.map {
-                Self.normalizedEdition(candidate.edition) == Self.normalizedEdition($0)
-            } ?? false
+            let candidateEditionMatchesMetadata =
+                suppliedEdition.map {
+                    Self.normalizedEdition(candidate.edition) == Self.normalizedEdition($0)
+                } ?? false
             if hasEditionMarker {
                 if filenameEditionMarker && !candidateEditionMatchesFilename { return nil }
                 if metadataTitleEditionMarker && !candidateEditionMatchesMetadataTitle { return nil }
@@ -322,7 +328,8 @@ public struct LocalPDFChartMatcher: Sendable {
                 return $0.value < $1.value
             }
             let score = uniqueEvidence.reduce(0) { $0 + Self.score(for: $1) }
-            return CandidateEvaluation(ranked: RankedPDFChartCandidate(candidate: candidate, score: score, evidence: uniqueEvidence))
+            return CandidateEvaluation(
+                ranked: RankedPDFChartCandidate(candidate: candidate, score: score, evidence: uniqueEvidence))
         }
 
         let ranked = evaluated.map(\.ranked).sorted {
@@ -354,19 +361,22 @@ public struct LocalPDFChartMatcher: Sendable {
         token.utf8.count == 4 && token.utf8.allSatisfy { (65...90).contains($0) }
     }
 
-    private static func airportCodes(in text: String, knownAirports: Set<String>, identifiers: Set<String>) -> Set<String> {
+    private static func airportCodes(in text: String, knownAirports: Set<String>, identifiers: Set<String>) -> Set<
+        String
+    > {
         let tokens = text.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
         let uppercaseTokens = tokens.map { $0.uppercased() }
         let tokenSet = Set(uppercaseTokens)
-        let hasProcedureContext = !tokenSet.intersection(identifiers).isEmpty ||
-            !procedureTypes(in: uppercaseTokens).isEmpty ||
-            !runwayMentions(in: text, source: .filename).isEmpty
-        return Set(tokens.compactMap { token in
-            let normalized = token.uppercased()
-            if knownAirports.contains(normalized) { return normalized }
-            guard hasProcedureContext, isICAOCode(normalized) else { return nil }
-            return normalized
-        })
+        let hasProcedureContext =
+            !tokenSet.intersection(identifiers).isEmpty || !procedureTypes(in: uppercaseTokens).isEmpty
+            || !runwayMentions(in: text, source: .filename).isEmpty
+        return Set(
+            tokens.compactMap { token in
+                let normalized = token.uppercased()
+                if knownAirports.contains(normalized) { return normalized }
+                guard hasProcedureContext, isICAOCode(normalized) else { return nil }
+                return normalized
+            })
     }
 
     private static func consistentIntersection(_ groups: [Set<String>]) -> Set<String>? {
@@ -389,16 +399,21 @@ public struct LocalPDFChartMatcher: Sendable {
     }
 
     private static func runwayMentions(in text: String, source: PDFChartMatchEvidenceSource) -> [RunwayMention] {
-        guard let expression = try? NSRegularExpression(
-            pattern: #"(?<![A-Z0-9])(?:0?[1-9]|[12][0-9]|3[0-6])[LRC]?(?![A-Z0-9])"#,
-            options: [.caseInsensitive]
-        ) else { return [] }
+        guard
+            let expression = try? NSRegularExpression(
+                pattern: #"(?<![A-Z0-9])(?:0?[1-9]|[12][0-9]|3[0-6])[LRC]?(?![A-Z0-9])"#,
+                options: [.caseInsensitive]
+            )
+        else { return [] }
 
         let range = NSRange(text.startIndex..<text.endIndex, in: text)
         return expression.matches(in: text, range: range).compactMap { result in
             guard let matchRange = Range(result.range, in: text),
-                  let normalized = normalizedRunway(String(text[matchRange])) else { return nil }
-            return RunwayMention(number: String(normalized.prefix(2)), side: normalized.count == 3 ? String(normalized.suffix(1)) : nil, source: source)
+                let normalized = normalizedRunway(String(text[matchRange]))
+            else { return nil }
+            return RunwayMention(
+                number: String(normalized.prefix(2)), side: normalized.count == 3 ? String(normalized.suffix(1)) : nil,
+                source: source)
         }
     }
 

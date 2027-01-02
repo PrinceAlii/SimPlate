@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "simplate_sync_export",
+  "exportedAt": "2026-12-31T01:00:00Z",
+  "accountId": "acc_000001",
+  "serverRev": 0,
+  "changes": [],
+  "retainedConflicts": [],
+  "withheld": []
+}

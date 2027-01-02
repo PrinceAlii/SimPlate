@@ -41,12 +41,20 @@ struct ChartReaderView: View {
     let url: URL
     let position: ChartReaderPosition?
     let onPositionChange: (ChartReaderPosition) -> Void
-    let annotationForPage: (Int) -> Data?
-    let onAnnotationChange: (Int, Data) -> Void
+    /// The flight's annotations. Marks are pinned to the file's SHA-256 and the page.
+    @ObservedObject var annotations: AnnotationController
+    /// The SHA-256 of the open file. Without it there is nothing to pin marks to, so markup is off.
+    let assetSHA256: String?
+    /// Ink saved with PencilKit before annotations used the shared vector format, by zero-based page.
+    let earlierInk: (Int) -> Data?
     var header: ChartReaderHeader? = nil
     var snapshot: ChartReaderSnapshot? = nil
     var previewMarker: ChartReaderPreviewMarker? = nil
+    /// The live aircraft. It is drawn only over the verified snapshot with the same SHA-256.
+    var aircraftMarker: ChartReaderAircraftMarker? = nil
     var onCoordinatePreview: (() -> Void)? = nil
+    /// Starts calibration for the one-based page on screen. The iPhone shows it in Page options.
+    var onCalibratePage: ((Int) -> Void)? = nil
 
     @State private var document: PDFDocument?
     @State private var loadFailed = false
@@ -54,12 +62,17 @@ struct ChartReaderView: View {
     @State private var fitRequest = 0
     @State private var rotateRequest = 0
     @State private var markup = false
-    @State private var notesVisible = true
-    @State private var tool = ChartInkTool.pen
-    @State private var undoRequest = 0
-    @State private var redoRequest = 0
-    @State private var canUndo = false
-    @State private var canRedo = false
+    @State private var tool = AnnotationTool.pen
+    @State private var style = MarkupStyle()
+    @State private var setsPresented = false
+    @State private var labelPoint: NormalizedPoint?
+    @State private var labelText = ""
+
+    private var notesVisible: Bool { annotations.state.annotationsVisible }
+
+    private func scope(forPageIndex pageIndex: Int) -> AnnotationScope? {
+        assetSHA256.map { annotations.scope(assetSHA256: $0, page: pageIndex + 1) }
+    }
 
     var body: some View {
         Group {
@@ -84,16 +97,24 @@ struct ChartReaderView: View {
                         markup: markup,
                         notesVisible: notesVisible,
                         previewMarker: showsSnapshot(document) ? previewMarker : nil,
+                        aircraftMarker: showsSnapshot(document) && aircraftMarker?.assetSHA256 == snapshot?.sha256
+                            ? aircraftMarker : nil,
                         tool: tool,
-                        undoRequest: undoRequest,
-                        redoRequest: redoRequest,
-                        annotationForPage: annotationForPage,
-                        onAnnotationChange: onAnnotationChange,
-                        onPositionChange: onPositionChange,
-                        onHistoryChange: { undo, redo in
-                            canUndo = undo
-                            canRedo = redo
-                        }
+                        style: style,
+                        records: scope(forPageIndex: pageIndex).map(annotations.visibleRecords) ?? [],
+                        earlierInk: earlierInk(pageIndex),
+                        annotationsLabel: scope(forPageIndex: pageIndex).map {
+                            FlightText.annotations(annotations.count(in: $0))
+                        },
+                        onAddElement: { element in
+                            if let scope = scope(forPageIndex: pageIndex) { annotations.add(element, to: scope) }
+                        },
+                        onEraseElement: { annotations.remove($0) },
+                        onLabelRequest: { point in
+                            labelText = ""
+                            labelPoint = point
+                        },
+                        onPositionChange: onPositionChange
                     )
                 }
             } else {
@@ -130,6 +151,31 @@ struct ChartReaderView: View {
             pageIndex = min(max(requestedPage, 0), loaded.pageCount - 1)
             document = loaded
         }
+        .sheet(isPresented: $setsPresented) {
+            MarkupSetsView(annotations: annotations) { setsPresented = false }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .alert(
+            FlightText.annotationText,
+            isPresented: Binding(get: { labelPoint != nil }, set: { if !$0 { labelPoint = nil } })
+        ) {
+            TextField(FlightText.annotationText, text: $labelText)
+            Button(FlightText.add) { commitLabel() }
+            Button(FlightText.cancel, role: .cancel) {}
+        }
+    }
+
+    private func commitLabel() {
+        defer { labelPoint = nil }
+        let text = labelText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let point = labelPoint, !text.isEmpty, let scope = scope(forPageIndex: pageIndex) else { return }
+        annotations.add(
+            AnnotationElement(
+                kind: .label, points: [point],
+                text: String(String.UnicodeScalarView(text.unicodeScalars.prefix(AnnotationSchema.maxTextCodePoints))),
+                color: style.color),
+            to: scope)
     }
 
     private struct DocumentSource: Equatable {
@@ -200,11 +246,15 @@ struct ChartReaderView: View {
             iconButton("Fit page", icon: "viewfinder") { fitRequest += 1 }
             markupButton
             Menu {
-                Button { rotateRequest += 1 } label: {
+                Button {
+                    rotateRequest += 1
+                } label: {
                     Label("Rotate page right", systemImage: "rotate.right")
                 }
                 Button(action: toggleNotes) {
-                    Label(notesVisible ? "Hide annotations" : "Show annotations", systemImage: notesVisible ? "eye.slash" : "eye")
+                    Label(
+                        notesVisible ? FlightText.hideAnnotations : FlightText.showAnnotations,
+                        systemImage: notesVisible ? "eye.slash" : "eye")
                 }
                 if let onCoordinatePreview {
                     Button(action: onCoordinatePreview) {
@@ -260,36 +310,58 @@ struct ChartReaderView: View {
         HStack(spacing: 0) {
             iconButton("Fit page", icon: "arrow.up.left.and.arrow.down.right") { fitRequest += 1 }
             iconButton("Rotate page right", icon: "rotate.right") { rotateRequest += 1 }
-            iconButton(notesVisible ? "Hide annotations" : "Show annotations", icon: notesVisible ? "eye" : "eye.slash", action: toggleNotes)
+            iconButton(
+                notesVisible ? FlightText.hideAnnotations : FlightText.showAnnotations,
+                icon: notesVisible ? "eye" : "eye.slash",
+                action: toggleNotes)
             markupButton
+            if onCalibratePage != nil || onCoordinatePreview != nil {
+                phoneOptionsMenu
+            }
         }
+    }
+
+    private var phoneOptionsMenu: some View {
+        Menu {
+            if let onCalibratePage {
+                Button {
+                    onCalibratePage(pageIndex + 1)
+                } label: {
+                    Label("Calibrate page \(pageIndex + 1)", systemImage: "ruler")
+                }
+            }
+            if let onCoordinatePreview {
+                Button(action: onCoordinatePreview) {
+                    Label("Coordinate preview", systemImage: "scope")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Page options")
+        .help("Page options")
     }
 
     private var markupButton: some View {
-        iconButton("Markup", icon: "pencil.tip", selected: markup) {
+        iconButton(FlightText.markup, icon: "pencil.tip", selected: markup) {
             markup.toggle()
-            if markup { notesVisible = true }
+            if markup { annotations.setAllVisible(true) }
         }
+        .disabled(assetSHA256 == nil)
     }
 
     private func toggleNotes() {
-        notesVisible.toggle()
-        if !notesVisible { markup = false }
+        annotations.setAllVisible(!notesVisible)
+        if notesVisible { markup = false }
     }
 
     private var markupControls: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                toolControls
-                Spacer(minLength: 0)
-                historyControls
-            }
-            VStack(spacing: 0) {
-                toolControls
-                historyControls
-            }
-            .frame(maxWidth: .infinity)
-        }
+        MarkupToolbar(
+            annotations: annotations, scope: scope(forPageIndex: pageIndex), tool: $tool, style: $style,
+            onSets: { setsPresented = true }
+        )
         .buttonStyle(.plain)
         .padding(.horizontal, 4)
         .background {
@@ -297,24 +369,9 @@ struct ChartReaderView: View {
         }
     }
 
-    private var toolControls: some View {
-        HStack(spacing: 0) {
-            iconButton("Pen", icon: "pencil", selected: tool == .pen) { tool = .pen }
-            iconButton("Highlighter", icon: "highlighter", selected: tool == .highlighter) { tool = .highlighter }
-            iconButton("Eraser", icon: "eraser", selected: tool == .eraser) { tool = .eraser }
-        }
-    }
-
-    private var historyControls: some View {
-        HStack(spacing: 0) {
-            iconButton("Undo", icon: "arrow.uturn.backward") { undoRequest += 1 }
-                .disabled(!canUndo)
-            iconButton("Redo", icon: "arrow.uturn.forward") { redoRequest += 1 }
-                .disabled(!canRedo)
-        }
-    }
-
-    private func iconButton(_ label: String, icon: String, selected: Bool = false, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ label: String, icon: String, selected: Bool = false, action: @escaping () -> Void)
+        -> some View
+    {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.body.weight(selected ? .semibold : .regular))

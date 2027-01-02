@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/auth-sign-in.schema.json",
+  "title": "Sign-in request",
+  "description": "Body of POST /v1/auth/sign-in. The proof shows control of one identity: the emailed one-time code, or a VATSIM Connect authorization code. The device is the installation that receives the session. There is no password.",
+  "type": "object",
+  "$defs": {
+    "emailProof": {
+      "type": "object",
+      "properties": {
+        "method": { "const": "email_otp" },
+        "challengeId": { "$ref": "common.schema.json#/$defs/id" },
+        "code": { "type": "string", "pattern": "^[0-9]{8}$" }
+      },
+      "required": ["method", "challengeId", "code"],
+      "additionalProperties": false
+    },
+    "vatsimProof": {
+      "type": "object",
+      "properties": {
+        "method": { "const": "vatsim_connect" },
+        "authorizationCode": { "type": "string", "pattern": "^[A-Za-z0-9._~-]{1,512}$" },
+        "redirectUri": { "type": "string", "pattern": "^[a-z][a-z0-9+.-]*://[^\\s]{1,500}$" },
+        "codeVerifier": { "type": "string", "pattern": "^[A-Za-z0-9._~-]{43,128}$" }
+      },
+      "required": ["method", "authorizationCode", "redirectUri"],
+      "additionalProperties": false
+    },
+    "proof": { "oneOf": [{ "$ref": "#/$defs/emailProof" }, { "$ref": "#/$defs/vatsimProof" }] },
+    "device": {
+      "type": "object",
+      "properties": {
+        "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string", "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]{1,80}$" }
+      },
+      "required": ["deviceId"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "proof": { "$ref": "#/$defs/proof" },
+    "device": { "$ref": "#/$defs/device" }
+  },
+  "required": ["schemaVersion", "proof", "device"],
+  "additionalProperties": false
+}

@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Runner toolchains come from the image, not from setup actions. Sources, read
+# from https://github.com/actions/runner-images (images/ubuntu/Ubuntu2604-Readme.md,
+# images/macos/xcode-27-arm64-Readme.md) and
+# https://docs.github.com/en/actions/reference/runners/github-hosted-runners:
+#   ubuntu-26.04: Node.js 24.24.0 (default), npm 11.21.3, .NET SDKs incl. 10.0.405 and 11.0.101.
+#   xcode-27 (arm64 macOS 27.0.1): Xcode 27.3 build 27C47 at /Applications/Xcode_27.3.app.
+# Xcode 27.3 (27C47) with Swift 6.4.4 is the toolchain that passed `swift test` on the
+# development Mac. apps/ios/SimPlateCore/Package.swift asks for swift-tools-version 6.0 only.
+# Each job asserts the versions it relies on, so an image change fails loudly.
+
+jobs:
+  typescript:
+    name: TypeScript (lint, typecheck, test, fixtures)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Node version
+        run: |
+          node --version
+          npm --version
+          case "$(node --version)" in v24.*) ;; *) echo "Node 24 required"; exit 1 ;; esac
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      # contracts/fixtures/generated/ is git-ignored, so the large PDF does not exist on a
+      # clean checkout. Generate it, check every output, then fail if generating changed a
+      # committed file (generate alone would hide that drift).
+      - name: Fixtures
+        run: |
+          npm run fixtures:generate
+          npm run fixtures:check
+          git diff --exit-code -- contracts/fixtures
+
+  web-e2e:
+    name: Web (Playwright, Chromium)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Node version
+        run: |
+          node --version
+          case "$(node --version)" in v24.*) ;; *) echo "Node 24 required"; exit 1 ;; esac
+
+      - name: Install
+        run: npm ci
+
+      # The browser build comes from the @playwright/test version in package-lock.json.
+      # Playwright 1.55.1 lists ubuntu26.04 as a supported host.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      # playwright.config.ts builds the app and serves it with vite preview on port 4173.
+      - name: Playwright tests
+        run: npm run test:e2e -w @simplate/web
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-playwright-traces
+          path: apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  dotnet:
+    name: .NET (format, test)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/simbridge
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # apps/simbridge/global.json selects 10.0.x. Without it the runner would pick 11.0.101.
+      - name: Check .NET SDK
+        run: |
+          dotnet --version
+          case "$(dotnet --version)" in 10.0.*) ;; *) echo ".NET 10 SDK required"; exit 1 ;; esac
+
+      - name: Format and analyzers
+        run: dotnet format SimPlate.SimBridge.sln --verify-no-changes
+
+      # A test that hangs would otherwise hold the job until timeout-minutes cancels it, with no sign of which test it was.
+      # --blame-hang-timeout applies to each test. A test that runs longer stops the run and is named in the output. No dump is written.
+      - name: Test
+        run: dotnet test SimPlate.SimBridge.sln --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type none
+
+  swift:
+    name: Swift (format, SimPlateCore test)
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Xcode and Swift
+        run: |
+          xcodebuild -version
+          swift --version
+          xcodebuild -version | grep -q "^Xcode 27\.3$"
+
+      # Uses the .swift-format at the repository root. Lint findings fail the job.
+      - name: Format lint
+        run: swift format lint --strict --recursive apps/ios
+
+      - name: Test
+        run: swift test --package-path apps/ios/SimPlateCore

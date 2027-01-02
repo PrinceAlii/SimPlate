@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "serverRev": 12,
+  "hasMore": false,
+  "flights": [
+    {
+      "flightId": "flt_000001",
+      "deleted": false,
+      "updatedRev": 9,
+      "title": "Sydney to Melbourne"
+    },
+    {
+      "flightId": "flt_000002",
+      "deleted": true,
+      "updatedRev": 12
+    }
+  ]
+}

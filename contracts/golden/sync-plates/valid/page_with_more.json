@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "serverRev": 6,
+  "hasMore": true,
+  "plates": [
+    {
+      "flightId": "flt_000001",
+      "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "edition": "2026-A",
+      "noteCount": 3,
+      "updatedRev": 6
+    }
+  ],
+  "nextAfter": "flt_000001|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|2026-A"
+}

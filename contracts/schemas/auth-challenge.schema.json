@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/auth-challenge.schema.json",
+  "title": "Email sign-in code issued",
+  "description": "Answer to POST /v1/auth/email/start. The challengeId goes back with the code in the proof, on the route for the purpose the code was requested for. The body never says whether the address has an account.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "challengeId": { "$ref": "common.schema.json#/$defs/id" },
+    "expiresAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "codeLength": { "const": 8 }
+  },
+  "required": ["schemaVersion", "challengeId", "expiresAt", "codeLength"],
+  "additionalProperties": false
+}

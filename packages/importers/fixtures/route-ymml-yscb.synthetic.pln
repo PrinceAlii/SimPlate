@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test data invented for SimPlate. Not an MSFS export and not navigation data. Waypoints are invented. -->
+<SimBase.Document Type="AceXML" version="1,0">
+    <Descr>AceXML Document</Descr>
+    <FlightPlan.FlightPlan>
+        <Title>YMML to YSCB</Title>
+        <FPType>IFR</FPType>
+        <RouteType>Direct</RouteType>
+        <CruisingAlt>24000.000</CruisingAlt>
+        <DepartureID>YMML</DepartureID>
+        <DepartureLLA>S37° 40' 12.00",E144° 50' 24.00",+000434.00</DepartureLLA>
+        <DestinationID>YSCB</DestinationID>
+        <DestinationLLA>S35° 18' 24.00",E149° 11' 42.00",+000575.00</DestinationLLA>
+        <Descr>YMML, YSCB</Descr>
+        <DepartureName>Synthetic origin</DepartureName>
+        <DestinationName>Synthetic destination</DestinationName>
+        <AppVersion>
+            <AppVersionMajor>11</AppVersionMajor>
+            <AppVersionBuild>0</AppVersionBuild>
+        </AppVersion>
+        <ATCWaypoint id="YMML">
+            <ATCWaypointType>Airport</ATCWaypointType>
+            <WorldPosition>S37° 40' 12.00",E144° 50' 24.00",+000434.00</WorldPosition>
+            <RunwayNumberFP>27</RunwayNumberFP>
+            <ICAO>
+                <ICAOIdent>YMML</ICAOIdent>
+            </ICAO>
+        </ATCWaypoint>
+        <ATCWaypoint id="SYNFF">
+            <ATCWaypointType>Intersection</ATCWaypointType>
+            <WorldPosition>S37° 10' 00.00",E146° 00' 00.00",+000000.00</WorldPosition>
+            <ICAO>
+                <ICAORegion>YM</ICAORegion>
+                <ICAOIdent>SYNFF</ICAOIdent>
+            </ICAO>
+        </ATCWaypoint>
+        <ATCWaypoint id="SYNGG">
+            <ATCWaypointType>User</ATCWaypointType>
+            <WorldPosition>S36° 20' 30.50",E147° 45' 15.25",+000000.00</WorldPosition>
+        </ATCWaypoint>
+        <ATCWaypoint id="YSCB">
+            <ATCWaypointType>Airport</ATCWaypointType>
+            <WorldPosition>S35° 18' 24.00",E149° 11' 42.00",+000575.00</WorldPosition>
+            <RunwayNumberFP>35</RunwayNumberFP>
+            <ICAO>
+                <ICAOIdent>YSCB</ICAOIdent>
+            </ICAO>
+        </ATCWaypoint>
+    </FlightPlan.FlightPlan>
+</SimBase.Document>

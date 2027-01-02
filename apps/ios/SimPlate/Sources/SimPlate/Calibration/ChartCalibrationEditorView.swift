@@ -1,5 +1,6 @@
 import SimPlateCore
 import SwiftUI
+import UIKit
 
 struct ChartCalibrationRequest: Identifiable, Equatable {
     let chart: LocalChart
@@ -14,25 +15,33 @@ struct ChartCalibrationEditorView: View {
     let onClose: () -> Void
 
     @State private var isDiscardPresented = false
+    @State private var isKeyboardVisible = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var focusedField: PointField?
 
     private enum PointField: Hashable {
         case latitude(UUID)
         case longitude(UUID)
+        case edition
+        case chartClass
+        case maximumError
+        case minimumSpread
 
-        var pointID: UUID {
+        var pointID: UUID? {
             switch self {
             case .latitude(let id), .longitude(let id): id
+            default: nil
             }
         }
     }
 
     init(workspace: WorkspaceModel, request: ChartCalibrationRequest, onClose: @escaping () -> Void) {
-        _model = StateObject(wrappedValue: ChartCalibrationEditorModel(
-            chart: request.chart,
-            pageNumber: request.pageNumber,
-            workspace: workspace
-        ))
+        _model = StateObject(
+            wrappedValue: ChartCalibrationEditorModel(
+                chart: request.chart,
+                pageNumber: request.pageNumber,
+                workspace: workspace
+            ))
         self.onClose = onClose
     }
 
@@ -67,13 +76,19 @@ struct ChartCalibrationEditorView: View {
             }
             .confirmationDialog("Discard calibration?", isPresented: $isDiscardPresented, titleVisibility: .visible) {
                 Button("Discard changes", role: .destructive, action: onClose)
-                Button("Keep editing", role: .cancel) { }
+                Button("Keep editing", role: .cancel) {}
             }
         }
         .task { await model.load() }
         .interactiveDismissDisabled(model.isDirty || model.isSaving)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            isKeyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isKeyboardVisible = false
+        }
         .onChange(of: focusedField) { _, field in
-            if let field { model.selection = .point(field.pointID) }
+            if let id = field?.pointID { model.selection = .point(id) }
         }
     }
 
@@ -92,9 +107,18 @@ struct ChartCalibrationEditorView: View {
                     form.frame(width: 400)
                 }
             } else {
+                // An iPhone needs most of its height for the form, so the page gets less there.
+                let isCompact = geometry.size.width < 500
+                let pageShare = isCompact ? 0.34 : 0.42
                 VStack(spacing: 0) {
-                    picker.frame(height: max(geometry.size.height * 0.42, 260))
-                    Divider()
+                    // While the keyboard is up on an iPhone, the form needs the room more than the page does.
+                    // The page view stays in place and collapses, so its zoom and markers survive.
+                    let collapsed = isCompact && isKeyboardVisible
+                    picker
+                        .frame(height: collapsed ? 0 : max(geometry.size.height * pageShare, isCompact ? 200 : 260))
+                        .clipped()
+                        .accessibilityHidden(collapsed)
+                    if !collapsed { Divider() }
                     form
                 }
             }
@@ -152,8 +176,10 @@ struct ChartCalibrationEditorView: View {
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
-            textRow("Edition", text: $model.draft.edition, prompt: "As printed on the chart")
-            textRow("Chart class", text: $model.draft.chartClass, prompt: "For example, approach plate")
+            textRow("Edition", text: $model.draft.edition, prompt: "As printed on the chart", field: .edition)
+            textRow(
+                "Chart class", text: $model.draft.chartClass, prompt: "For example, approach plate",
+                field: .chartClass)
         }
     }
 
@@ -196,7 +222,9 @@ struct ChartCalibrationEditorView: View {
     ) -> some View {
         Section {
             ForEach(points) { point in pointRow(point) }
-            Button { model.addPoint(role) } label: {
+            Button {
+                model.addPoint(role)
+            } label: {
                 Label(addLabel, systemImage: "plus")
                     .frame(minHeight: 44, alignment: .leading)
             }
@@ -248,12 +276,15 @@ struct ChartCalibrationEditorView: View {
 
     private var limitsSection: some View {
         Section {
-            textRow("Maximum error (m)", text: $model.draft.maximumErrorText, prompt: "Meters", numeric: true)
+            textRow(
+                "Maximum error (m)", text: $model.draft.maximumErrorText, prompt: "Meters", numeric: true,
+                field: .maximumError)
             textRow(
                 "Minimum spread (% of page)",
                 text: $model.draft.minimumSpreadText,
                 prompt: "Percent",
-                numeric: true
+                numeric: true,
+                field: .minimumSpread
             )
         } header: {
             Text("Your limits")
@@ -263,13 +294,16 @@ struct ChartCalibrationEditorView: View {
     }
 
     private var resultBar: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            resultLabel
-            if let saveError = model.saveError {
-                Label(saveError, systemImage: "exclamationmark.triangle")
-                    .font(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.updatesFrequently)
+        VStack(alignment: .leading, spacing: 6) {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Large text can make the message taller than the form can spare, so it scrolls past 130 points.
+                ViewThatFits(in: .vertical) {
+                    resultMessages
+                    ScrollView { resultMessages }
+                }
+                .frame(maxHeight: 130)
+            } else {
+                resultMessages
             }
             Button {
                 Task {
@@ -284,10 +318,23 @@ struct ChartCalibrationEditorView: View {
             .accessibilityIdentifier("calibration-save")
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .systemBackground))
         .overlay(alignment: .top) { Divider() }
+    }
+
+    private var resultMessages: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            resultLabel
+            if let saveError = model.saveError {
+                Label(saveError, systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -311,15 +358,21 @@ struct ChartCalibrationEditorView: View {
 
     // MARK: Pieces
 
-    private func textRow(_ title: String, text: Binding<String>, prompt: String, numeric: Bool = false) -> some View {
+    private func textRow(
+        _ title: String, text: Binding<String>, prompt: String, numeric: Bool = false, field: PointField
+    ) -> some View {
         LabeledContent(title) {
             TextField(title, text: text, prompt: Text(prompt))
+                .focused($focusedField, equals: field)
                 .multilineTextAlignment(.trailing)
                 .keyboardType(numeric ? .numbersAndPunctuation : .default)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .frame(minHeight: 44)
         }
+        // A tap on the label focuses the field too, including when the label sits above a narrow field.
+        .contentShape(Rectangle())
+        .onTapGesture { focusedField = field }
     }
 
     private func selectionRow(
@@ -366,6 +419,9 @@ struct ChartCalibrationEditorView: View {
 
     private func meters(_ value: Double) -> String {
         Measurement(value: value, unit: UnitLength.meters)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0 ... 1))))
+            .formatted(
+                .measurement(
+                    width: .abbreviated, usage: .asProvided,
+                    numberFormatStyle: .number.precision(.fractionLength(0...1))))
     }
 }

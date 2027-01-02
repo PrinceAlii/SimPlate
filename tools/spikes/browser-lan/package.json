@@ -1,0 +1,22 @@
+{
+  "name": "@simplate/spike-browser-lan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Spike 1.8: browser LAN access, secure context, permission and storage behavior (DR-0002, DR-0006).",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "serve": "node src/server.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "browsers:install": "node src/install-browsers.mjs",
+    "run:engines": "node src/run-engines.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

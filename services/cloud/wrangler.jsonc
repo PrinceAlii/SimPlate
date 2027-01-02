@@ -25,8 +25,18 @@
         }
       ],
       "r2_buckets": [{ "binding": "PACKS", "bucket_name": "simplate-packs-dev" }],
-      "durable_objects": { "bindings": [{ "name": "PAIR_RELAY", "class_name": "PairRelay" }] },
-      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairRelay"] }]
+      "durable_objects": {
+        "bindings": [
+          { "name": "PAIR_RELAY", "class_name": "PairRelay" },
+          { "name": "PROVIDER_GATE", "class_name": "ProviderGate" },
+          { "name": "MATCH_BUDGET", "class_name": "MatchBudget" }
+        ]
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["PairRelay"] },
+        { "tag": "v2", "new_sqlite_classes": ["ProviderGate"] },
+        { "tag": "v3", "new_sqlite_classes": ["MatchBudget"] }
+      ]
     },
     "staging": {
       "name": "simplate-cloud-staging",
@@ -40,8 +50,18 @@
         }
       ],
       "r2_buckets": [{ "binding": "PACKS", "bucket_name": "simplate-packs-staging" }],
-      "durable_objects": { "bindings": [{ "name": "PAIR_RELAY", "class_name": "PairRelay" }] },
-      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairRelay"] }]
+      "durable_objects": {
+        "bindings": [
+          { "name": "PAIR_RELAY", "class_name": "PairRelay" },
+          { "name": "PROVIDER_GATE", "class_name": "ProviderGate" },
+          { "name": "MATCH_BUDGET", "class_name": "MatchBudget" }
+        ]
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["PairRelay"] },
+        { "tag": "v2", "new_sqlite_classes": ["ProviderGate"] },
+        { "tag": "v3", "new_sqlite_classes": ["MatchBudget"] }
+      ]
     },
     "production": {
       "name": "simplate-cloud-production",
@@ -55,8 +75,18 @@
         }
       ],
       "r2_buckets": [{ "binding": "PACKS", "bucket_name": "simplate-packs-production" }],
-      "durable_objects": { "bindings": [{ "name": "PAIR_RELAY", "class_name": "PairRelay" }] },
-      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairRelay"] }]
+      "durable_objects": {
+        "bindings": [
+          { "name": "PAIR_RELAY", "class_name": "PairRelay" },
+          { "name": "PROVIDER_GATE", "class_name": "ProviderGate" },
+          { "name": "MATCH_BUDGET", "class_name": "MatchBudget" }
+        ]
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["PairRelay"] },
+        { "tag": "v2", "new_sqlite_classes": ["ProviderGate"] },
+        { "tag": "v3", "new_sqlite_classes": ["MatchBudget"] }
+      ]
     }
   }
 }

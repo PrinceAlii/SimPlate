@@ -51,23 +51,20 @@ struct ChartCalibrationSummary: Identifiable, Equatable, Sendable {
 }
 
 enum ChartCalibrationPageGate {
-    /// Returns the crop-rect geometry the reader draws, or throws for pages that aren't supported.
-    /// Pages with an intrinsic `/Rotate` are refused. Quartz may apply that rotation when it draws the
-    /// page into the reader's crop-box-sized destination, which would put drawing and points in a
-    /// different space from legacy ink. Refusing rotation keeps ink and point geometry aligned.
+    /// Returns the geometry of the upright page surface the reader draws. Pages with an intrinsic `/Rotate`
+    /// are supported: the surface is the crop rect with that rotation applied, the same surface the reader,
+    /// the picker and saved ink use. Throws for a missing page, an unusable crop rect or a rotation that
+    /// isn't a multiple of 90 degrees.
     static func geometry(for document: PDFDocument, pageNumber: Int) throws -> CalibrationPageGeometry {
         guard !document.isLocked,
-              pageNumber >= 1, pageNumber <= document.pageCount,
-              let page = document.page(at: pageNumber - 1) else {
+            pageNumber >= 1, pageNumber <= document.pageCount,
+            let page = document.page(at: pageNumber - 1),
+            let pageRef = page.pageRef
+        else {
             throw ChartCalibrationError.pageUnavailable
         }
-        let bounds = page.bounds(for: .cropBox)
         do {
-            return try CalibrationPageGeometry(
-                cropWidth: bounds.width,
-                cropHeight: bounds.height,
-                intrinsicRotationDegrees: page.rotation
-            )
+            return try PDFPageSurface.geometry(for: pageRef)
         } catch let error as CalibrationPageGeometryError {
             throw ChartCalibrationError.unsupportedPage(error)
         }
@@ -95,8 +92,9 @@ struct ChartCalibrationFile {
     func load() -> Contents {
         guard fileManager.fileExists(atPath: url.path) else { return .none }
         guard let data = try? Data(contentsOf: url),
-              let envelope = try? Self.decoder.decode(Envelope.self, from: data),
-              envelope.version == Envelope.currentVersion else { return .unreadable }
+            let envelope = try? Self.decoder.decode(Envelope.self, from: data),
+            envelope.version == Envelope.currentVersion
+        else { return .unreadable }
         return .records(envelope.calibrations)
     }
 
@@ -132,7 +130,7 @@ enum ChartCalibrationSupport {
     }
 
     static func isSHA256Hex(_ value: String) -> Bool {
-        value.utf8.count == 64 && value.utf8.allSatisfy { (48 ... 57).contains($0) || (97 ... 102).contains($0) }
+        value.utf8.count == 64 && value.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
     }
 
     /// Re-fits every stored input set against the verified file identity.

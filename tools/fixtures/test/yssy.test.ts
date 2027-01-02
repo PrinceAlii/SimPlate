@@ -6,16 +6,20 @@ import { createHash } from "node:crypto";
 import { validate } from "@simplate/contracts";
 import { applyMatrix, distanceMeters } from "../src/geo.ts";
 import { SYNTHETIC_LABEL } from "../src/fixtures.ts";
-import { buildYssy, parseRunways, SOURCE, YSSY_MANIFEST_PATH, YSSY_SOURCE_PATH } from "../src/yssy.ts";
+import { buildYssy, parseRunways, SOURCE, YSSY_MANIFEST_PATH, YSSY_SOURCE_PATH, type YsFile } from "../src/yssy.ts";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type J = any;
+/** The committed manifest as the tests read it: only the fields the tests use. */
+type ManifestFile = Omit<YsFile, "data"> & { bytes: number; sha256: string; synthetic: boolean };
+interface YssyManifest {
+  source: { commit: string; url: string; fullFileSha256: string; licence: string; extract: { sha256: string; runwayRowIds: string[] } };
+  files: ManifestFile[];
+}
 
 const DIR = fileURLToPath(new URL("../testdata/yssy/", import.meta.url));
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 const extract = readFileSync(join(DIR, YSSY_SOURCE_PATH));
 const built = buildYssy(extract);
-const manifest = JSON.parse(readFileSync(join(DIR, YSSY_MANIFEST_PATH), "utf8")) as J;
+const manifest = JSON.parse(readFileSync(join(DIR, YSSY_MANIFEST_PATH), "utf8")) as YssyManifest;
 
 describe("YSSY test set", () => {
   it("matches the generator byte for byte", () => {
@@ -39,7 +43,7 @@ describe("YSSY test set", () => {
   });
 
   it("lists every file with matching hash, size and one page", () => {
-    expect(manifest.files.map((f: J) => f.path)).toEqual(["yssy-diagram.pdf", "yssy-plate-a.pdf", "yssy-plate-b.pdf"]);
+    expect(manifest.files.map((f) => f.path)).toEqual(["yssy-diagram.pdf", "yssy-plate-a.pdf", "yssy-plate-b.pdf"]);
     for (const f of manifest.files) {
       const data = readFileSync(join(DIR, f.path));
       expect(f.bytes).toBe(data.length);
@@ -102,8 +106,8 @@ describe("YSSY test set", () => {
 
   it("keeps calibration points out of the excluded inset", () => {
     for (const f of manifest.files) {
-      const excluded = f.regions.filter((r: J) => !r.calibrated);
-      const plan = f.regions.find((r: J) => r.calibrated);
+      const excluded = f.regions.filter((r) => !r.calibrated);
+      const plan = f.regions.find((r) => r.calibrated)!;
       expect(plan).toBeDefined();
       expect(f.calibrations[0].validity.regionPage).toHaveLength(4);
       const pts = [...f.calibrations[0].referencePoints, ...f.calibrations[0].checkPoints];
@@ -115,7 +119,7 @@ describe("YSSY test set", () => {
         }
       }
     }
-    expect(manifest.files.filter((f: J) => f.kind === "synthetic_plate").every((f: J) => f.regions.some((r: J) => r.kind === "inset" && !r.calibrated))).toBe(true);
+    expect(manifest.files.filter((f) => f.kind === "synthetic_plate").every((f) => f.regions.some((r) => r.kind === "inset" && !r.calibrated))).toBe(true);
   });
 
   it("gives the two plates different editions, scales and inset positions", () => {

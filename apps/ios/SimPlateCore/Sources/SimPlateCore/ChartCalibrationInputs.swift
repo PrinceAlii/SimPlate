@@ -58,26 +58,27 @@ public struct ChartCalibrationInputs: Codable, Equatable, Sendable {
             throw ChartCalibrationInputsError.unsupportedSchemaVersion
         }
         guard regionApprovedAt != nil else { throw ChartCalibrationInputsError.regionNotApproved }
-        return try ManualChartCalibration.fit(request: CalibrationFitRequest(
-            binding: binding,
-            kind: kind,
-            referencePoints: referencePoints,
-            checkPoints: checkPoints,
-            validRegion: validRegion,
-            chartClass: chartClass,
-            policy: policy
-        ))
+        return try ManualChartCalibration.fit(
+            request: CalibrationFitRequest(
+                binding: binding,
+                kind: kind,
+                referencePoints: referencePoints,
+                checkPoints: checkPoints,
+                validRegion: validRegion,
+                chartClass: chartClass,
+                policy: policy
+            ))
     }
 }
 
 /// Strict parsing for typed coordinates and limits. Returns nil instead of guessing.
 public enum CalibrationNumberParser {
     public static func latitude(_ text: String) -> Double? {
-        decimal(text).flatMap { (-90 ... 90).contains($0) ? $0 : nil }
+        decimal(text).flatMap { (-90...90).contains($0) ? $0 : nil }
     }
 
     public static func longitude(_ text: String) -> Double? {
-        decimal(text).flatMap { (-180 ... 180).contains($0) ? $0 : nil }
+        decimal(text).flatMap { (-180...180).contains($0) ? $0 : nil }
     }
 
     public static func positive(_ text: String) -> Double? {
@@ -94,7 +95,7 @@ public enum CalibrationNumberParser {
         var digits = 0
         for (index, character) in value.enumerated() {
             switch character {
-            case "0" ... "9": digits += 1
+            case "0"..."9": digits += 1
             case ".": if value.filter({ $0 == "." }).count > 1 { return nil }
             case "-", "+": if index != 0 { return nil }
             default: return nil

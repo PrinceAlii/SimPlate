@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="error.code.asset_hash_mismatch" xml:space="preserve"><value>A chart file does not match what SimPlate expected.</value></data>
+  <data name="error.code.asset_missing" xml:space="preserve"><value>A chart file is missing.</value></data>
+  <data name="error.code.asset_rights_denied" xml:space="preserve"><value>The source of this chart does not permit SimPlate to provide it.</value></data>
+  <data name="error.code.bridge_certificate_mismatch" xml:space="preserve"><value>This SimBridge does not match the one paired with this device.</value></data>
+  <data name="error.code.bridge_unreachable" xml:space="preserve"><value>SimPlate cannot reach SimBridge.</value></data>
+  <data name="error.code.calibration_edition_mismatch" xml:space="preserve"><value>This calibration was made for a different edition of the chart.</value></data>
+  <data name="error.code.calibration_invalid" xml:space="preserve"><value>The calibration for this chart is not valid.</value></data>
+  <data name="error.code.device_not_approved" xml:space="preserve"><value>SimBridge has not approved this device.</value></data>
+  <data name="error.code.device_revoked" xml:space="preserve"><value>SimBridge no longer allows this device.</value></data>
+  <data name="error.code.firewall_blocked" xml:space="preserve"><value>A firewall is blocking the connection to SimBridge.</value></data>
+  <data name="error.code.internal" xml:space="preserve"><value>SimPlate ran into an unexpected problem.</value></data>
+  <data name="error.code.invite_expired" xml:space="preserve"><value>This pairing invite has expired.</value></data>
+  <data name="error.code.invite_used" xml:space="preserve"><value>This pairing invite was already used.</value></data>
+  <data name="error.code.match_result_invalid" xml:space="preserve"><value>Chart matching did not return a usable result.</value></data>
+  <data name="error.code.match_service_unavailable" xml:space="preserve"><value>Chart matching is not available right now.</value></data>
+  <data name="error.code.pack_update_failed" xml:space="preserve"><value>The chart pack could not be updated.</value></data>
+  <data name="error.code.permission_denied" xml:space="preserve"><value>SimPlate does not have permission to do this.</value></data>
+  <data name="error.code.provider_stale" xml:space="preserve"><value>Data from this source is out of date.</value></data>
+  <data name="error.code.provider_unavailable" xml:space="preserve"><value>This data source is not available right now.</value></data>
+  <data name="error.code.rate_limited" xml:space="preserve"><value>Too many requests in a short time.</value></data>
+  <data name="error.code.simulator_disconnected" xml:space="preserve"><value>SimBridge is not connected to the simulator.</value></data>
+  <data name="error.code.simulator_paused" xml:space="preserve"><value>The simulator is paused.</value></data>
+  <data name="error.code.storage_evicted" xml:space="preserve"><value>Saved chart data was removed from this device.</value></data>
+  <data name="error.code.storage_quota_exceeded" xml:space="preserve"><value>There is not enough free storage.</value></data>
+  <data name="error.code.sync_account_mismatch" xml:space="preserve"><value>The synced data belongs to a different account.</value></data>
+  <data name="error.code.sync_conflict" xml:space="preserve"><value>Another device changed the same item.</value></data>
+  <data name="error.code.sync_offline" xml:space="preserve"><value>Sync is unavailable while offline.</value></data>
+  <data name="error.code.telemetry_stale" xml:space="preserve"><value>Aircraft position has stopped updating.</value></data>
+  <data name="error.code.unsupported_schema_version" xml:space="preserve"><value>This data is from an incompatible version of SimPlate.</value></data>
+  <data name="error.remedy.contact_support" xml:space="preserve"><value>Contact support</value></data>
+  <data name="error.remedy.free_storage" xml:space="preserve"><value>Free up storage</value></data>
+  <data name="error.remedy.import_pdf" xml:space="preserve"><value>Import PDF</value></data>
+  <data name="error.remedy.link_manually" xml:space="preserve"><value>Link manually</value></data>
+  <data name="error.remedy.locate_pdf" xml:space="preserve"><value>Locate PDF</value></data>
+  <data name="error.remedy.open_settings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="error.remedy.pair_again" xml:space="preserve"><value>Pair again</value></data>
+  <data name="error.remedy.redownload" xml:space="preserve"><value>Download again</value></data>
+  <data name="error.remedy.repair_pairing" xml:space="preserve"><value>Repair pairing</value></data>
+  <data name="error.remedy.retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="error.remedy.sign_in" xml:space="preserve"><value>Sign in</value></data>
+  <data name="error.supportRef" xml:space="preserve"><value>Support reference {0}</value></data>
+  <data name="telemetry.state.bridge_unreachable" xml:space="preserve"><value>SimBridge is unreachable</value></data>
+  <data name="telemetry.state.disconnected" xml:space="preserve"><value>Simulator disconnected</value></data>
+  <data name="telemetry.state.live" xml:space="preserve"><value>Live</value></data>
+  <data name="telemetry.state.paused" xml:space="preserve"><value>Simulator paused</value></data>
+  <data name="telemetry.state.stale.one" xml:space="preserve"><value>Aircraft position is {0} second old</value></data>
+  <data name="telemetry.state.stale.other" xml:space="preserve"><value>Aircraft position is {0} seconds old</value></data>
+</root>

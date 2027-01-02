@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "accountId": "acc_000001",
+  "createdAt": "2026-12-30T00:20:00Z",
+  "identities": [
+    {
+      "method": "password",
+      "subject": "x",
+      "linkedAt": "2026-12-30T00:20:00Z"
+    }
+  ],
+  "devices": []
+}

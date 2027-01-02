@@ -3,23 +3,6 @@ import PencilKit
 import SimPlateCore
 import SwiftUI
 
-enum ChartInkTool {
-    case pen
-    case highlighter
-    case eraser
-
-    var ink: PKInk {
-        switch self {
-        case .pen, .eraser:
-            PKInk(.pen, color: UIColor(red: 0.05, green: 0.35, blue: 0.82, alpha: 1))
-        case .highlighter:
-            PKInk(.marker, color: UIColor(red: 1, green: 0.79, blue: 0.04, alpha: 0.55))
-        }
-    }
-
-    var width: CGFloat { self == .highlighter ? 13 : 3 }
-}
-
 struct ChartPageRepresentable: UIViewRepresentable {
     let page: PDFPage
     let pageIndex: Int
@@ -29,13 +12,18 @@ struct ChartPageRepresentable: UIViewRepresentable {
     let markup: Bool
     let notesVisible: Bool
     let previewMarker: ChartReaderPreviewMarker?
-    let tool: ChartInkTool
-    let undoRequest: Int
-    let redoRequest: Int
-    let annotationForPage: (Int) -> Data?
-    let onAnnotationChange: (Int, Data) -> Void
+    let aircraftMarker: ChartReaderAircraftMarker?
+    let tool: AnnotationTool
+    let style: MarkupStyle
+    /// The elements to draw for this page, already filtered to the visible sets.
+    let records: [AnnotationElementRecord]
+    /// PencilKit ink saved before annotations used the shared vector format. Shown as drawn, never edited.
+    let earlierInk: Data?
+    let annotationsLabel: String?
+    let onAddElement: (AnnotationElement) -> Void
+    let onEraseElement: (AnnotationElementRecord) -> Void
+    let onLabelRequest: (NormalizedPoint) -> Void
     let onPositionChange: (ChartReaderPosition) -> Void
-    let onHistoryChange: (Bool, Bool) -> Void
 
     func makeUIView(context: Context) -> ChartPageScrollView {
         ChartPageScrollView()
@@ -54,9 +42,11 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
     private let paper = UIView()
     private let pageSurface = UIView()
     private let image = ChartPDFPageView()
-    private let canvas = ChartCanvas()
     private let inkPreview = UIImageView()
+    private let markupLayer = MarkupLayerView()
+    private var earlierInkData: Data?
     private let previewMarkerView = ChartPreviewMarkerView()
+    private let aircraftMarkerView = ChartAircraftMarkerView()
     private var configuration: ChartPageRepresentable?
     private var loadedPageIndex: Int?
     private var pendingPosition: ChartReaderPosition?
@@ -73,25 +63,26 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         alwaysBounceVertical = false
         panGestureRecognizer.allowedTouchTypes = [
             NSNumber(value: UITouch.TouchType.direct.rawValue),
-            NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)
+            NSNumber(value: UITouch.TouchType.indirectPointer.rawValue),
         ]
         delegate = self
 
         paper.addSubview(pageSurface)
         pageSurface.addSubview(image)
         pageSurface.addSubview(inkPreview)
-        pageSurface.addSubview(canvas)
+        pageSurface.addSubview(markupLayer)
         pageSurface.addSubview(previewMarkerView)
         previewMarkerView.isHidden = true
+        pageSurface.addSubview(aircraftMarkerView)
+        aircraftMarkerView.isHidden = true
         inkPreview.isUserInteractionEnabled = false
-        inkPreview.accessibilityElementsHidden = true
+        inkPreview.isAccessibilityElement = true
+        inkPreview.accessibilityLabel = FlightText.earlierInk
+        inkPreview.accessibilityTraits = .image
         addSubview(paper)
-        canvas.backgroundColor = .clear
-        canvas.isOpaque = false
-        canvas.onDrawingChange = { [weak self] drawing in
-            self?.saveDrawing(drawing)
-        }
-        canvas.isAccessibilityElement = false
+        markupLayer.onAdd = { [weak self] element in self?.configuration?.onAddElement(element) }
+        markupLayer.onErase = { [weak self] record in self?.configuration?.onEraseElement(record) }
+        markupLayer.onLabel = { [weak self] point in self?.configuration?.onLabelRequest(point) }
     }
 
     @available(*, unavailable)
@@ -116,34 +107,69 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         }
 
         panGestureRecognizer.minimumNumberOfTouches = newConfiguration.markup ? 2 : 1
+        if earlierInkData != newConfiguration.earlierInk || image.page !== previous?.page {
+            earlierInkData = newConfiguration.earlierInk
+            updateEarlierInk()
+        }
         inkPreview.isHidden = !newConfiguration.notesVisible
-        canvas.isHidden = !newConfiguration.notesVisible || !newConfiguration.markup
-        canvas.isUserInteractionEnabled = newConfiguration.markup
-        if previous?.tool != newConfiguration.tool || previous == nil {
-            canvas.tool = newConfiguration.tool
-        }
-
-        if let previous, previous.undoRequest != newConfiguration.undoRequest {
-            canvas.undoManager?.undo()
-        }
-        if let previous, previous.redoRequest != newConfiguration.redoRequest {
-            canvas.undoManager?.redo()
-        }
+        markupLayer.isHidden = !newConfiguration.notesVisible
+        markupLayer.isUserInteractionEnabled = newConfiguration.markup && newConfiguration.notesVisible
+        markupLayer.tool = newConfiguration.tool
+        markupLayer.style = newConfiguration.style
+        markupLayer.viewQuarterTurns = rotation
+        markupLayer.zoomScale = zoomScale
+        markupLayer.display(newConfiguration.records)
+        let describe = !newConfiguration.markup && !newConfiguration.records.isEmpty
+        markupLayer.isAccessibilityElement = describe
+        markupLayer.accessibilityLabel = describe ? newConfiguration.annotationsLabel : nil
         refreshPreviewMarker()
-        reportHistory()
+        refreshAircraftMarker()
+    }
+
+    /// Shows the aircraft only on its own page and only when the page surface has the size its calibration geometry was
+    /// built from. Otherwise nothing is drawn.
+    private func refreshAircraftMarker() {
+        guard let marker = configuration?.aircraftMarker,
+            marker.pageIndex == loadedPageIndex,
+            abs(pageSurface.bounds.width - marker.geometry.surfaceWidth) < 0.01,
+            abs(pageSurface.bounds.height - marker.geometry.surfaceHeight) < 0.01,
+            marker.geometry.normalizedPoint(
+                surfaceX: marker.geometry.surfacePoint(for: marker.point).x,
+                surfaceY: marker.geometry.surfacePoint(for: marker.point).y
+            ) != nil
+        else {
+            aircraftMarkerView.isHidden = true
+            return
+        }
+        let surface = marker.geometry.surfacePoint(for: marker.point)
+        aircraftMarkerView.center = CGPoint(x: surface.x, y: surface.y)
+        aircraftMarkerView.accessibilityLabel = marker.accessibilityLabel
+        aircraftMarkerView.headingAngle = marker.angleRadians
+        aircraftMarkerView.isHidden = false
+        updateAircraftMarkerTransform()
+    }
+
+    private func updateAircraftMarkerTransform() {
+        guard zoomScale > 0 else { return }
+        // Undo the page rotation and the zoom, then turn the symbol to the heading on the page.
+        let heading = CGFloat(aircraftMarkerView.headingAngle ?? 0)
+        aircraftMarkerView.transform = CGAffineTransform(rotationAngle: -CGFloat(rotation) * .pi / 2)
+            .scaledBy(x: 1 / zoomScale, y: 1 / zoomScale)
+        aircraftMarkerView.setSymbolRotation(heading + CGFloat(rotation) * .pi / 2)
     }
 
     /// Shows the marker only on its own page and only when the page surface has the size the
     /// calibration geometry was built from. Otherwise nothing is drawn.
     private func refreshPreviewMarker() {
         guard let marker = configuration?.previewMarker,
-              marker.pageIndex == loadedPageIndex,
-              abs(pageSurface.bounds.width - marker.geometry.cropWidth) < 0.01,
-              abs(pageSurface.bounds.height - marker.geometry.cropHeight) < 0.01,
-              marker.geometry.normalizedPoint(
+            marker.pageIndex == loadedPageIndex,
+            abs(pageSurface.bounds.width - marker.geometry.surfaceWidth) < 0.01,
+            abs(pageSurface.bounds.height - marker.geometry.surfaceHeight) < 0.01,
+            marker.geometry.normalizedPoint(
                 surfaceX: marker.geometry.surfacePoint(for: marker.point).x,
                 surfaceY: marker.geometry.surfacePoint(for: marker.point).y
-              ) != nil else {
+            ) != nil
+        else {
             previewMarkerView.isHidden = true
             return
         }
@@ -157,6 +183,7 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
     /// The marker lives on the page surface, so the surface rotation and the scroll view zoom would turn
     /// and scale it. Undo both to keep it upright and at a constant size.
     private func updatePreviewMarkerTransform() {
+        updateAircraftMarkerTransform()
         guard zoomScale > 0 else { return }
         previewMarkerView.transform = CGAffineTransform(rotationAngle: -CGFloat(rotation) * .pi / 2)
             .scaledBy(x: 1 / zoomScale, y: 1 / zoomScale)
@@ -166,10 +193,8 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         isLayingOutPage = true
         defer { isLayingOutPage = false }
         loadedPageIndex = newConfiguration.pageIndex
-        let pageBounds = newConfiguration.page.bounds(for: .cropBox)
-        let validSize = pageBounds.width.isFinite && pageBounds.height.isFinite
-            && pageBounds.width > 0 && pageBounds.height > 0
-        let pageSize = validSize ? pageBounds.size : CGSize(width: 612, height: 792)
+        // The surface is the upright page: the crop box with the page's own rotation applied.
+        let pageSize = newConfiguration.page.pageRef.map(PDFPageSurface.size(for:)) ?? PDFPageSurface.fallbackSize
         let frame = CGRect(origin: .zero, size: pageSize)
         pageSurface.bounds = frame
         image.frame = frame
@@ -179,11 +204,10 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         rotation = (pendingPosition?.rotation ?? 0) % 4
         updatePaperGeometry()
 
-        let restoredDrawing = newConfiguration.annotationForPage(newConfiguration.pageIndex)
-            .flatMap { try? PKDrawing(data: $0) } ?? PKDrawing()
-        canvas.frame = frame
-        canvas.load(restoredDrawing)
-        updateInkPreview(for: restoredDrawing)
+        markupLayer.frame = frame
+        markupLayer.pageSize = pageSize
+        earlierInkData = newConfiguration.earlierInk
+        updateEarlierInk()
 
         previousSize = .zero
         setNeedsLayout()
@@ -192,7 +216,8 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard !isLayingOutPage, loadedPageIndex != nil,
-              bounds.width > 0, bounds.height > 0 else { return }
+            bounds.width > 0, bounds.height > 0
+        else { return }
 
         if previousSize != bounds.size {
             let position = previousSize == .zero ? pendingPosition : currentPosition(viewSize: previousSize)
@@ -216,7 +241,10 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
-        if scrollView === self { savePosition() }
+        if scrollView === self {
+            markupLayer.zoomScale = zoomScale
+            savePosition()
+        }
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
@@ -225,13 +253,6 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         if scrollView === self { savePosition() }
-    }
-
-    private func saveDrawing(_ drawing: PKDrawing) {
-        guard let configuration, let loadedPageIndex else { return }
-        updateInkPreview(for: drawing)
-        configuration.onAnnotationChange(loadedPageIndex, drawing.dataRepresentation())
-        reportHistory()
     }
 
     private func rotatePage() {
@@ -260,7 +281,13 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
         updatePreviewMarkerTransform()
     }
 
-    private func updateInkPreview(for drawing: PKDrawing) {
+    /// Shows ink from before annotations used the shared vector format. It is drawn once from the saved PencilKit
+    /// data, in the page's own units, and is not editable.
+    private func updateEarlierInk() {
+        guard let data = earlierInkData, let drawing = try? PKDrawing(data: data) else {
+            inkPreview.image = nil
+            return
+        }
         let visibleInk = drawing.bounds.intersection(pageSurface.bounds)
         guard !visibleInk.isNull, !visibleInk.isEmpty else {
             inkPreview.image = nil
@@ -320,22 +347,14 @@ final class ChartPageScrollView: UIScrollView, UIScrollViewDelegate {
 
     func savePosition() {
         guard !isLayingOutPage, previousSize != .zero, let configuration,
-              let position = currentPosition(viewSize: bounds.size),
-              configuration.initialPosition != position else { return }
+            let position = currentPosition(viewSize: bounds.size),
+            configuration.initialPosition != position
+        else { return }
         DispatchQueue.main.async {
             configuration.onPositionChange(position)
         }
     }
 
-    private func reportHistory() {
-        guard let configuration else { return }
-        DispatchQueue.main.async { [weak self] in
-            configuration.onHistoryChange(
-                self?.canvas.undoManager?.canUndo == true,
-                self?.canvas.undoManager?.canRedo == true
-            )
-        }
-    }
 }
 
 /// A diamond with crosshair ticks and a text tag. The shape and tag, not only the color, separate a
@@ -400,26 +419,44 @@ private final class ChartPreviewMarkerView: UIView {
     }
 }
 
-private final class ChartCanvas: UIView {
-    private let pageUndoManager = UndoManager()
-    private let strokePreview = CAShapeLayer()
-    private var drawing = PKDrawing()
-    private var activeTouch: UITouch?
-    private var points: [PKStrokePoint] = []
-    private var startTime: TimeInterval = 0
-    private var strokeTool = ChartInkTool.pen
-    var tool = ChartInkTool.pen
-    var onDrawingChange: ((PKDrawing) -> Void)?
+/// The aircraft: an outlined airplane shape that points along the heading, or a circle when the heading is unknown.
+/// The white halo and dark outline keep it readable over chart colors, and the shape separates it from the magenta
+/// preview diamond and from chart symbols.
+private final class ChartAircraftMarkerView: UIView {
+    private let symbol = UIView(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+    private let halo = CAShapeLayer()
+    private let body = CAShapeLayer()
+    private var hasDirection = false
 
-    override var undoManager: UndoManager? { pageUndoManager }
+    /// Angle of the heading on the page surface. Changing it redraws the symbol.
+    var headingAngle: Double? {
+        didSet {
+            let directional = headingAngle != nil
+            if directional != hasDirection { drawShape(directional) }
+        }
+    }
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isMultipleTouchEnabled = true
-        strokePreview.lineCap = .round
-        strokePreview.lineJoin = .round
-        strokePreview.fillColor = nil
-        layer.addSublayer(strokePreview)
+    private static let fill = UIColor(red: 1.0, green: 0.55, blue: 0.0, alpha: 1)
+
+    init() {
+        super.init(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+        isUserInteractionEnabled = false
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+        accessibilityIdentifier = "aircraft-marker"
+        addSubview(symbol)
+        for layer in [halo, body] {
+            layer.lineJoin = .round
+            layer.lineCap = .round
+            symbol.layer.addSublayer(layer)
+        }
+        halo.fillColor = UIColor.white.cgColor
+        halo.strokeColor = UIColor.white.cgColor
+        halo.lineWidth = 6
+        body.fillColor = Self.fill.cgColor
+        body.strokeColor = UIColor.black.cgColor
+        body.lineWidth = 1.5
+        drawShape(false)
     }
 
     @available(*, unavailable)
@@ -427,99 +464,41 @@ private final class ChartCanvas: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func load(_ newDrawing: PKDrawing) {
-        clearStroke()
-        drawing = newDrawing
-        pageUndoManager.removeAllActions()
+    /// Turns the symbol only. The marker's own transform keeps it upright and at a constant size.
+    func setSymbolRotation(_ radians: CGFloat) {
+        symbol.transform = hasDirection ? CGAffineTransform(rotationAngle: radians) : .identity
     }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if activeTouch != nil || touches.count != 1 {
-            clearStroke()
-            return
-        }
-        guard let touch = touches.first, touch.type == .pencil || touch.type == .direct else { return }
-        activeTouch = touch
-        startTime = touch.timestamp
-        strokeTool = tool
-        append(touch)
-        updateStrokePreview()
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let activeTouch, touches.contains(activeTouch) else { return }
-        for touch in event?.coalescedTouches(for: activeTouch) ?? [activeTouch] {
-            append(touch)
-        }
-        updateStrokePreview()
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let activeTouch, touches.contains(activeTouch) else { return }
-        append(activeTouch)
-        defer { clearStroke() }
-        if strokeTool == .eraser {
-            let remaining = drawing.strokes.filter { stroke in
-                !points.contains { point in
-                    guard stroke.renderBounds.insetBy(dx: -8, dy: -8).contains(point.location) else { return false }
-                    return stroke.path.interpolatedPoints(by: .distance(5)).contains { sample in
-                        let location = sample.location.applying(stroke.transform)
-                        let radius = max(sample.size.width, sample.size.height) / 2 + 8
-                        return hypot(location.x - point.location.x, location.y - point.location.y) <= radius
-                    }
-                }
-            }
-            if remaining.count != drawing.strokes.count {
-                replaceDrawing(with: PKDrawing(strokes: remaining))
-            }
-        } else {
-            let stroke = PKStroke(ink: strokeTool.ink, path: PKStrokePath(controlPoints: points, creationDate: Date()))
-            replaceDrawing(with: PKDrawing(strokes: drawing.strokes + [stroke]))
-        }
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        clearStroke()
-    }
-
-    private func append(_ touch: UITouch) {
-        let location = touch.preciseLocation(in: self)
-        let force = touch.type == .pencil ? max(0.2, min(touch.force, 1.5)) : 1
-        let size = strokeTool.width * (0.7 + 0.3 * force)
-        points.append(PKStrokePoint(
-            location: location,
-            timeOffset: max(0, touch.timestamp - startTime),
-            size: CGSize(width: size, height: size),
-            opacity: 1,
-            force: force,
-            azimuth: touch.type == .pencil ? touch.azimuthAngle(in: self) : 0,
-            altitude: touch.type == .pencil ? touch.altitudeAngle : .pi / 2
-        ))
-    }
-
-    private func updateStrokePreview() {
-        guard strokeTool != .eraser, let first = points.first else { return }
+    private func drawShape(_ directional: Bool) {
+        hasDirection = directional
+        let c: CGFloat = 22
         let path = UIBezierPath()
-        path.move(to: first.location)
-        for point in points.dropFirst() { path.addLine(to: point.location) }
-        strokePreview.strokeColor = strokeTool.ink.color.cgColor
-        strokePreview.lineWidth = strokeTool.width
-        strokePreview.path = path.cgPath
-    }
-
-    private func clearStroke() {
-        activeTouch = nil
-        points.removeAll(keepingCapacity: true)
-        strokePreview.path = nil
-    }
-
-    private func replaceDrawing(with replacement: PKDrawing) {
-        let previous = drawing
-        pageUndoManager.registerUndo(withTarget: self) { canvas in
-            MainActor.assumeIsolated { canvas.replaceDrawing(with: previous) }
+        if directional {
+            // Nose up: fuselage, swept wings and tailplane.
+            path.move(to: CGPoint(x: c, y: c - 17))
+            path.addLine(to: CGPoint(x: c + 2.5, y: c - 10))
+            path.addLine(to: CGPoint(x: c + 2.5, y: c - 4))
+            path.addLine(to: CGPoint(x: c + 16, y: c + 5))
+            path.addLine(to: CGPoint(x: c + 16, y: c + 8))
+            path.addLine(to: CGPoint(x: c + 2.5, y: c + 4))
+            path.addLine(to: CGPoint(x: c + 2.5, y: c + 11))
+            path.addLine(to: CGPoint(x: c + 7, y: c + 15))
+            path.addLine(to: CGPoint(x: c + 7, y: c + 17))
+            path.addLine(to: CGPoint(x: c, y: c + 15))
+            path.addLine(to: CGPoint(x: c - 7, y: c + 17))
+            path.addLine(to: CGPoint(x: c - 7, y: c + 15))
+            path.addLine(to: CGPoint(x: c - 2.5, y: c + 11))
+            path.addLine(to: CGPoint(x: c - 2.5, y: c + 4))
+            path.addLine(to: CGPoint(x: c - 16, y: c + 8))
+            path.addLine(to: CGPoint(x: c - 16, y: c + 5))
+            path.addLine(to: CGPoint(x: c - 2.5, y: c - 4))
+            path.addLine(to: CGPoint(x: c - 2.5, y: c - 10))
+            path.close()
+        } else {
+            path.addArc(withCenter: CGPoint(x: c, y: c), radius: 9, startAngle: 0, endAngle: .pi * 2, clockwise: true)
         }
-        drawing = replacement
-        onDrawingChange?(replacement)
+        halo.path = path.cgPath
+        body.path = path.cgPath
     }
 }
 
@@ -560,11 +539,6 @@ final class ChartPDFPageView: UIView {
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(rect)
         guard let (pdfPage, pageBounds) = pageLock.withLock({ renderPage }) else { return }
-        context.saveGState()
-        context.translateBy(x: 0, y: pageBounds.height)
-        context.scaleBy(x: 1, y: -1)
-        context.concatenate(pdfPage.getDrawingTransform(.cropBox, rect: pageBounds, rotate: 0, preserveAspectRatio: true))
-        context.drawPDFPage(pdfPage)
-        context.restoreGState()
+        PDFPageSurface.draw(pdfPage, in: context, surface: CGRect(origin: .zero, size: pageBounds.size))
     }
 }

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import Ajv2020 from "ajv/dist/2020.js";
+import Ajv2020, { type SchemaObject } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 
 export const SUPPORTED_MAJOR = 1;
@@ -9,6 +9,11 @@ export const SUPPORTED_MAJOR = 1;
 export const SCHEMA_NAMES = [
   "telemetry", "pairing", "catalog", "rights", "flight",
   "annotation", "manifest", "calibration", "errors",
+  "pair-redeem", "pair-ticket", "pair-collect", "pair-credential",
+  "telemetry-control", "folder-list", "folder-entries",
+  "provider-weather", "provider-network",
+  "auth-email-start", "auth-challenge", "auth-sign-in", "auth-session", "account", "account-link", "account-unlink", "account-delete",
+  "sync-push", "sync-push-result", "sync-changes", "sync-flight", "sync-flight-list", "sync-plates", "sync-export",
 ] as const;
 export type SchemaName = (typeof SCHEMA_NAMES)[number];
 
@@ -25,7 +30,7 @@ function build() {
   addFormats(ajv);
   const dir = join(CONTRACTS_DIR, "schemas");
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".schema.json"))) {
-    ajv.addSchema(JSON.parse(readFileSync(join(dir, f), "utf8")));
+    ajv.addSchema(JSON.parse(readFileSync(join(dir, f), "utf8")) as SchemaObject);
   }
   return ajv;
 }
@@ -55,3 +60,5 @@ export function validate(name: SchemaName, doc: unknown): Result {
     errors: (fn.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message ?? ""}`.trim()),
   };
 }
+
+export * from "./sync";

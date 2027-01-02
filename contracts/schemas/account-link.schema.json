@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/account-link.schema.json",
+  "title": "Link a sign-in method",
+  "description": "Body of POST /v1/account/identities. A signed-in user adds a second identity. The body carries two fresh proofs. existingProof shows control of an identity the account already has, so a stolen session token is not enough. proof shows control of the new identity. An email code in either place must have been requested for the purpose link. The service links the new identity only when no account uses it and this account has no identity of that method. Accounts are never merged.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "existingProof": { "$ref": "auth-sign-in.schema.json#/$defs/proof" },
+    "proof": { "$ref": "auth-sign-in.schema.json#/$defs/proof" }
+  },
+  "required": ["schemaVersion", "existingProof", "proof"],
+  "additionalProperties": false
+}

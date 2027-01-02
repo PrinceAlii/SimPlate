@@ -2,9 +2,15 @@ import SwiftUI
 
 struct IPadWorkspaceView<PlateContent: View>: View {
     @ObservedObject var model: WorkspaceModel
+    @ObservedObject var flights: FlightWorkspaceModel
+    let bridge: BridgeConnectionModel
+    @ObservedObject var aircraft: AircraftOverlayModel
+    let onBridge: () -> Void
     let canImport: Bool
     let onImport: () -> Void
     let onOpenLibrary: () -> Void
+    let onDetails: () -> Void
+    let onSlotRequest: (SlotRequest) -> Void
     @State private var isContextPaneVisible = true
     @State private var presentedSheet: IPadSheet?
     @State private var returnToDetailsAfterEdit = false
@@ -15,15 +21,27 @@ struct IPadWorkspaceView<PlateContent: View>: View {
 
     init(
         model: WorkspaceModel,
+        flights: FlightWorkspaceModel,
+        bridge: BridgeConnectionModel,
+        aircraft: AircraftOverlayModel,
+        onBridge: @escaping () -> Void,
         canImport: Bool,
         onImport: @escaping () -> Void,
         onOpenLibrary: @escaping () -> Void,
+        onDetails: @escaping () -> Void,
+        onSlotRequest: @escaping (SlotRequest) -> Void,
         @ViewBuilder plateContent: @escaping () -> PlateContent
     ) {
         self.model = model
+        self.flights = flights
+        self.bridge = bridge
+        self.aircraft = aircraft
+        self.onBridge = onBridge
         self.canImport = canImport
         self.onImport = onImport
         self.onOpenLibrary = onOpenLibrary
+        self.onDetails = onDetails
+        self.onSlotRequest = onSlotRequest
         self.plateContent = plateContent
     }
 
@@ -33,6 +51,11 @@ struct IPadWorkspaceView<PlateContent: View>: View {
 
             VStack(spacing: 0) {
                 workspaceHeader(showsContextPane: showsContextPane)
+                PhaseStrip(phase: flights.flight?.phase ?? .preflight) { flights.setPhase($0) }
+                TelemetryStripView(bridge: bridge, overlay: aircraft, showsState: false, onOpen: onBridge)
+                if let banner = flights.banner {
+                    FlightBannerView(banner: banner) { flights.banner = nil }
+                }
                 Divider()
 
                 HStack(spacing: 0) {
@@ -46,10 +69,9 @@ struct IPadWorkspaceView<PlateContent: View>: View {
                     }
                 }
 
-                if !model.charts.isEmpty {
-                    Divider()
-                    chartShortcuts
-                }
+                Divider()
+                ChartStripView(
+                    flights: flights, compact: false, onSlotRequest: onSlotRequest, onLibrary: onOpenLibrary)
             }
             .background(Color(uiColor: .systemBackground))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -58,8 +80,8 @@ struct IPadWorkspaceView<PlateContent: View>: View {
             switch sheet {
             case .details:
                 contextPane
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
             case .editProcedure(let chart):
                 ChartProcedureAssociationEditor(
                     model: model,
@@ -106,18 +128,41 @@ struct IPadWorkspaceView<PlateContent: View>: View {
 
     private func workspaceHeader(showsContextPane: Bool) -> some View {
         HStack(spacing: 12) {
-            Text("SimPlate")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(.isHeader)
+            Button {
+                flights.close()
+            } label: {
+                Label(FlightText.flights, systemImage: "chevron.left")
+                    .lineLimit(1)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+            .fixedSize()
 
-            Spacer(minLength: 8)
+            if let flight = flights.flight {
+                FlightIdentityView(flight: flight)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Spacer(minLength: 8)
+            }
+
+            BridgeReadout(bridge: bridge, onOpen: onBridge)
+                .fixedSize()
+
+            Button(action: onDetails) {
+                Label(FlightText.details, systemImage: "info.circle")
+                    .lineLimit(1)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+            .fixedSize()
 
             if showsContextPane && model.selectedChart != nil {
                 Button {
                     isContextPaneVisible.toggle()
                 } label: {
-                    Image(systemName: "info.circle")
+                    Image(systemName: "doc.text")
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -127,7 +172,7 @@ struct IPadWorkspaceView<PlateContent: View>: View {
                 Button {
                     presentedSheet = .details
                 } label: {
-                    Image(systemName: "info.circle")
+                    Image(systemName: "doc.text")
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -135,43 +180,21 @@ struct IPadWorkspaceView<PlateContent: View>: View {
                 .accessibilityLabel("Plate details")
             }
 
+            AppearanceMenu()
+
             if canImport {
                 Button(action: onImport) {
-                    Label("Import PDF", systemImage: "plus")
+                    Label(FlightText.importPDF, systemImage: "plus")
+                        .lineLimit(1)
                         .frame(minHeight: 44)
                         .padding(.horizontal, 10)
                 }
                 .buttonStyle(.bordered)
+                .fixedSize()
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-    }
-
-    private var chartShortcuts: some View {
-        HStack(spacing: 12) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(model.charts) { chart in
-                        chartShortcut(chart)
-                    }
-                }
-                .padding(.vertical, 6)
-            }
-            .scrollIndicators(.visible)
-            .accessibilityElement(children: .contain)
-
-            Button(action: onOpenLibrary) {
-                Label("Chart library", systemImage: "books.vertical")
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 8)
-            }
-            .buttonStyle(.bordered)
-            .fixedSize()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .padding(.vertical, 2)
     }
 
     private func editProcedureAssociation(for chart: LocalChart) {
@@ -186,26 +209,6 @@ struct IPadWorkspaceView<PlateContent: View>: View {
     private func closeProcedureEditor() {
         presentedSheet = returnToDetailsAfterEdit ? .details : nil
         returnToDetailsAfterEdit = false
-    }
-
-    private func chartShortcut(_ chart: LocalChart) -> some View {
-        let isSelected = model.selectedChartID == chart.id
-        return Button {
-            Task { await model.select(chart) }
-        } label: {
-            Text(chart.displayName)
-                .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(isSelected ? Color.accentColor.opacity(0.16) : Color(uiColor: .secondarySystemBackground))
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
 

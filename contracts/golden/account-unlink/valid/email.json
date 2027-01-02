@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "method": "email_otp",
+  "proof": {
+    "method": "vatsim_connect",
+    "authorizationCode": "abc123DEF.ghi-jkl_mno~",
+    "redirectUri": "simplate://signin/vatsim",
+    "codeVerifier": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+  }
+}

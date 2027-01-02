@@ -1,0 +1,494 @@
+{
+  "fixtureLabel": "SYNTHETIC TRACKER VECTORS — NOT FOR NAVIGATION",
+  "conventions": {
+    "steps": "Each sequence runs on a new tracker with the telemetry policy (live under 2000 ms, stale from 2000 ms, hidden from 10000 ms) and a clock at 0. Steps run in order.",
+    "do": "advance moves the monotonic clock by ms. transportRestored means the link to SimBridge is up. transportLost means it dropped. foreground means the app returned to the foreground. ingest offers one snapshot (session, seq, state, full, optional event) and result says whether it is accepted or dropped_out_of_order.",
+    "expect": "display is one of live, paused, stale, simulator_disconnected, bridge_unreachable or awaiting_snapshot. awaiting_snapshot means the link is up and no snapshot has arrived on it. simulator_disconnected is SimBridge reporting the simulator as disconnected. bridge_unreachable is the link being down. hidden means the reader must not draw the aircraft. hasPosition is false whenever hidden. ageMs is the whole milliseconds since the last accepted snapshot was received, or null when none was. ageSeconds (stale only) is that age rounded down to whole seconds.",
+    "consumers": "apps/ios/SimPlateCore (BridgeTelemetryTracker) and apps/simbridge (FreshnessTracker) read this file in place."
+  },
+  "sequences": [
+    {
+      "id": "never-connected",
+      "note": "No link yet and nothing received. Nothing says the bridge is reachable.",
+      "steps": [
+        {
+          "expect": {
+            "display": "bridge_unreachable",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": null,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "connected-no-snapshot",
+      "note": "The link is up and no snapshot has arrived. SimBridge is not unreachable, and no simulator state is known. The age of nothing never turns stale.",
+      "steps": [
+        {
+          "do": "transportRestored"
+        },
+        {
+          "expect": {
+            "display": "awaiting_snapshot",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": null,
+            "needsFullSnapshot": true,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 30000
+        },
+        {
+          "expect": {
+            "display": "awaiting_snapshot",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": null,
+            "needsFullSnapshot": true,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-snapshot-ends-the-wait",
+      "steps": [
+        {
+          "do": "transportRestored"
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 0,
+          "state": "live",
+          "full": true,
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "simulator-disconnected-is-not-bridge-unreachable",
+      "note": "SimBridge answers and reports the simulator as disconnected. It stays that at any age.",
+      "steps": [
+        {
+          "do": "transportRestored"
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 0,
+          "state": "disconnected",
+          "full": true,
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "simulator_disconnected",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 60000
+        },
+        {
+          "expect": {
+            "display": "simulator_disconnected",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 60000,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "link-lost-after-data",
+      "note": "The last age keeps counting, and the position is hidden.",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "live",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "do": "transportLost"
+        },
+        {
+          "expect": {
+            "display": "bridge_unreachable",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 1000
+        },
+        {
+          "expect": {
+            "display": "bridge_unreachable",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 1000,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "reconnect-waits-for-a-full-snapshot",
+      "note": "After the link returns, the earlier snapshot says nothing about the simulator now.",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 5,
+          "state": "live",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "do": "advance",
+          "ms": 500
+        },
+        {
+          "do": "transportLost"
+        },
+        {
+          "do": "transportRestored"
+        },
+        {
+          "expect": {
+            "display": "awaiting_snapshot",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 500,
+            "needsFullSnapshot": true,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "live",
+          "full": false,
+          "result": "dropped_out_of_order"
+        },
+        {
+          "expect": {
+            "display": "awaiting_snapshot",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 500,
+            "needsFullSnapshot": true,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "live",
+          "full": true,
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "link-lost-while-simulator-disconnected",
+      "note": "Bridge unreachable wins over the last simulator state, and the two stay different states.",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "disconnected",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "simulator_disconnected",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "transportLost"
+        },
+        {
+          "expect": {
+            "display": "bridge_unreachable",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "transportRestored"
+        },
+        {
+          "expect": {
+            "display": "awaiting_snapshot",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 0,
+            "needsFullSnapshot": true,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "silence-goes-stale-then-hidden",
+      "note": "Live under 2 s, stale from 2 s, hidden from 10 s.",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "live",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "do": "advance",
+          "ms": 1999
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 1999,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 1
+        },
+        {
+          "expect": {
+            "display": "stale",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 2000,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0,
+            "ageSeconds": 2
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 7999
+        },
+        {
+          "expect": {
+            "display": "stale",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 9999,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0,
+            "ageSeconds": 9
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 1
+        },
+        {
+          "expect": {
+            "display": "stale",
+            "hidden": true,
+            "hasPosition": false,
+            "ageMs": 10000,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0,
+            "ageSeconds": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "paused-is-its-own-state",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "paused",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "paused",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "advance",
+          "ms": 2000
+        },
+        {
+          "expect": {
+            "display": "stale",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 2000,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0,
+            "ageSeconds": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreground-asks-for-a-full-snapshot",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "live",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "do": "foreground"
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": true,
+            "trailEpoch": 0
+          }
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 2,
+          "state": "live",
+          "full": true,
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "slew-and-session-change-advance-the-trail",
+      "steps": [
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 1,
+          "state": "live",
+          "full": false,
+          "result": "accepted"
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker1",
+          "seq": 2,
+          "state": "live",
+          "full": false,
+          "event": "slew",
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 1
+          }
+        },
+        {
+          "do": "ingest",
+          "session": "sess_tracker2",
+          "seq": 0,
+          "state": "live",
+          "full": true,
+          "event": "session_change",
+          "result": "accepted"
+        },
+        {
+          "expect": {
+            "display": "live",
+            "hidden": false,
+            "hasPosition": true,
+            "ageMs": 0,
+            "needsFullSnapshot": false,
+            "trailEpoch": 2
+          }
+        }
+      ]
+    }
+  ]
+}

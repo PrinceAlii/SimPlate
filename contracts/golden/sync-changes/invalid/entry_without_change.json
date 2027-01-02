@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "accountId": "acc_000001",
+  "serverRev": 1,
+  "nextSince": 1,
+  "hasMore": false,
+  "entries": [
+    {
+      "serverRev": 1,
+      "outcome": "applied",
+      "deviceId": "dev_000001"
+    }
+  ]
+}

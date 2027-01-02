@@ -1,0 +1,941 @@
+{
+  "fixtureLabel": "SYNTHETIC RIGHTS VECTORS — NOT FOR NAVIGATION",
+  "conventions": {
+    "decision": "One decision per action: allowed, or the reason it is denied: no_rights, unsupported_schema_version, invalid_rights, unknown_action or denied.",
+    "expected": "A string applies to all five actions: host, offlineDownload, transfer, transform and export. An object maps each action to its decision.",
+    "asset": "The value passed as the asset. When the key is absent, no asset is passed. A rights record must be complete to be trusted: a supported schemaVersion, a decision of allow or deny for every action, a non-empty sourceRef and a reviewedOn date in YYYY-MM-DD form. Any gap denies every action.",
+    "unknownActions": "Names that are not one of the five actions are denied with unknown_action, even when the asset allows everything. Matching is exact and case-sensitive."
+  },
+  "vectors": [
+    {
+      "id": "allow-all",
+      "description": "Every action is allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "allowed",
+        "offlineDownload": "allowed",
+        "transfer": "allowed",
+        "transform": "allowed",
+        "export": "allowed"
+      }
+    },
+    {
+      "id": "deny-all",
+      "description": "Every action is denied.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "deny",
+          "offlineDownload": "deny",
+          "transfer": "deny",
+          "transform": "deny",
+          "export": "deny",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "denied",
+        "offlineDownload": "denied",
+        "transfer": "denied",
+        "transform": "denied",
+        "export": "denied"
+      }
+    },
+    {
+      "id": "mixed",
+      "description": "Only the actions marked allow are allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "deny",
+          "transfer": "allow",
+          "transform": "deny",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "allowed",
+        "offlineDownload": "denied",
+        "transfer": "allowed",
+        "transform": "denied",
+        "export": "allowed"
+      }
+    },
+    {
+      "id": "only-host",
+      "description": "Only host is allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "deny",
+          "transfer": "deny",
+          "transform": "deny",
+          "export": "deny",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "allowed",
+        "offlineDownload": "denied",
+        "transfer": "denied",
+        "transform": "denied",
+        "export": "denied"
+      }
+    },
+    {
+      "id": "only-offlineDownload",
+      "description": "Only offlineDownload is allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "deny",
+          "offlineDownload": "allow",
+          "transfer": "deny",
+          "transform": "deny",
+          "export": "deny",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "denied",
+        "offlineDownload": "allowed",
+        "transfer": "denied",
+        "transform": "denied",
+        "export": "denied"
+      }
+    },
+    {
+      "id": "only-transfer",
+      "description": "Only transfer is allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "deny",
+          "offlineDownload": "deny",
+          "transfer": "allow",
+          "transform": "deny",
+          "export": "deny",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "denied",
+        "offlineDownload": "denied",
+        "transfer": "allowed",
+        "transform": "denied",
+        "export": "denied"
+      }
+    },
+    {
+      "id": "only-transform",
+      "description": "Only transform is allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "deny",
+          "offlineDownload": "deny",
+          "transfer": "deny",
+          "transform": "allow",
+          "export": "deny",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "denied",
+        "offlineDownload": "denied",
+        "transfer": "denied",
+        "transform": "allowed",
+        "export": "denied"
+      }
+    },
+    {
+      "id": "only-export",
+      "description": "Only export is allowed.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "deny",
+          "offlineDownload": "deny",
+          "transfer": "deny",
+          "transform": "deny",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": {
+        "host": "denied",
+        "offlineDownload": "denied",
+        "transfer": "denied",
+        "transform": "denied",
+        "export": "allowed"
+      }
+    },
+    {
+      "id": "asset-absent",
+      "description": "No asset at all.",
+      "expected": "no_rights"
+    },
+    {
+      "id": "asset-null",
+      "description": "A null asset.",
+      "asset": null,
+      "expected": "no_rights"
+    },
+    {
+      "id": "asset-empty-object",
+      "description": "An asset without a rights record.",
+      "asset": {},
+      "expected": "no_rights"
+    },
+    {
+      "id": "asset-array",
+      "description": "An array is not an asset.",
+      "asset": [],
+      "expected": "no_rights"
+    },
+    {
+      "id": "asset-string",
+      "description": "A string is not an asset.",
+      "asset": "allow",
+      "expected": "no_rights"
+    },
+    {
+      "id": "rights-null",
+      "description": "A null rights record.",
+      "asset": {
+        "rights": null
+      },
+      "expected": "no_rights"
+    },
+    {
+      "id": "rights-string",
+      "description": "A string is not a rights record.",
+      "asset": {
+        "rights": "allow"
+      },
+      "expected": "no_rights"
+    },
+    {
+      "id": "rights-array",
+      "description": "An array is not a rights record.",
+      "asset": {
+        "rights": []
+      },
+      "expected": "no_rights"
+    },
+    {
+      "id": "rights-number",
+      "description": "A number is not a rights record.",
+      "asset": {
+        "rights": 1
+      },
+      "expected": "no_rights"
+    },
+    {
+      "id": "missing-schemaVersion",
+      "description": "The record has no schemaVersion. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-host",
+      "description": "The record has no host. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-offlineDownload",
+      "description": "The record has no offlineDownload. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-transfer",
+      "description": "The record has no transfer. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-transform",
+      "description": "The record has no transform. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-export",
+      "description": "The record has no export. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-sourceRef",
+      "description": "The record has no sourceRef. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "missing-reviewedOn",
+      "description": "The record has no reviewedOn. Nothing is allowed, including actions marked allow.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-sourceRef-0",
+      "description": "An empty source reference.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-sourceRef-1",
+      "description": "A source reference of spaces.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "   ",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-sourceRef-2",
+      "description": "A source reference of characters JavaScript trim removes.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "\u00a0\ufeff",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-sourceRef-3",
+      "description": "A source reference that is not a string.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": 7,
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-reviewedOn-4",
+      "description": "A review date that is not a date.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "yesterday"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-reviewedOn-5",
+      "description": "A date-time where a date is required.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30T00:00:00Z"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-reviewedOn-6",
+      "description": "A date with a trailing newline.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30\n"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-reviewedOn-7",
+      "description": "A null review date.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": null
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-0",
+      "description": "Export is Allow, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "Allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-1",
+      "description": "Export is ALLOW, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "ALLOW",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-2",
+      "description": "Export is yes, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "yes",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-3",
+      "description": "Export is true, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": true,
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-4",
+      "description": "Export is 1, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": 1,
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-5",
+      "description": "Export is null, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": null,
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-6",
+      "description": "Export is an array, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": [
+            "allow"
+          ],
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "bad-export-value-7",
+      "description": "Export is an object, not the string allow or deny. It poisons the whole record, so the other actions are denied too.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": {
+            "allow": true
+          },
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-1-7",
+      "description": "A newer minor version of the supported major is accepted.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.7",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "allowed"
+    },
+    {
+      "id": "version-leading-zero",
+      "description": "A leading zero in the major does not change it.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "01.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "allowed"
+    },
+    {
+      "id": "version-major-2.0",
+      "description": "Major version of 2.0 is not supported.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "2.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "unsupported_schema_version"
+    },
+    {
+      "id": "version-major-0.9",
+      "description": "Major version of 0.9 is not supported.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "0.9",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "unsupported_schema_version"
+    },
+    {
+      "id": "version-major-10.0",
+      "description": "Major version of 10.0 is not supported.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "10.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "unsupported_schema_version"
+    },
+    {
+      "id": "version-major-99999999999999999999.0",
+      "description": "Major version of 99999999999999999999.0 is not supported.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "99999999999999999999.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "unsupported_schema_version"
+    },
+    {
+      "id": "version-malformed-0",
+      "description": "The schema version has no minor. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-1",
+      "description": "The schema version has a v prefix. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "v1.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-2",
+      "description": "The schema version is a number. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": 1,
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-3",
+      "description": "The schema version is null. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": null,
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-4",
+      "description": "The schema version has three parts. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-5",
+      "description": "The schema version has an empty minor. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-6",
+      "description": "The schema version has an empty major. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": ".0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-7",
+      "description": "The schema version has a trailing newline. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "1.0\n",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    },
+    {
+      "id": "version-malformed-8",
+      "description": "The schema version uses Arabic-Indic digits. This is not MAJOR.MINOR with ASCII digits.",
+      "asset": {
+        "rights": {
+          "schemaVersion": "\u0661.0",
+          "host": "allow",
+          "offlineDownload": "allow",
+          "transfer": "allow",
+          "transform": "allow",
+          "export": "allow",
+          "sourceRef": "fixture:test",
+          "reviewedOn": "2026-12-30"
+        }
+      },
+      "expected": "invalid_rights"
+    }
+  ],
+  "unknownActions": {
+    "asset": {
+      "rights": {
+        "schemaVersion": "1.0",
+        "host": "allow",
+        "offlineDownload": "allow",
+        "transfer": "allow",
+        "transform": "allow",
+        "export": "allow",
+        "sourceRef": "fixture:test",
+        "reviewedOn": "2026-12-30"
+      }
+    },
+    "names": [
+      "view",
+      "Host",
+      " host",
+      "host ",
+      "",
+      "__proto__",
+      "constructor",
+      "toString",
+      "hasOwnProperty",
+      "EXPORT"
+    ]
+  }
+}

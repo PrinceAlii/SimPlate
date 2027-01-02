@@ -102,7 +102,7 @@ struct ChartProcedureAssociationEditor: View {
                 Button("Remove link", role: .destructive) {
                     Task { await removeAssociation() }
                 }
-                Button("Cancel", role: .cancel) { }
+                Button("Cancel", role: .cancel) {}
             }
         }
         .interactiveDismissDisabled(isSaving)

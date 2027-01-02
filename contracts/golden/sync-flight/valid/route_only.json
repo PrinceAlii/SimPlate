@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "flightId": "flt_000002",
+  "deleted": false,
+  "createdRev": 3,
+  "updatedRev": 3,
+  "route": {
+    "value": {
+      "source": "manual",
+      "departure": "YSSY",
+      "destination": "YMML",
+      "alternates": [
+        "YMAV"
+      ],
+      "waypoints": [
+        {
+          "ident": "SY",
+          "lat": -33.9,
+          "lon": 151.2
+        }
+      ]
+    },
+    "rev": 1,
+    "at": "2026-12-30T00:20:00Z",
+    "deviceId": "dev_000001"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "changes": [
+    {
+      "kind": "annotation",
+      "annotation": {
+        "schemaVersion": "1.0",
+        "opId": "el_000001",
+        "clientOpId": "cop_000001",
+        "deviceId": "dev_000001",
+        "flightId": "flt_000001",
+        "setId": "set_000001",
+        "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "edition": "2026-A",
+        "page": 1,
+        "rotation": 0,
+        "at": "2026-12-30T00:20:00Z",
+        "op": "add",
+        "element": {
+          "kind": "pen",
+          "points": [
+            [
+              1.5,
+              0.1
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

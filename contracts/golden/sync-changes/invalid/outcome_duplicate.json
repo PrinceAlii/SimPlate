@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "accountId": "acc_000001",
+  "serverRev": 1,
+  "nextSince": 1,
+  "hasMore": false,
+  "entries": [
+    {
+      "serverRev": 1,
+      "outcome": "duplicate",
+      "deviceId": "dev_000001",
+      "change": {
+        "kind": "flight_field",
+        "clientOpId": "cop_000010",
+        "flightId": "flt_000001",
+        "at": "2026-12-30T00:20:00Z",
+        "field": "route",
+        "baseRev": 0,
+        "value": {
+          "source": "manual",
+          "departure": "YSSY",
+          "destination": "YMML",
+          "alternates": [
+            "YMAV"
+          ],
+          "waypoints": [
+            {
+              "ident": "SY",
+              "lat": -33.9,
+              "lon": 151.2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/pair-redeem.schema.json",
+  "title": "Pairing redeem request",
+  "description": "Body of POST /v1/pair/redeem. A device sends inviteId and nonce from the QR code, or manualCode, with its name, platform, public key and deviceCommitment. deviceCommitment is the first step of the authentication string exchange and is required for both kinds of invite: base64url of SHA-256 over the label 'SimPlate pairing commitment v1', a NUL byte and a random value the device keeps secret until it has the ticket. The device reveals that value in pair-collect.deviceValue. The bridge also requires the commitment to be the canonical spelling of 32 bytes, so the last character is one of A E I M Q U Y c g k o s w 0 4 8. The bridge ignores other members it does not know and reads null as absent. A body with neither form of invite passes this schema and the bridge answers invite_expired. It also checks the device name and key length after this schema. Lengths here count code points and the bridge counts UTF-16 code units, so the bridge can refuse a string that this schema accepts.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\." },
+    "inviteId": { "type": ["string", "null"], "maxLength": 64 },
+    "nonce": { "type": ["string", "null"], "maxLength": 128 },
+    "manualCode": { "type": ["string", "null"], "maxLength": 32 },
+    "deviceName": { "type": "string", "maxLength": 320 },
+    "platform": { "enum": ["ios", "web", "connector"] },
+    "publicKey": { "type": "string", "maxLength": 1024 },
+    "deviceCommitment": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+  },
+  "required": ["deviceName", "platform", "publicKey", "deviceCommitment"]
+}

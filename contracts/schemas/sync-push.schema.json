@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/sync-push.schema.json",
+  "title": "Sync push",
+  "description": "Body of POST /v1/sync/push: changes made on one device, in the order the device made them. The service deduplicates on the device and clientOpId, so a retried push changes nothing. replicaAccountId names the account the local replica was last synced with and is absent for a replica that was never synced. adoption approved is the explicit approval to upload a replica that belongs to another account or to none. No change carries chart bytes: private PDFs stay on the device. A write to a document field may name in resolves the stored conflicts of that field that it settles, by server revision. A conflict stays open until an applied write names it.",
+  "type": "object",
+  "$defs": {
+    "annotationChange": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "annotation" },
+        "annotation": {
+          "allOf": [
+            { "$ref": "annotation.schema.json" },
+            { "type": "object", "properties": { "element": { "type": "object", "properties": { "points": { "type": "array", "maxItems": 2000 } } } } }
+          ]
+        }
+      },
+      "required": ["kind", "annotation"],
+      "additionalProperties": false
+    },
+    "flightFieldChange": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "flight_field" },
+        "clientOpId": { "$ref": "common.schema.json#/$defs/id" },
+        "flightId": { "$ref": "common.schema.json#/$defs/id" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "field": { "enum": ["title", "route", "pins", "notes"] },
+        "baseRev": { "type": "integer", "minimum": 0 },
+        "value": {},
+        "resolves": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "integer", "minimum": 1 } }
+      },
+      "required": ["kind", "clientOpId", "flightId", "at", "field", "baseRev", "value"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "field": { "const": "title" } }, "required": ["field"] },
+          "then": { "properties": { "value": { "type": "string", "maxLength": 200 } } }
+        },
+        {
+          "if": { "properties": { "field": { "const": "notes" } }, "required": ["field"] },
+          "then": { "properties": { "value": { "type": "string", "maxLength": 20000 } } }
+        },
+        {
+          "if": { "properties": { "field": { "const": "route" } }, "required": ["field"] },
+          "then": {
+            "properties": {
+              "value": {
+                "allOf": [
+                  { "$ref": "flight.schema.json#/properties/route" },
+                  { "type": "object", "properties": { "waypoints": { "type": "array", "maxItems": 500 }, "alternates": { "type": "array", "maxItems": 8 } } }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "field": { "const": "pins" } }, "required": ["field"] },
+          "then": {
+            "properties": {
+              "value": { "allOf": [{ "$ref": "flight.schema.json#/properties/pins" }, { "type": "array", "maxItems": 100 }] }
+            }
+          }
+        }
+      ]
+    },
+    "flightChoiceChange": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "flight_choice" },
+        "clientOpId": { "$ref": "common.schema.json#/$defs/id" },
+        "flightId": { "$ref": "common.schema.json#/$defs/id" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "field": { "$ref": "#/$defs/choiceField" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 100 }
+      },
+      "required": ["kind", "clientOpId", "flightId", "at", "field", "value"],
+      "additionalProperties": false
+    },
+    "flightChoiceRestoreChange": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "flight_choice_restore" },
+        "clientOpId": { "$ref": "common.schema.json#/$defs/id" },
+        "flightId": { "$ref": "common.schema.json#/$defs/id" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "field": { "$ref": "#/$defs/choiceField" },
+        "restoreRev": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["kind", "clientOpId", "flightId", "at", "field", "restoreRev"],
+      "additionalProperties": false
+    },
+    "flightDeleteChange": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "flight_delete" },
+        "clientOpId": { "$ref": "common.schema.json#/$defs/id" },
+        "flightId": { "$ref": "common.schema.json#/$defs/id" },
+        "at": { "$ref": "common.schema.json#/$defs/timestamp" }
+      },
+      "required": ["kind", "clientOpId", "flightId", "at"],
+      "additionalProperties": false
+    },
+    "choiceField": { "enum": ["departureRunway", "departureProcedure", "arrivalRunway", "arrivalProcedure", "approach"] },
+    "change": {
+      "oneOf": [
+        { "$ref": "#/$defs/annotationChange" },
+        { "$ref": "#/$defs/flightFieldChange" },
+        { "$ref": "#/$defs/flightChoiceChange" },
+        { "$ref": "#/$defs/flightChoiceRestoreChange" },
+        { "$ref": "#/$defs/flightDeleteChange" }
+      ]
+    }
+  },
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "replicaAccountId": { "$ref": "common.schema.json#/$defs/id" },
+    "adoption": { "const": "approved" },
+    "changes": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/change" } }
+  },
+  "required": ["schemaVersion", "changes"],
+  "additionalProperties": false
+}

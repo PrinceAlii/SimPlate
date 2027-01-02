@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "simplate_sync_export",
+  "exportedAt": "2026-12-31T01:00:00Z",
+  "accountId": "acc_000001",
+  "serverRev": 9,
+  "changes": [
+    {
+      "kind": "flight_field",
+      "clientOpId": "cop_000010",
+      "flightId": "flt_000001",
+      "at": "2026-12-30T00:20:00Z",
+      "field": "route",
+      "baseRev": 0,
+      "value": {
+        "source": "manual",
+        "departure": "YSSY",
+        "destination": "YMML",
+        "alternates": [
+          "YMAV"
+        ],
+        "waypoints": [
+          {
+            "ident": "SY",
+            "lat": -33.9,
+            "lon": 151.2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "flight_choice",
+      "clientOpId": "cop_000011",
+      "flightId": "flt_000001",
+      "at": "2026-12-30T00:20:00Z",
+      "field": "arrivalRunway",
+      "value": "34L"
+    },
+    {
+      "kind": "annotation",
+      "annotation": {
+        "schemaVersion": "1.0",
+        "opId": "el_000001",
+        "clientOpId": "cop_000001",
+        "deviceId": "dev_000001",
+        "flightId": "flt_000001",
+        "setId": "set_000001",
+        "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "edition": "2026-A",
+        "page": 1,
+        "rotation": 0,
+        "at": "2026-12-30T00:20:00Z",
+        "op": "add",
+        "element": {
+          "kind": "pen",
+          "points": [
+            [
+              0.1,
+              0.1
+            ],
+            [
+              0.2,
+              0.2
+            ]
+          ],
+          "color": "#ff0000",
+          "width": 2
+        }
+      }
+    }
+  ],
+  "retainedConflicts": [
+    {
+      "flightId": "flt_000001",
+      "field": "notes",
+      "deviceId": "dev_000002",
+      "at": "2026-12-30T00:20:00Z",
+      "baseRev": 0,
+      "value": "Other note."
+    }
+  ],
+  "withheld": [
+    {
+      "assetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reason": "export_denied",
+      "elementCount": 4
+    }
+  ]
+}

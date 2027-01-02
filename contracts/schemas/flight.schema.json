@@ -45,7 +45,7 @@
           "items": {
             "type": "object",
             "properties": {
-              "ident": { "type": "string" },
+              "ident": { "type": "string", "maxLength": 64 },
               "lat": { "$ref": "common.schema.json#/$defs/latitude" },
               "lon": { "$ref": "common.schema.json#/$defs/longitude" }
             },
@@ -77,11 +77,11 @@
       "items": {
         "type": "object",
         "properties": {
-          "phase": { "type": "string" },
-          "slotLabel": { "type": "string", "minLength": 1 },
+          "phase": { "type": "string", "maxLength": 64 },
+          "slotLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
           "chartId": { "$ref": "common.schema.json#/$defs/id" },
           "linkState": { "enum": ["linked", "unlinked", "suggested"] },
-          "suggestedChartIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }
+          "suggestedChartIds": { "type": "array", "maxItems": 100, "items": { "$ref": "common.schema.json#/$defs/id" } }
         },
         "required": ["phase", "slotLabel", "linkState"], "additionalProperties": false
       }

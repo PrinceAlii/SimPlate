@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "serverRev": 1,
+  "hasMore": false,
+  "flights": [
+    {
+      "flightId": "flt_000001",
+      "deleted": false,
+      "updatedRev": 1,
+      "route": {
+        "source": "manual",
+        "departure": "YSSY",
+        "destination": "YMML",
+        "alternates": [
+          "YMAV"
+        ],
+        "waypoints": [
+          {
+            "ident": "SY",
+            "lat": -33.9,
+            "lon": 151.2
+          }
+        ]
+      }
+    }
+  ]
+}

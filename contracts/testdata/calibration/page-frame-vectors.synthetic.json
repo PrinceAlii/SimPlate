@@ -1,0 +1,850 @@
+{
+  "fixtureLabel": "SYNTHETIC PAGE FRAME VECTORS — NOT FOR NAVIGATION",
+  "coordinateConvention": {
+    "upright": "Calibration points and annotation points are normalized 0...1 over the upright page as displayed: the crop rect with the page's own /Rotate applied. Origin top-left, x right, y down.",
+    "stored": "The stored page is the crop rect before /Rotate, normalized the same way. Calibrations saved by the web app before the upright frame were in this frame.",
+    "rotate": "/Rotate in degrees clockwise. The display turns the stored page clockwise by this amount.",
+    "viewRotation": "A viewer's own rotate control turns the display above the upright frame. It never changes a stored point.",
+    "surface": "Surface values are PDF points from the top left of the upright page."
+  },
+  "geometryVectors": [
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": 0,
+      "rotation": 0,
+      "surfaceWidth": 400,
+      "surfaceHeight": 200
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": 90,
+      "rotation": 90,
+      "surfaceWidth": 200,
+      "surfaceHeight": 400
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": 180,
+      "rotation": 180,
+      "surfaceWidth": 400,
+      "surfaceHeight": 200
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": 270,
+      "rotation": 270,
+      "surfaceWidth": 200,
+      "surfaceHeight": 400
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": 360,
+      "rotation": 0,
+      "surfaceWidth": 400,
+      "surfaceHeight": 200
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": -90,
+      "rotation": 270,
+      "surfaceWidth": 200,
+      "surfaceHeight": 400
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": 450,
+      "rotation": 90,
+      "surfaceWidth": 200,
+      "surfaceHeight": 400
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "inputRotation": -180,
+      "rotation": 180,
+      "surfaceWidth": 400,
+      "surfaceHeight": 200
+    }
+  ],
+  "invalidGeometryVectors": [
+    {
+      "cropWidth": 10,
+      "cropHeight": 10,
+      "inputRotation": 1
+    },
+    {
+      "cropWidth": 10,
+      "cropHeight": 10,
+      "inputRotation": 45
+    },
+    {
+      "cropWidth": 10,
+      "cropHeight": 10,
+      "inputRotation": 89
+    },
+    {
+      "cropWidth": 10,
+      "cropHeight": 10,
+      "inputRotation": -30
+    },
+    {
+      "cropWidth": 10,
+      "cropHeight": 10,
+      "inputRotation": 135
+    },
+    {
+      "cropWidth": 0,
+      "cropHeight": 10,
+      "inputRotation": 0
+    },
+    {
+      "cropWidth": 10,
+      "cropHeight": -1,
+      "inputRotation": 0
+    }
+  ],
+  "surfaceVectors": [
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 0,
+      "surface": [
+        100,
+        50
+      ],
+      "normalized": [
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 0,
+      "surface": [
+        0,
+        200
+      ],
+      "normalized": [
+        0,
+        1
+      ]
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 0,
+      "surface": [
+        -0.1,
+        10
+      ],
+      "normalized": null
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 0,
+      "surface": [
+        401,
+        10
+      ],
+      "normalized": null
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 90,
+      "surface": [
+        100,
+        300
+      ],
+      "normalized": [
+        0.5,
+        0.75
+      ]
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 90,
+      "surface": [
+        300,
+        10
+      ],
+      "normalized": null
+    },
+    {
+      "cropWidth": 400,
+      "cropHeight": 200,
+      "rotation": 270,
+      "surface": [
+        50,
+        100
+      ],
+      "normalized": [
+        0.25,
+        0.25
+      ]
+    }
+  ],
+  "markerPage": {
+    "description": "One page with a red and a green 20-point square. MediaBox [0 0 200 100]. In PDF user space the squares have centers (30, 30) and (170, 30) from the lower-left corner. Hand-derived and the same as apps/ios PDFPageSurfaceTests.",
+    "cropWidth": 200,
+    "cropHeight": 100,
+    "storedNormalized": {
+      "red": [
+        0.15,
+        0.7
+      ],
+      "green": [
+        0.85,
+        0.7
+      ]
+    },
+    "byRotate": [
+      {
+        "rotate": 0,
+        "surfaceWidth": 200,
+        "surfaceHeight": 100,
+        "red": {
+          "surface": [
+            30,
+            70
+          ],
+          "upright": [
+            0.15,
+            0.7
+          ]
+        },
+        "green": {
+          "surface": [
+            170,
+            70
+          ],
+          "upright": [
+            0.85,
+            0.7
+          ]
+        }
+      },
+      {
+        "rotate": 90,
+        "surfaceWidth": 100,
+        "surfaceHeight": 200,
+        "red": {
+          "surface": [
+            30,
+            30
+          ],
+          "upright": [
+            0.3,
+            0.15
+          ]
+        },
+        "green": {
+          "surface": [
+            30,
+            170
+          ],
+          "upright": [
+            0.3,
+            0.85
+          ]
+        }
+      },
+      {
+        "rotate": 180,
+        "surfaceWidth": 200,
+        "surfaceHeight": 100,
+        "red": {
+          "surface": [
+            170,
+            30
+          ],
+          "upright": [
+            0.85,
+            0.3
+          ]
+        },
+        "green": {
+          "surface": [
+            30,
+            30
+          ],
+          "upright": [
+            0.15,
+            0.3
+          ]
+        }
+      },
+      {
+        "rotate": 270,
+        "surfaceWidth": 100,
+        "surfaceHeight": 200,
+        "red": {
+          "surface": [
+            70,
+            170
+          ],
+          "upright": [
+            0.7,
+            0.85
+          ]
+        },
+        "green": {
+          "surface": [
+            70,
+            30
+          ],
+          "upright": [
+            0.7,
+            0.15
+          ]
+        }
+      }
+    ]
+  },
+  "pointVectors": [
+    {
+      "rotate": 0,
+      "stored": [
+        0.1,
+        0.2
+      ],
+      "upright": [
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "rotate": 0,
+      "stored": [
+        0.75,
+        0.4
+      ],
+      "upright": [
+        0.75,
+        0.4
+      ]
+    },
+    {
+      "rotate": 0,
+      "stored": [
+        0,
+        0
+      ],
+      "upright": [
+        0,
+        0
+      ]
+    },
+    {
+      "rotate": 0,
+      "stored": [
+        1,
+        0
+      ],
+      "upright": [
+        1,
+        0
+      ]
+    },
+    {
+      "rotate": 0,
+      "stored": [
+        0,
+        1
+      ],
+      "upright": [
+        0,
+        1
+      ]
+    },
+    {
+      "rotate": 90,
+      "stored": [
+        0.1,
+        0.2
+      ],
+      "upright": [
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "rotate": 90,
+      "stored": [
+        0.75,
+        0.4
+      ],
+      "upright": [
+        0.6,
+        0.75
+      ]
+    },
+    {
+      "rotate": 90,
+      "stored": [
+        0,
+        0
+      ],
+      "upright": [
+        1,
+        0
+      ]
+    },
+    {
+      "rotate": 90,
+      "stored": [
+        1,
+        0
+      ],
+      "upright": [
+        1,
+        1
+      ]
+    },
+    {
+      "rotate": 90,
+      "stored": [
+        0,
+        1
+      ],
+      "upright": [
+        0,
+        0
+      ]
+    },
+    {
+      "rotate": 180,
+      "stored": [
+        0.1,
+        0.2
+      ],
+      "upright": [
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "rotate": 180,
+      "stored": [
+        0.75,
+        0.4
+      ],
+      "upright": [
+        0.25,
+        0.6
+      ]
+    },
+    {
+      "rotate": 180,
+      "stored": [
+        0,
+        0
+      ],
+      "upright": [
+        1,
+        1
+      ]
+    },
+    {
+      "rotate": 180,
+      "stored": [
+        1,
+        0
+      ],
+      "upright": [
+        0,
+        1
+      ]
+    },
+    {
+      "rotate": 180,
+      "stored": [
+        0,
+        1
+      ],
+      "upright": [
+        1,
+        0
+      ]
+    },
+    {
+      "rotate": 270,
+      "stored": [
+        0.1,
+        0.2
+      ],
+      "upright": [
+        0.2,
+        0.9
+      ]
+    },
+    {
+      "rotate": 270,
+      "stored": [
+        0.75,
+        0.4
+      ],
+      "upright": [
+        0.4,
+        0.25
+      ]
+    },
+    {
+      "rotate": 270,
+      "stored": [
+        0,
+        0
+      ],
+      "upright": [
+        0,
+        1
+      ]
+    },
+    {
+      "rotate": 270,
+      "stored": [
+        1,
+        0
+      ],
+      "upright": [
+        0,
+        0
+      ]
+    },
+    {
+      "rotate": 270,
+      "stored": [
+        0,
+        1
+      ],
+      "upright": [
+        1,
+        1
+      ]
+    }
+  ],
+  "sameChart": {
+    "binding": {
+      "assetSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "edition": "SYNTHETIC-ROTATION",
+      "page": 1,
+      "frame": null
+    },
+    "chartClass": "synthetic-test-only",
+    "policy": {
+      "maximumResidualMeters": 500,
+      "minimumReferencePageSpan": 0.3
+    },
+    "chartRule": "latitude = -33 - y and longitude = 150 + x on the upright page",
+    "uprightReferencePoints": [
+      {
+        "page": [
+          0.15,
+          0.15
+        ],
+        "coordinate": [
+          -33.15,
+          150.15
+        ]
+      },
+      {
+        "page": [
+          0.85,
+          0.15
+        ],
+        "coordinate": [
+          -33.15,
+          150.85
+        ]
+      },
+      {
+        "page": [
+          0.85,
+          0.85
+        ],
+        "coordinate": [
+          -33.85,
+          150.85
+        ]
+      },
+      {
+        "page": [
+          0.15,
+          0.85
+        ],
+        "coordinate": [
+          -33.85,
+          150.15
+        ]
+      }
+    ],
+    "uprightCheckPoints": [
+      {
+        "page": [
+          0.5,
+          0.5
+        ],
+        "coordinate": [
+          -33.5,
+          150.5
+        ]
+      }
+    ],
+    "uprightValidRegion": [
+      [
+        0.08,
+        0.08
+      ],
+      [
+        0.92,
+        0.08
+      ],
+      [
+        0.92,
+        0.92
+      ],
+      [
+        0.08,
+        0.92
+      ]
+    ],
+    "locate": [
+      {
+        "coordinate": [
+          -33.6,
+          150.3
+        ],
+        "expectedUpright": [
+          0.3,
+          0.6
+        ]
+      },
+      {
+        "coordinate": [
+          -33.25,
+          150.75
+        ],
+        "expectedUpright": [
+          0.75,
+          0.25
+        ]
+      },
+      {
+        "coordinate": [
+          -33.9,
+          150.2
+        ],
+        "expectedUpright": [
+          0.2,
+          0.9
+        ]
+      }
+    ],
+    "outside": [
+      [
+        -33.02,
+        150.5
+      ],
+      [
+        -34.5,
+        150.5
+      ],
+      [
+        -33.5,
+        151.5
+      ]
+    ],
+    "storedFrameByRotate": [
+      {
+        "rotate": 0,
+        "referencePages": [
+          [
+            0.15,
+            0.15
+          ],
+          [
+            0.85,
+            0.15
+          ],
+          [
+            0.85,
+            0.85
+          ],
+          [
+            0.15,
+            0.85
+          ]
+        ],
+        "checkPages": [
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "validRegion": [
+          [
+            0.08,
+            0.08
+          ],
+          [
+            0.92,
+            0.08
+          ],
+          [
+            0.92,
+            0.92
+          ],
+          [
+            0.08,
+            0.92
+          ]
+        ]
+      },
+      {
+        "rotate": 90,
+        "referencePages": [
+          [
+            0.15,
+            0.85
+          ],
+          [
+            0.15,
+            0.15
+          ],
+          [
+            0.85,
+            0.15
+          ],
+          [
+            0.85,
+            0.85
+          ]
+        ],
+        "checkPages": [
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "validRegion": [
+          [
+            0.08,
+            0.92
+          ],
+          [
+            0.08,
+            0.08
+          ],
+          [
+            0.92,
+            0.08
+          ],
+          [
+            0.92,
+            0.92
+          ]
+        ]
+      },
+      {
+        "rotate": 180,
+        "referencePages": [
+          [
+            0.85,
+            0.85
+          ],
+          [
+            0.15,
+            0.85
+          ],
+          [
+            0.15,
+            0.15
+          ],
+          [
+            0.85,
+            0.15
+          ]
+        ],
+        "checkPages": [
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "validRegion": [
+          [
+            0.92,
+            0.92
+          ],
+          [
+            0.08,
+            0.92
+          ],
+          [
+            0.08,
+            0.08
+          ],
+          [
+            0.92,
+            0.08
+          ]
+        ]
+      },
+      {
+        "rotate": 270,
+        "referencePages": [
+          [
+            0.85,
+            0.15
+          ],
+          [
+            0.85,
+            0.85
+          ],
+          [
+            0.15,
+            0.85
+          ],
+          [
+            0.15,
+            0.15
+          ]
+        ],
+        "checkPages": [
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "validRegion": [
+          [
+            0.92,
+            0.08
+          ],
+          [
+            0.92,
+            0.92
+          ],
+          [
+            0.08,
+            0.92
+          ],
+          [
+            0.08,
+            0.08
+          ]
+        ]
+      }
+    ]
+  }
+}

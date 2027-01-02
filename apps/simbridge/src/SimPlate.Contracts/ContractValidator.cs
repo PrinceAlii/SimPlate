@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -28,7 +29,14 @@ public sealed class ContractSchemaException(string message) : Exception(message)
 public sealed class ContractValidator
 {
     public static readonly IReadOnlyList<string> SchemaNames =
-        ["telemetry", "pairing", "catalog", "rights", "flight", "annotation", "manifest", "calibration", "errors"];
+    [
+        "telemetry", "pairing", "catalog", "rights", "flight", "annotation", "manifest", "calibration", "errors",
+        "pair-redeem", "pair-ticket", "pair-collect", "pair-credential",
+        "telemetry-control", "folder-list", "folder-entries",
+        "provider-weather", "provider-network",
+        "auth-email-start", "auth-challenge", "auth-sign-in", "auth-session", "account", "account-link", "account-unlink", "account-delete",
+        "sync-push", "sync-push-result", "sync-changes", "sync-flight", "sync-flight-list", "sync-plates", "sync-export",
+    ];
 
     private const string SupportedMajor = "1";
 
@@ -341,8 +349,17 @@ public sealed class ContractValidator
     private static string? AsString(JsonNode? n) =>
         n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
 
-    private static double? Num(JsonNode? n) =>
-        n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.GetValue<double>() : null;
+    /// <summary>
+    /// A JSON number as a double. A node parsed from text converts directly. A node built in code holds
+    /// the CLR type it was given (long, int, decimal and so on), and <c>GetValue&lt;double&gt;</c> throws
+    /// for those, so they are read through their JSON text instead.
+    /// </summary>
+    private static double? Num(JsonNode? n)
+    {
+        if (n is not JsonValue v || v.GetValueKind() != JsonValueKind.Number) return null;
+        if (v.TryGetValue<double>(out var d)) return d;
+        return double.Parse(v.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
 
     private static bool IsFalse(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.False;
 

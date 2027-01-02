@@ -1,0 +1,12 @@
+{
+  "syntheticFixture": "Synthetic test data invented for SimPlate. Not navigation data.",
+  "departure": "ypad",
+  "destination": "YPPH",
+  "alternates": ["YPKG", "ypjt"],
+  "waypoints": [
+    { "ident": "SYNHH", "lat": -33.5, "lon": 130.2 },
+    { "ident": "SYNII", "lat": -31.8, "lon": 122.6 }
+  ],
+  "departureRunway": "23",
+  "arrivalRunway": "03"
+}

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SimPlateCore
 
 /// Synthetic values only. Limits here are test settings, not product thresholds.
@@ -81,7 +82,8 @@ struct CoordinatePreviewTests {
     @Test("accepts a decimal comma and a true minus sign")
     func acceptsTypedForms() throws {
         let target = Synthetic.geo(0.30, 0.40)
-        let latitude = "\(target.latitude)".replacingOccurrences(of: "-", with: "\u{2212}").replacingOccurrences(of: ".", with: ",")
+        let latitude = "\(target.latitude)".replacingOccurrences(of: "-", with: "\u{2212}").replacingOccurrences(
+            of: ".", with: ",")
         guard case .located = try locate(latitude, "\(target.longitude)") else {
             Issue.record("expected a located point")
             return
@@ -118,7 +120,8 @@ struct CoordinatePreviewTests {
         let target = Synthetic.geo(0.30, 0.40)
         let inputs = Synthetic.inputs()
         for other in [
-            CalibrationDocumentBinding(assetSHA256: String(repeating: "cd", count: 32), edition: "synthetic-A", page: 2),
+            CalibrationDocumentBinding(
+                assetSHA256: String(repeating: "cd", count: 32), edition: "synthetic-A", page: 2),
             CalibrationDocumentBinding(assetSHA256: Synthetic.sha, edition: "synthetic-A", page: 3),
             CalibrationDocumentBinding(assetSHA256: Synthetic.sha, edition: "synthetic-B", page: 2),
             CalibrationDocumentBinding(assetSHA256: Synthetic.sha, edition: "synthetic-A", page: 2, frame: "inset"),
@@ -136,7 +139,8 @@ struct CoordinatePreviewTests {
             Synthetic.inputs(sha: other, page: 2),
             Synthetic.inputs(edition: "unapproved", page: 2, frame: "b", approved: false),
             // Check point too far from the fit: the fit fails and it is not offered.
-            Synthetic.inputs(edition: "bad fit", page: 2, frame: "c", check: Synthetic.control(0.5, 0.55).moved(latitudeBy: 0.5)),
+            Synthetic.inputs(
+                edition: "bad fit", page: 2, frame: "c", check: Synthetic.control(0.5, 0.55).moved(latitudeBy: 0.5)),
         ]
         let page2 = CoordinatePreview.candidates(from: records, verifiedSHA256: Synthetic.sha.uppercased(), page: 2)
         #expect(page2.map(\.edition) == ["synthetic-A"])
@@ -167,8 +171,8 @@ struct CoordinatePreviewTests {
     }
 }
 
-private extension CalibrationControlPoint {
-    func moved(latitudeBy delta: Double) -> CalibrationControlPoint {
+extension CalibrationControlPoint {
+    fileprivate func moved(latitudeBy delta: Double) -> CalibrationControlPoint {
         CalibrationControlPoint(
             page: page,
             coordinate: CalibrationGeoPoint(latitude: coordinate.latitude + delta, longitude: coordinate.longitude)

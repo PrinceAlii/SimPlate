@@ -107,6 +107,46 @@ public class ValidatorBehaviorTests
     }
 
     [Fact]
+    public void Validates_an_in_memory_number_of_any_numeric_type()
+    {
+        // Nodes built in code hold the CLR type they were given, not the parsed text.
+        JsonNode?[] accepted =
+        [
+            JsonValue.Create(10L), JsonValue.Create(10), JsonValue.Create((short)10), JsonValue.Create((byte)10),
+            JsonValue.Create(10u), JsonValue.Create(10UL), JsonValue.Create(10m), JsonValue.Create(10f),
+            JsonValue.Create(10d), JsonValue.Create(0L), JsonValue.Create(long.MaxValue),
+        ];
+        foreach (var number in accepted)
+        {
+            var doc = Live();
+            doc["seq"] = number!.DeepClone();
+            var result = ContractFiles.Validator.Validate("telemetry", doc);
+            Assert.True(result.IsValid, $"{number.GetValue<object>().GetType().Name} {number}: {string.Join("; ", result.Errors)}");
+        }
+
+        JsonNode?[] rejected =
+        [
+            JsonValue.Create(-1L), JsonValue.Create(-1), JsonValue.Create(10.5m), JsonValue.Create(10.5f), JsonValue.Create(long.MinValue),
+        ];
+        foreach (var number in rejected)
+        {
+            var doc = Live();
+            doc["seq"] = number!.DeepClone();
+            Assert.False(IsValid(doc), number.ToJsonString());
+        }
+    }
+
+    [Fact]
+    public void Compares_an_in_memory_integer_with_an_enum_value()
+    {
+        var doc = JsonNode.Parse(ContractFiles.Read("annotation", "valid", "pen_add.json"))!.AsObject();
+        doc["rotation"] = JsonValue.Create(90L);
+        Assert.True(ContractFiles.Validator.Validate("annotation", doc).IsValid);
+        doc["rotation"] = JsonValue.Create(45L);
+        Assert.False(ContractFiles.Validator.Validate("annotation", doc).IsValid);
+    }
+
+    [Fact]
     public void Does_not_treat_a_boolean_as_a_number()
     {
         var doc = Live();

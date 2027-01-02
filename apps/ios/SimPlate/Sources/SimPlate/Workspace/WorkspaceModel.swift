@@ -8,7 +8,7 @@ final class WorkspaceModel: ObservableObject {
     @Published private(set) var selectedChartID: UUID?
     @Published private(set) var selectedChartURL: URL?
     @Published private(set) var readerPosition: ChartReaderPosition?
-    @Published private(set) var annotationCache: [UUID: [Int: Data]] = [:]
+    @Published private(set) var legacyInkCache: [UUID: [Int: Data]] = [:]
     @Published private(set) var calibrationSummaries: [UUID: [ChartCalibrationSummary]] = [:]
     @Published private(set) var isLoading = true
     @Published private(set) var libraryLoadFailed = false
@@ -16,10 +16,12 @@ final class WorkspaceModel: ObservableObject {
     @Published private(set) var chartOpenMessage = "This PDF can’t be opened on this device."
     @Published private(set) var importErrorMessage = "The PDF couldn’t be added. Check available storage and try again."
 
+    /// Called when the reader reports a new position, with the zero-based page index. The flight workspace keeps
+    /// the open page of the flight current through it.
+    var onPageChange: ((UUID, Int) -> Void)?
+
     private let store: ChartLibraryStore
-    private let activeChartKey = "workspace.activeChartID"
     private var positionSaveTasks: [UUID: Task<Void, Never>] = [:]
-    private var annotationSaveTasks: [String: Task<Void, Never>] = [:]
     private var openGeneration = 0
 
     init(store: ChartLibraryStore = ChartLibraryStore()) {
@@ -37,10 +39,6 @@ final class WorkspaceModel: ObservableObject {
         do {
             let loadedCharts = try await store.charts()
             charts = loadedCharts.sorted { $0.importedAt > $1.importedAt }
-            let savedID = UserDefaults.standard.string(forKey: activeChartKey).flatMap(UUID.init(uuidString:))
-            if let savedID, charts.contains(where: { $0.id == savedID }) {
-                await openChart(id: savedID)
-            }
         } catch {
             libraryLoadFailed = true
         }
@@ -55,20 +53,36 @@ final class WorkspaceModel: ObservableObject {
         await load()
     }
 
-    func select(_ chart: LocalChart) async {
-        await openChart(id: chart.id)
+    /// Opens a plate. When the chart has no saved position, the reader starts on `fallbackPageIndex`.
+    func select(_ chart: LocalChart, fallbackPageIndex: Int = 0) async {
+        await openChart(id: chart.id, fallbackPageIndex: fallbackPageIndex)
+    }
+
+    /// Closes the open plate. The PDF and its saved position stay in the library.
+    func deselect() {
+        openGeneration += 1
+        selectedChartID = nil
+        selectedChartURL = nil
+        readerPosition = nil
+        chartOpenFailed = false
     }
 
     func importPDF(from url: URL) async -> Bool {
+        await importedChart(from: url, opening: true) != nil && !chartOpenFailed
+    }
+
+    /// Imports a PDF into the library. It opens in the reader when `opening` is set. Returns the library record, or
+    /// nil after setting `importErrorMessage`.
+    func importedChart(from url: URL, opening: Bool) async -> LocalChart? {
         do {
             let chart = try await store.importPDF(from: url)
             let loadedCharts = try await store.charts()
             charts = loadedCharts.sorted { $0.importedAt > $1.importedAt }
-            await openChart(id: chart.id)
-            return !chartOpenFailed
+            if opening { await openChart(id: chart.id) }
+            return chart
         } catch {
             importErrorMessage = importMessage(for: error)
-            return false
+            return nil
         }
     }
 
@@ -115,7 +129,10 @@ final class WorkspaceModel: ObservableObject {
     }
 
     func save(position: ChartReaderPosition, for chartID: UUID) {
-        if selectedChartID == chartID { readerPosition = position }
+        if selectedChartID == chartID {
+            readerPosition = position
+            onPageChange?(chartID, position.pageIndex)
+        }
         positionSaveTasks[chartID]?.cancel()
         positionSaveTasks[chartID] = Task { [weak self, store] in
             do {
@@ -130,32 +147,13 @@ final class WorkspaceModel: ObservableObject {
         }
     }
 
-    func annotation(for pageIndex: Int, chartID: UUID) -> Data? {
-        annotationCache[chartID]?[pageIndex]
+    /// Ink drawn with PencilKit before annotations used the shared vector format. It is shown as it was drawn and is
+    /// not edited. The files stay on disk.
+    func legacyInk(for pageIndex: Int, chartID: UUID) -> Data? {
+        legacyInkCache[chartID]?[pageIndex]
     }
 
-    func save(annotation: Data, for pageIndex: Int, chartID: UUID) {
-        if selectedChartID == chartID {
-            var pages = annotationCache[chartID] ?? [:]
-            pages[pageIndex] = annotation
-            annotationCache[chartID] = pages
-        }
-        let taskKey = "\(chartID.uuidString):\(pageIndex)"
-        annotationSaveTasks[taskKey]?.cancel()
-        annotationSaveTasks[taskKey] = Task { [weak self, store] in
-            do {
-                try await Task.sleep(for: .milliseconds(160))
-                try await store.savePageInk(annotation, for: chartID, pageIndex: pageIndex)
-            } catch is CancellationError {
-                return
-            } catch {
-                // Keep the current drawing in the reader if the device cannot persist it.
-            }
-            self?.annotationSaveTasks[taskKey] = nil
-        }
-    }
-
-    private func openChart(id: UUID) async {
+    private func openChart(id: UUID, fallbackPageIndex: Int = 0) async {
         guard let chart = charts.first(where: { $0.id == id }) else { return }
         openGeneration += 1
         let generation = openGeneration
@@ -164,7 +162,6 @@ final class WorkspaceModel: ObservableObject {
         readerPosition = nil
         chartOpenFailed = false
         chartOpenMessage = "This PDF can’t be opened on this device."
-        UserDefaults.standard.set(chart.id.uuidString, forKey: activeChartKey)
 
         do {
             let url = try await store.pdfURL(for: chart.id)
@@ -174,8 +171,13 @@ final class WorkspaceModel: ObservableObject {
             let ink = (try? await store.pageInk(for: chart.id)) ?? [:]
             guard generation == openGeneration else { return }
             selectedChartURL = url
-            readerPosition = position
-            annotationCache[chart.id] = ink
+            if position == nil, fallbackPageIndex > 0 {
+                readerPosition = ChartReaderPosition(
+                    pageIndex: min(fallbackPageIndex, max(chart.pageCount - 1, 0)), scale: 1, x: 0.5, y: 0.5)
+            } else {
+                readerPosition = position
+            }
+            legacyInkCache[chart.id] = ink
             Task { await refreshCalibrationSummaries(for: chart.id) }
         } catch {
             if generation == openGeneration {

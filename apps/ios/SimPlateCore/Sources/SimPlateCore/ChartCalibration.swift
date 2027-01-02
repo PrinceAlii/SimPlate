@@ -126,7 +126,8 @@ public struct CalibrationTransform: Equatable, Sendable {
         let h = homogeneousMatrix
         let denominator = h[6] * page.x + h[7] * page.y + h[8]
         guard denominator.isFinite,
-              abs(denominator) > Self.denominatorMargin(h, x: page.x, y: page.y) else { return nil }
+            abs(denominator) > Self.denominatorMargin(h, x: page.x, y: page.y)
+        else { return nil }
         let latitude = (h[0] * page.x + h[1] * page.y + h[2]) / denominator
         let longitude = (h[3] * page.x + h[4] * page.y + h[5]) / denominator
         guard Self.isValidCoordinate(latitude: latitude, longitude: longitude) else { return nil }
@@ -138,7 +139,8 @@ public struct CalibrationTransform: Equatable, Sendable {
         let inverse = inverseMatrix
         let denominator = inverse[6] * coordinate.latitude + inverse[7] * coordinate.longitude + inverse[8]
         guard denominator.isFinite,
-              abs(denominator) > Self.denominatorMargin(inverse, x: coordinate.latitude, y: coordinate.longitude) else { return nil }
+            abs(denominator) > Self.denominatorMargin(inverse, x: coordinate.latitude, y: coordinate.longitude)
+        else { return nil }
         let x = (inverse[0] * coordinate.latitude + inverse[1] * coordinate.longitude + inverse[2]) / denominator
         let y = (inverse[3] * coordinate.latitude + inverse[4] * coordinate.longitude + inverse[5]) / denominator
         guard x.isFinite, y.isFinite else { return nil }
@@ -158,7 +160,7 @@ public struct CalibrationTransform: Equatable, Sendable {
     }
 
     fileprivate static func isValidCoordinate(latitude: Double, longitude: Double) -> Bool {
-        latitude.isFinite && longitude.isFinite && (-90 ... 90).contains(latitude) && (-180 ... 180).contains(longitude)
+        latitude.isFinite && longitude.isFinite && (-90...90).contains(latitude) && (-180...180).contains(longitude)
     }
 
     fileprivate static func inverse(_ matrix: [Double]) -> [Double]? {
@@ -209,19 +211,25 @@ public struct ValidatedChartCalibration: Equatable, Sendable {
         self.maximumResidualMeters = maximumResidualMeters
     }
 
-    public func coordinate(for pagePoint: CalibrationPagePoint, matching document: CalibrationDocumentBinding) -> CalibrationGeoPoint? {
+    public func coordinate(for pagePoint: CalibrationPagePoint, matching document: CalibrationDocumentBinding)
+        -> CalibrationGeoPoint?
+    {
         guard document == binding,
-              ManualChartCalibration.isNormalized(pagePoint),
-              ManualChartCalibration.contains(pagePoint, in: validRegion),
-              let coordinate = transform.coordinate(for: pagePoint) else { return nil }
+            ManualChartCalibration.isNormalized(pagePoint),
+            ManualChartCalibration.contains(pagePoint, in: validRegion),
+            let coordinate = transform.coordinate(for: pagePoint)
+        else { return nil }
         return coordinate
     }
 
-    public func pagePoint(for coordinate: CalibrationGeoPoint, matching document: CalibrationDocumentBinding) -> CalibrationPagePoint? {
+    public func pagePoint(for coordinate: CalibrationGeoPoint, matching document: CalibrationDocumentBinding)
+        -> CalibrationPagePoint?
+    {
         guard document == binding,
-              let pagePoint = transform.pagePoint(for: coordinate),
-              ManualChartCalibration.isNormalized(pagePoint),
-              ManualChartCalibration.contains(pagePoint, in: validRegion) else { return nil }
+            let pagePoint = transform.pagePoint(for: coordinate),
+            ManualChartCalibration.isNormalized(pagePoint),
+            ManualChartCalibration.contains(pagePoint, in: validRegion)
+        else { return nil }
         return pagePoint
     }
 }
@@ -261,11 +269,13 @@ public enum ManualChartCalibration {
             throw CalibrationError.controlOutsideValidRegion
         }
         try validateIndependentPoints(allControls)
-        try validatePageSpread(request.referencePoints.map(\.page), minimumSpan: request.policy.minimumReferencePageSpan)
+        try validatePageSpread(
+            request.referencePoints.map(\.page), minimumSpan: request.policy.minimumReferencePageSpan)
 
         let referenceGeographicSpan = maximumGroundSpan(request.referencePoints.map(\.coordinate))
         guard referenceGeographicSpan.isFinite,
-              request.policy.maximumResidualMeters < referenceGeographicSpan else {
+            request.policy.maximumResidualMeters < referenceGeographicSpan
+        else {
             throw CalibrationError.invalidPolicy
         }
 
@@ -310,11 +320,14 @@ public enum ManualChartCalibration {
         ]
         let inverseGeodetic = try canonicalHomography(multiply3x3(metricToPage, geoToMetric))
         let transform = try makeTransform(kind: request.kind, matrix: geodeticMatrix, inverseMatrix: inverseGeodetic)
-        try validateProjectiveDenominator(transform: transform, region: request.validRegion, controls: allControls.map(\.page))
+        try validateProjectiveDenominator(
+            transform: transform, region: request.validRegion, controls: allControls.map(\.page))
 
         var referenceResiduals: [Double] = []
         for control in request.referencePoints {
-            guard let predicted = transform.coordinate(for: control.page) else { throw CalibrationError.transformInvalid }
+            guard let predicted = transform.coordinate(for: control.page) else {
+                throw CalibrationError.transformInvalid
+            }
             let residual = distanceMeters(predicted, control.coordinate)
             guard residual.isFinite else { throw CalibrationError.transformInvalid }
             referenceResiduals.append(residual)
@@ -322,7 +335,9 @@ public enum ManualChartCalibration {
 
         var checkResiduals: [Double] = []
         for control in request.checkPoints {
-            guard let predicted = transform.coordinate(for: control.page) else { throw CalibrationError.transformInvalid }
+            guard let predicted = transform.coordinate(for: control.page) else {
+                throw CalibrationError.transformInvalid
+            }
             let residual = distanceMeters(predicted, control.coordinate)
             guard residual.isFinite else { throw CalibrationError.transformInvalid }
             checkResiduals.append(residual)
@@ -344,7 +359,7 @@ public enum ManualChartCalibration {
     }
 
     fileprivate static func isNormalized(_ point: CalibrationPagePoint) -> Bool {
-        point.x.isFinite && point.y.isFinite && (0 ... 1).contains(point.x) && (0 ... 1).contains(point.y)
+        point.x.isFinite && point.y.isFinite && (0...1).contains(point.x) && (0...1).contains(point.y)
     }
 
     fileprivate static func contains(_ point: CalibrationPagePoint, in polygon: [CalibrationPagePoint]) -> Bool {
@@ -366,28 +381,30 @@ public enum ManualChartCalibration {
     private static func validateBinding(_ binding: CalibrationDocumentBinding) throws {
         let hash = binding.assetSHA256
         guard hash.utf8.count == 64,
-              hash.utf8.allSatisfy({ (48 ... 57).contains($0) || (97 ... 102).contains($0) }),
-              !binding.edition.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              binding.page >= 1,
-              binding.frame?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != true else {
+            hash.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+            !binding.edition.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            binding.page >= 1,
+            binding.frame?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != true
+        else {
             throw CalibrationError.invalidBinding
         }
     }
 
     private static func validatePolicy(_ policy: CalibrationAcceptancePolicy) throws {
         guard policy.maximumResidualMeters.isFinite,
-              policy.maximumResidualMeters > 0,
-              policy.maximumResidualMeters < Double.pi * earthRadiusMeters,
-              policy.minimumReferencePageSpan.isFinite,
-              policy.minimumReferencePageSpan > 0,
-              policy.minimumReferencePageSpan <= 1 else {
+            policy.maximumResidualMeters > 0,
+            policy.maximumResidualMeters < Double.pi * earthRadiusMeters,
+            policy.minimumReferencePageSpan.isFinite,
+            policy.minimumReferencePageSpan > 0,
+            policy.minimumReferencePageSpan <= 1
+        else {
             throw CalibrationError.invalidPolicy
         }
     }
 
     private static func isValidCoordinate(_ coordinate: CalibrationGeoPoint) -> Bool {
-        coordinate.latitude.isFinite && coordinate.longitude.isFinite &&
-            (-90 ... 90).contains(coordinate.latitude) && (-180 ... 180).contains(coordinate.longitude)
+        coordinate.latitude.isFinite && coordinate.longitude.isFinite && (-90...90).contains(coordinate.latitude)
+            && (-180...180).contains(coordinate.longitude)
     }
 
     private static func validatePageSpread(_ points: [CalibrationPagePoint], minimumSpan: Double) throws {
@@ -404,7 +421,9 @@ public enum ManualChartCalibration {
             let dx = b.x - a.x
             let dy = b.y - a.y
             let edgeLength = hypot(dx, dy)
-            guard edgeLength.isFinite, edgeLength > Double.leastNormalMagnitude else { throw CalibrationError.weakGeometry }
+            guard edgeLength.isFinite, edgeLength > Double.leastNormalMagnitude else {
+                throw CalibrationError.weakGeometry
+            }
             let normalX = -dy / edgeLength
             let normalY = dx / edgeLength
             let projections = hull.map { $0.x * normalX + $0.y * normalY }
@@ -438,7 +457,7 @@ public enum ManualChartCalibration {
 
     private static func validateIndependentPoints(_ controls: [CalibrationControlPoint]) throws {
         for left in controls.indices {
-            for right in controls.index(after: left) ..< controls.endIndex {
+            for right in controls.index(after: left)..<controls.endIndex {
                 let a = controls[left]
                 let b = controls[right]
                 if samePagePoint(a.page, b.page) || sameGeoPoint(a.coordinate, b.coordinate) {
@@ -459,7 +478,8 @@ public enum ManualChartCalibration {
     private static func validateRegion(_ polygon: [CalibrationPagePoint]) throws {
         guard polygon.count >= 4, polygon.allSatisfy(isNormalized) else { throw CalibrationError.invalidRegion }
         for left in polygon.indices {
-            for right in polygon.index(after: left) ..< polygon.endIndex where samePagePoint(polygon[left], polygon[right]) {
+            for right in polygon.index(after: left)..<polygon.endIndex
+            where samePagePoint(polygon[left], polygon[right]) {
                 throw CalibrationError.invalidRegion
             }
         }
@@ -493,22 +513,24 @@ public enum ManualChartCalibration {
         let o2 = orientation(a, b, d)
         let o3 = orientation(c, d, a)
         let o4 = orientation(c, d, b)
-        if ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) &&
-            ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0)) { return true }
+        if ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0)) { return true }
         return isOnSegment(c, a, b) || isOnSegment(d, a, b) || isOnSegment(a, c, d) || isOnSegment(b, c, d)
     }
 
-    private static func orientation(_ a: CalibrationPagePoint, _ b: CalibrationPagePoint, _ c: CalibrationPagePoint) -> Double {
+    private static func orientation(_ a: CalibrationPagePoint, _ b: CalibrationPagePoint, _ c: CalibrationPagePoint)
+        -> Double
+    {
         (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
     }
 
-    private static func isOnSegment(_ point: CalibrationPagePoint, _ a: CalibrationPagePoint, _ b: CalibrationPagePoint) -> Bool {
+    private static func isOnSegment(_ point: CalibrationPagePoint, _ a: CalibrationPagePoint, _ b: CalibrationPagePoint)
+        -> Bool
+    {
         let cross = orientation(a, b, point)
         let scale = max(abs(b.x - a.x), abs(b.y - a.y), 1)
         let epsilon = 64 * Double.ulpOfOne * scale
-        return abs(cross) <= epsilon &&
-            point.x >= min(a.x, b.x) - epsilon && point.x <= max(a.x, b.x) + epsilon &&
-            point.y >= min(a.y, b.y) - epsilon && point.y <= max(a.y, b.y) + epsilon
+        return abs(cross) <= epsilon && point.x >= min(a.x, b.x) - epsilon && point.x <= max(a.x, b.x) + epsilon
+            && point.y >= min(a.y, b.y) - epsilon && point.y <= max(a.y, b.y) + epsilon
     }
 
     private static func localOrigin(for coordinates: [CalibrationGeoPoint]) throws -> MetricPoint {
@@ -536,7 +558,7 @@ public enum ManualChartCalibration {
         if longitudeDelta > 180 { longitudeDelta -= 360 }
         if longitudeDelta < -180 { longitudeDelta += 360 }
         let unwrappedLongitude = origin.y + longitudeDelta
-        guard (-180 ... 180).contains(unwrappedLongitude) else { throw CalibrationError.unsupportedAntimeridian }
+        guard (-180...180).contains(unwrappedLongitude) else { throw CalibrationError.unsupportedAntimeridian }
         let cosineLatitude = cos(origin.x * degreesToRadians)
         guard abs(cosineLatitude) > sqrt(Double.ulpOfOne) else { throw CalibrationError.unsupportedLatitude }
         let east = earthRadiusMeters * cosineLatitude * longitudeDelta * degreesToRadians
@@ -548,7 +570,7 @@ public enum ManualChartCalibration {
     private static func maximumGroundSpan(_ coordinates: [CalibrationGeoPoint]) -> Double {
         var maximum = 0.0
         for left in coordinates.indices {
-            for right in coordinates.index(after: left) ..< coordinates.endIndex {
+            for right in coordinates.index(after: left)..<coordinates.endIndex {
                 maximum = max(maximum, distanceMeters(coordinates[left], coordinates[right]))
             }
         }
@@ -613,37 +635,43 @@ public enum ManualChartCalibration {
         return h + [1]
     }
 
-    private static func solveLeastSquares(_ matrix: [[Double]], rightHandSide: [Double], columnCount: Int) throws -> [Double] {
+    private static func solveLeastSquares(_ matrix: [[Double]], rightHandSide: [Double], columnCount: Int) throws
+        -> [Double]
+    {
         guard matrix.count == rightHandSide.count,
-              matrix.count >= columnCount,
-              matrix.allSatisfy({ $0.count == columnCount && $0.allSatisfy(\.isFinite) }),
-              rightHandSide.allSatisfy(\.isFinite) else { throw CalibrationError.weakGeometry }
+            matrix.count >= columnCount,
+            matrix.allSatisfy({ $0.count == columnCount && $0.allSatisfy(\.isFinite) }),
+            rightHandSide.allSatisfy(\.isFinite)
+        else { throw CalibrationError.weakGeometry }
 
         var a = matrix
         var b = rightHandSide
         var diagonal: [Double] = []
-        for column in 0 ..< columnCount {
-            let norm = sqrt((column ..< a.count).reduce(0.0) { $0 + a[$1][column] * a[$1][column] })
+        for column in 0..<columnCount {
+            let norm = sqrt((column..<a.count).reduce(0.0) { $0 + a[$1][column] * a[$1][column] })
             guard norm.isFinite, norm > Double.leastNormalMagnitude else { throw CalibrationError.weakGeometry }
             let alpha = a[column][column] >= 0 ? -norm : norm
             var reflector = Array(repeating: 0.0, count: a.count - column)
             reflector[0] = a[column][column] - alpha
             if reflector.count > 1 {
-                for row in (column + 1) ..< a.count { reflector[row - column] = a[row][column] }
+                for row in (column + 1)..<a.count { reflector[row - column] = a[row][column] }
             }
             let reflectorNorm = reflector.reduce(0.0) { $0 + $1 * $1 }
-            guard reflectorNorm.isFinite, reflectorNorm > Double.leastNormalMagnitude else { throw CalibrationError.weakGeometry }
+            guard reflectorNorm.isFinite, reflectorNorm > Double.leastNormalMagnitude else {
+                throw CalibrationError.weakGeometry
+            }
             let beta = 2 / reflectorNorm
 
-            for targetColumn in column ..< columnCount {
-                let projection = beta * (column ..< a.count).reduce(0.0) { $0 + reflector[$1 - column] * a[$1][targetColumn] }
-                for row in column ..< a.count { a[row][targetColumn] -= projection * reflector[row - column] }
+            for targetColumn in column..<columnCount {
+                let projection =
+                    beta * (column..<a.count).reduce(0.0) { $0 + reflector[$1 - column] * a[$1][targetColumn] }
+                for row in column..<a.count { a[row][targetColumn] -= projection * reflector[row - column] }
             }
-            let rightProjection = beta * (column ..< b.count).reduce(0.0) { $0 + reflector[$1 - column] * b[$1] }
-            for row in column ..< b.count { b[row] -= rightProjection * reflector[row - column] }
+            let rightProjection = beta * (column..<b.count).reduce(0.0) { $0 + reflector[$1 - column] * b[$1] }
+            for row in column..<b.count { b[row] -= rightProjection * reflector[row - column] }
             a[column][column] = alpha
             if column + 1 < a.count {
-                for row in (column + 1) ..< a.count { a[row][column] = 0 }
+                for row in (column + 1)..<a.count { a[row][column] = 0 }
             }
             diagonal.append(abs(alpha))
         }
@@ -651,11 +679,12 @@ public enum ManualChartCalibration {
         let minimumDiagonal = diagonal.min() ?? 0
         let maximumDiagonal = diagonal.max() ?? 0
         guard minimumDiagonal > 0,
-              maximumDiagonal / minimumDiagonal <= maximumConditionNumber else { throw CalibrationError.weakGeometry }
+            maximumDiagonal / minimumDiagonal <= maximumConditionNumber
+        else { throw CalibrationError.weakGeometry }
 
         var solution = Array(repeating: 0.0, count: columnCount)
-        for row in (0 ..< columnCount).reversed() {
-            let remainder = ((row + 1) ..< columnCount).reduce(0.0) { $0 + a[row][$1] * solution[$1] }
+        for row in (0..<columnCount).reversed() {
+            let remainder = ((row + 1)..<columnCount).reduce(0.0) { $0 + a[row][$1] * solution[$1] }
             let pivot = a[row][row]
             guard pivot.isFinite, abs(pivot) > Double.leastNormalMagnitude else { throw CalibrationError.weakGeometry }
             solution[row] = (b[row] - remainder) / pivot
@@ -664,14 +693,16 @@ public enum ManualChartCalibration {
         return solution
     }
 
-    private static func makeGeodeticMatrix(from metric: [Double], kind: CalibrationTransformKind, origin: MetricPoint) throws -> [Double] {
+    private static func makeGeodeticMatrix(from metric: [Double], kind: CalibrationTransformKind, origin: MetricPoint)
+        throws -> [Double]
+    {
         guard metric.count == 9 else { throw CalibrationError.transformInvalid }
         let cosineLatitude = cos(origin.x * degreesToRadians)
         guard abs(cosineLatitude) > sqrt(Double.ulpOfOne) else { throw CalibrationError.unsupportedLatitude }
         let latitudePerMeter = radiansToDegrees / earthRadiusMeters
         let longitudePerMeter = radiansToDegrees / (earthRadiusMeters * cosineLatitude)
         var geodetic = [Double](repeating: 0, count: 9)
-        for column in 0 ..< 3 {
+        for column in 0..<3 {
             geodetic[column] = origin.x * metric[6 + column] + latitudePerMeter * metric[3 + column]
             geodetic[3 + column] = origin.y * metric[6 + column] + longitudePerMeter * metric[column]
             geodetic[6 + column] = metric[6 + column]
@@ -690,9 +721,10 @@ public enum ManualChartCalibration {
     ) throws -> CalibrationTransform {
         let expectedCount = kind == .affine ? 6 : 9
         guard matrix.count == expectedCount,
-              matrix.allSatisfy(\.isFinite),
-              inverseMatrix.count == 9,
-              inverseMatrix.allSatisfy(\.isFinite) else { throw CalibrationError.transformInvalid }
+            matrix.allSatisfy(\.isFinite),
+            inverseMatrix.count == 9,
+            inverseMatrix.allSatisfy(\.isFinite)
+        else { throw CalibrationError.transformInvalid }
         return CalibrationTransform(kind: kind, matrix: matrix, inverseMatrix: inverseMatrix)
     }
 
@@ -703,7 +735,8 @@ public enum ManualChartCalibration {
 
     private static func canonicalHomography(_ matrix: [Double]) throws -> [Double] {
         guard matrix.count == 9, matrix.allSatisfy(\.isFinite),
-              let largestIndex = matrix.indices.max(by: { abs(matrix[$0]) < abs(matrix[$1]) }) else {
+            let largestIndex = matrix.indices.max(by: { abs(matrix[$0]) < abs(matrix[$1]) })
+        else {
             throw CalibrationError.transformInvalid
         }
         let maximum = abs(matrix[largestIndex])
@@ -723,9 +756,12 @@ public enum ManualChartCalibration {
         let points = region + controls
         let denominators = points.map { h[6] * $0.x + h[7] * $0.y + h[8] }
         guard denominators.allSatisfy(\.isFinite),
-              zip(denominators, points).allSatisfy({ abs($0.0) > CalibrationTransform.denominatorMargin(h, x: $0.1.x, y: $0.1.y) }),
-              let firstSign = denominators.first.map({ $0.sign }),
-              denominators.allSatisfy({ $0.sign == firstSign }) else {
+            zip(denominators, points).allSatisfy({
+                abs($0.0) > CalibrationTransform.denominatorMargin(h, x: $0.1.x, y: $0.1.y)
+            }),
+            let firstSign = denominators.first.map({ $0.sign }),
+            denominators.allSatisfy({ $0.sign == firstSign })
+        else {
             throw CalibrationError.transformInvalid
         }
 
@@ -736,13 +772,43 @@ public enum ManualChartCalibration {
 
     private static func multiply3x3(_ a: [Double], _ b: [Double]) -> [Double] {
         var result = [Double](repeating: 0, count: 9)
-        for row in 0 ..< 3 {
-            for column in 0 ..< 3 {
-                result[row * 3 + column] = (0 ..< 3).reduce(0.0) { partial, index in
+        for row in 0..<3 {
+            for column in 0..<3 {
+                result[row * 3 + column] = (0..<3).reduce(0.0) { partial, index in
                     partial + a[row * 3 + index] * b[index * 3 + column]
                 }
             }
         }
         return result
+    }
+}
+
+extension ValidatedChartCalibration {
+    /// The direction a true bearing points on the upright page surface, as a clockwise angle in radians from straight up.
+    /// It follows the calibration, so a chart whose north is not up gives the angle on the page and not the bearing.
+    /// `nil` when the calibration is for another document, the bearing is not finite, or the page cannot be mapped at
+    /// `coordinate` or half a kilometre ahead of it.
+    public func surfaceAngle(
+        forTrueBearing bearing: Double, at coordinate: CalibrationGeoPoint,
+        matching document: CalibrationDocumentBinding,
+        geometry: CalibrationPageGeometry
+    ) -> Double? {
+        guard document == binding, bearing.isFinite else { return nil }
+        let metres = 500.0
+        let metresPerDegree = 111_320.0
+        let theta = bearing * .pi / 180
+        let cosLatitude = max(cos(coordinate.latitude * .pi / 180), 1e-6)
+        let ahead = CalibrationGeoPoint(
+            latitude: coordinate.latitude + metres * cos(theta) / metresPerDegree,
+            longitude: coordinate.longitude + metres * sin(theta) / (metresPerDegree * cosLatitude))
+        guard let from = transform.pagePoint(for: coordinate), let to = transform.pagePoint(for: ahead) else {
+            return nil
+        }
+        let start = geometry.surfacePoint(for: from)
+        let end = geometry.surfacePoint(for: to)
+        let dx = end.x - start.x
+        let dy = end.y - start.y
+        guard dx.isFinite, dy.isFinite, hypot(dx, dy) > 1e-9 else { return nil }
+        return atan2(dx, -dy)
     }
 }

@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1b1d21;
+  --bg: #ffffff;
+  --muted: #555b66;
+  --line: #c9cdd4;
+  --ok: #0b6b2f;
+  --bad: #a31515;
+  --warn: #7a4b00;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e8eaee;
+    --bg: #15171a;
+    --muted: #a3a9b4;
+    --line: #3a3f47;
+    --ok: #63d28a;
+    --bad: #ff8a8a;
+    --warn: #f0c070;
+  }
+}
+body { margin: 0; color: var(--fg); background: var(--bg); }
+header, main { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+header { padding-top: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 0.75rem; }
+h1 { font-size: 1.25rem; margin: 0 0 0.75rem; }
+h2 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
+form { display: grid; gap: 0.5rem; }
+.fields, .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.actions { gap: 0.5rem; }
+label { display: inline-flex; gap: 0.4rem; align-items: center; }
+input[type="number"] { width: 5.5rem; padding: 0.3rem 0.4rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 4px; }
+button { min-height: 2.25rem; padding: 0.3rem 0.8rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--fg); border-radius: 4px; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 3px solid #2a6df4; outline-offset: 2px; }
+#status { color: var(--muted); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+table:not(#permissions) th:nth-child(1), table:not(#permissions) td:nth-child(1) { width: 36%; }
+td.outcome, th:nth-child(2) { white-space: nowrap; }
+[hidden] { display: none; }
+th { color: var(--muted); font-weight: 600; }
+td.pass { color: var(--ok); font-weight: 600; }
+td.fail, td.blocked, td.failed { color: var(--bad); font-weight: 600; }
+td.timeout, td.unsupported, td.skipped { color: var(--warn); font-weight: 600; }
+td.connected { color: var(--ok); font-weight: 600; }
+textarea { width: 100%; box-sizing: border-box; font: 0.8rem ui-monospace, Menlo, Consolas, monospace; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 4px; margin-top: 0.5rem; }
+main { padding-bottom: 2rem; }

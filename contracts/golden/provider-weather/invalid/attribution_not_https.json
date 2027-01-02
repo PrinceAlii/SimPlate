@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "id": "weather",
+    "name": "Aviation Weather Center",
+    "attribution": {
+      "text": "AWC",
+      "url": "javascript:alert(1)"
+    }
+  },
+  "stations": [
+    {
+      "icao": "YSSY",
+      "fetchedAt": 1898300400000,
+      "report": null
+    }
+  ]
+}

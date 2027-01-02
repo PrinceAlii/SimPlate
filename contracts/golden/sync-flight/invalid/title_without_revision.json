@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "flightId": "flt_000001",
+  "deleted": false,
+  "createdRev": 1,
+  "updatedRev": 1,
+  "title": {
+    "value": "x",
+    "at": "2026-12-30T00:20:00Z",
+    "deviceId": "dev_000001"
+  }
+}

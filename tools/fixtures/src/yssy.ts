@@ -5,7 +5,7 @@
  */
 import { sha256Hex } from "./hash.ts";
 import { applyMatrix, distanceMeters, round, type Matrix } from "./geo.ts";
-import { buildPdf, Content, type PdfPage } from "./pdf.ts";
+import { buildPdf, Content } from "./pdf.ts";
 import { GENERATED_RIGHTS, SYNTHETIC_LABEL, type CalibrationDoc, type Region, type Rights } from "./fixtures.ts";
 
 export const YSSY_GENERATOR_VERSION = "1.0.0";
@@ -337,7 +337,7 @@ function diagram(runways: Runway[]): YsFile {
   northArrow(c, PLAN_DIAGRAM.x1 - 22, PLAN_DIAGRAM.y0 + 0.3 * (PLAN_DIAGRAM.y1 - PLAN_DIAGRAM.y0));
   scaleBar(c, view, 200, PLAN_DIAGRAM.y1 - 16, 1);
 
-  const data = buildPdf({ title: "SYNTHETIC FIXTURE: YSSY runway diagram", subject: SYNTHETIC_LABEL, pages: [{ width: PAGE.w, height: PAGE.h, content: c } as PdfPage] });
+  const data = buildPdf({ title: "SYNTHETIC FIXTURE: YSSY runway diagram", subject: SYNTHETIC_LABEL, pages: [{ width: PAGE.w, height: PAGE.h, content: c }] });
   const sha = sha256Hex(data);
   return {
     id: "yssy-diagram", kind: "runway_diagram", path: "yssy-diagram.pdf", title: "Synthetic YSSY runway diagram", edition: "test-1", pages: 1, data,
@@ -443,7 +443,7 @@ function plate(runways: Runway[], spec: PlateSpec): YsFile {
   cross(c, lx + 15, 632, 5);
   c.text("F1", 7, lx + 36, toPdfY(632) - 2.5, "Calibration reference");
 
-  const data = buildPdf({ title: `SYNTHETIC FIXTURE: YSSY test plate ${spec.key.toUpperCase()} edition ${spec.edition}`, subject: SYNTHETIC_LABEL, pages: [{ width: PAGE.w, height: PAGE.h, content: c } as PdfPage] });
+  const data = buildPdf({ title: `SYNTHETIC FIXTURE: YSSY test plate ${spec.key.toUpperCase()} edition ${spec.edition}`, subject: SYNTHETIC_LABEL, pages: [{ width: PAGE.w, height: PAGE.h, content: c }] });
   const sha = sha256Hex(data);
   return {
     id: `yssy-plate-${spec.key}`, kind: "synthetic_plate", path: `yssy-plate-${spec.key}.pdf`, title: spec.title, edition: spec.edition, pages: 1, data,

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "proof": {
+    "method": "password",
+    "password": "x"
+  },
+  "device": {
+    "deviceId": "dev_000001",
+    "name": "Pilot iPad"
+  }
+}

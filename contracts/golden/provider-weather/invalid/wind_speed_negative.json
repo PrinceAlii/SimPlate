@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "id": "weather",
+    "name": "Aviation Weather Center",
+    "attribution": {
+      "text": "Aviation Weather Center",
+      "url": "https://aviationweather.gov/"
+    }
+  },
+  "stations": [
+    {
+      "icao": "YSSY",
+      "fetchedAt": 1898300400000,
+      "report": {
+        "icao": "YSSY",
+        "observedAt": 1898300000000,
+        "rawText": "METAR YSSY 050130Z AUTO 16012KT 9999 SCT035 21/14 Q1019",
+        "wind": {
+          "directionDeg": 160,
+          "speedKt": -1,
+          "gustKt": null,
+          "reference": "true"
+        },
+        "temperatureC": 21,
+        "dewpointC": 14,
+        "altimeterHpa": 1019,
+        "visibility": "6+",
+        "source": {
+          "providerId": "weather",
+          "name": "Aviation Weather Center"
+        }
+      }
+    }
+  ]
+}

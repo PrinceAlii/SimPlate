@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/auth-session.schema.json",
+  "title": "Signed-in session",
+  "description": "Answer to POST /v1/auth/sign-in. sessionToken is a bearer credential for one device. The service keeps only its hash. accountId is the stable internal account id that a local replica binds to. newAccount is true when this sign-in created the account.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "accountId": { "$ref": "common.schema.json#/$defs/id" },
+    "sessionToken": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
+    "expiresAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "newAccount": { "type": "boolean" }
+  },
+  "required": ["schemaVersion", "accountId", "sessionToken", "expiresAt", "newAccount"],
+  "additionalProperties": false
+}

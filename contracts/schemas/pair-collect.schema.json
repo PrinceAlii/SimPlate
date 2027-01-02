@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/pair-collect.schema.json",
+  "title": "Pairing collect request",
+  "description": "Body of POST /v1/pair/collect. The first collect for a request carries deviceValue, the random value whose commitment the device sent in pair-redeem. Until the bridge has it, the request is not offered for approval and collect answers 400. Later collects may repeat it or leave it out. The bridge ignores members it does not know and reads null as absent. Whether the request exists, the token matches and the pilot approved it is decided after this schema. Lengths here count code points and the bridge counts UTF-16 code units.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\." },
+    "requestId": { "type": "string", "maxLength": 64 },
+    "claimToken": { "type": "string", "maxLength": 128 },
+    "deviceValue": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{22,64}$" }
+  },
+  "required": ["requestId", "claimToken"]
+}

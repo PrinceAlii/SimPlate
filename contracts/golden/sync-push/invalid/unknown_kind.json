@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "changes": [
+    {
+      "kind": "flight_move",
+      "clientOpId": "cop_000015",
+      "flightId": "flt_000001",
+      "at": "2026-12-30T00:20:00Z"
+    }
+  ]
+}

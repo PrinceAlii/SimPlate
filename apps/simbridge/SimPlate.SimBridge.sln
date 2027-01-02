@@ -7,6 +7,30 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Contracts", "src\S
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Contracts.Tests", "tests\SimPlate.Contracts.Tests\SimPlate.Contracts.Tests.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0002}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Messages", "src\SimPlate.Messages\SimPlate.Messages.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0003}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Messages.Tests", "tests\SimPlate.Messages.Tests\SimPlate.Messages.Tests.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0004}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Adapter.Protocol", "src\SimPlate.Adapter.Protocol\SimPlate.Adapter.Protocol.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0005}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Core", "src\SimPlate.Core\SimPlate.Core.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0006}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.FileService", "src\SimPlate.FileService\SimPlate.FileService.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0007}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Host", "src\SimPlate.Host\SimPlate.Host.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0008}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.TestSupport", "tests\SimPlate.TestSupport\SimPlate.TestSupport.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0009}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.FakeAdapter", "tests\SimPlate.FakeAdapter\SimPlate.FakeAdapter.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0010}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Adapter.Protocol.Tests", "tests\SimPlate.Adapter.Protocol.Tests\SimPlate.Adapter.Protocol.Tests.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0011}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Core.Tests", "tests\SimPlate.Core.Tests\SimPlate.Core.Tests.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0012}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.FileService.Tests", "tests\SimPlate.FileService.Tests\SimPlate.FileService.Tests.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0013}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimPlate.Host.Tests", "tests\SimPlate.Host.Tests\SimPlate.Host.Tests.csproj", "{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0014}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +45,54 @@ Global
 		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0002}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0002}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0006}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0006}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0006}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0006}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0007}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0008}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0008}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0008}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0008}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0009}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0009}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0009}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0009}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0010}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0010}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0010}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0010}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0011}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0011}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0011}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0011}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0012}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0012}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0012}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0012}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0013}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0013}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0013}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0013}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0014}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0014}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0014}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E1C0A10-2B7D-4C55-9F0B-3A5D7C1E0014}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

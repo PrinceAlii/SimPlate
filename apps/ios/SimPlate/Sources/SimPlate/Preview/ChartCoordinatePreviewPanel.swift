@@ -10,24 +10,44 @@ struct ChartCoordinatePreviewPanel: View {
     let onClose: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var focusedField: Field?
 
     private enum Field { case latitude, longitude }
 
     var body: some View {
+        adaptiveContent
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(uiColor: .systemBackground))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("coordinate-preview-panel")
+            .onChange(of: pageNumber, initial: true) { _, page in model.setPage(page) }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await model.reverify() } }
+            }
+    }
+
+    /// Large text can make the panel taller than the plate it sits over, so at those sizes it scrolls past
+    /// 300 points. Other sizes use the content as it is.
+    @ViewBuilder
+    private var adaptiveContent: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            ViewThatFits(in: .vertical) {
+                panelContent
+                ScrollView { panelContent }
+            }
+            .frame(maxHeight: 300)
+        } else {
+            panelContent
+        }
+    }
+
+    private var panelContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
             content
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .systemBackground))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("coordinate-preview-panel")
-        .onChange(of: pageNumber, initial: true) { _, page in model.setPage(page) }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.reverify() } }
         }
     }
 
@@ -36,10 +56,12 @@ struct ChartCoordinatePreviewPanel: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Coordinate preview")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text("Not aircraft position. Simulation use only.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             Button(action: onClose) {
@@ -73,17 +95,26 @@ struct ChartCoordinatePreviewPanel: View {
 
     private var entry: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Large text needs one control per line, or the fields run past the screen edge.
+                VStack(alignment: .leading, spacing: 8) {
                     calibrationPicker
                     fields
                     showButton
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    calibrationPicker
+            } else {
+                ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
+                        calibrationPicker
                         fields
                         showButton
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        calibrationPicker
+                        HStack(spacing: 8) {
+                            fields
+                            showButton
+                        }
                     }
                 }
             }
@@ -113,26 +144,38 @@ struct ChartCoordinatePreviewPanel: View {
         }
     }
 
+    @ViewBuilder
     private var fields: some View {
-        HStack(spacing: 8) {
-            TextField("Latitude", text: $model.latitudeText)
-                .focused($focusedField, equals: .latitude)
-                .submitLabel(.next)
-                .onSubmit { focusedField = .longitude }
-                .accessibilityLabel("Preview latitude")
-                .accessibilityIdentifier("coordinate-preview-latitude")
-            TextField("Longitude", text: $model.longitudeText)
-                .focused($focusedField, equals: .longitude)
-                .submitLabel(.go)
-                .onSubmit(show)
-                .accessibilityLabel("Preview longitude")
-                .accessibilityIdentifier("coordinate-preview-longitude")
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 8) { coordinateFields }
+                .textFieldStyle(.roundedBorder)
+                .keyboardType(.numbersAndPunctuation)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        } else {
+            HStack(spacing: 8) { coordinateFields }
+                .textFieldStyle(.roundedBorder)
+                .keyboardType(.numbersAndPunctuation)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .frame(minWidth: 220, minHeight: 44)
         }
-        .textFieldStyle(.roundedBorder)
-        .keyboardType(.numbersAndPunctuation)
-        .autocorrectionDisabled()
-        .textInputAutocapitalization(.never)
-        .frame(minWidth: 220, minHeight: 44)
+    }
+
+    @ViewBuilder
+    private var coordinateFields: some View {
+        TextField("Latitude", text: $model.latitudeText)
+            .focused($focusedField, equals: .latitude)
+            .submitLabel(.next)
+            .onSubmit { focusedField = .longitude }
+            .accessibilityLabel("Preview latitude")
+            .accessibilityIdentifier("coordinate-preview-latitude")
+        TextField("Longitude", text: $model.longitudeText)
+            .focused($focusedField, equals: .longitude)
+            .submitLabel(.go)
+            .onSubmit(show)
+            .accessibilityLabel("Preview longitude")
+            .accessibilityIdentifier("coordinate-preview-longitude")
     }
 
     private var showButton: some View {
@@ -167,7 +210,8 @@ struct ChartCoordinatePreviewPanel: View {
             return Status(text: Self.message(for: feedback), icon: "exclamationmark.triangle", isProblem: true)
         }
         if let marker = model.visibleMarker {
-            let edition = model.pageCandidates.first { $0.id == marker.calibrationID }.map { " · \(Self.label(for: $0))" } ?? ""
+            let edition =
+                model.pageCandidates.first { $0.id == marker.calibrationID }.map { " · \(Self.label(for: $0))" } ?? ""
             return Status(
                 text: "Preview at \(Self.format(marker.coordinate))\(edition)",
                 icon: "mappin.and.ellipse",
@@ -178,7 +222,8 @@ struct ChartCoordinatePreviewPanel: View {
             return Status(text: "Preview is on page \(marker.pageNumber).", icon: "doc", isProblem: false)
         }
         if model.pageCandidates.count > 1, model.activeCandidate == nil {
-            return Status(text: Self.message(for: .chooseCalibration), icon: "exclamationmark.triangle", isProblem: true)
+            return Status(
+                text: Self.message(for: .chooseCalibration), icon: "exclamationmark.triangle", isProblem: true)
         }
         return nil
     }
@@ -197,7 +242,7 @@ struct ChartCoordinatePreviewPanel: View {
         case .invalidLatitude: "Enter a latitude from −90 to 90."
         case .invalidLongitude: "Enter a longitude from −180 to 180."
         case .outsideCalibratedArea: "This position is outside the calibrated plan view."
-        case .unsupportedPage: "This page has built-in rotation. Preview isn’t supported."
+        case .unsupportedPage: "This page can’t be shown in preview."
         case .chooseCalibration: "Choose a calibration."
         case .notCalibrated: "This page isn’t calibrated for this PDF."
         }

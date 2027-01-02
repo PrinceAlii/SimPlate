@@ -10,3 +10,6 @@ bin/
 obj/
 .dev.vars*
 .env
+
+# Browser LAN spike: generated test certificates stay local
+tools/spikes/browser-lan/.certs/

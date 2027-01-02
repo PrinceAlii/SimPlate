@@ -93,7 +93,8 @@ final class ChartCoordinatePreviewModel: ObservableObject {
             pageIndex: marker.pageNumber - 1,
             point: marker.point,
             geometry: marker.geometry,
-            accessibilityLabel: "Preview position \(ChartCoordinatePreviewPanel.format(marker.coordinate)). Not aircraft position."
+            accessibilityLabel:
+                "Preview position \(ChartCoordinatePreviewPanel.format(marker.coordinate)). Not aircraft position."
         )
     }
 

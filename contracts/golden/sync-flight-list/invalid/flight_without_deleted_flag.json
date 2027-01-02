@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "serverRev": 1,
+  "hasMore": false,
+  "flights": [
+    {
+      "flightId": "flt_000001",
+      "updatedRev": 1
+    }
+  ]
+}

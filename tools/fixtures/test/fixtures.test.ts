@@ -7,10 +7,28 @@ import { createHash } from "node:crypto";
 import { inflateSync } from "node:zlib";
 import Ajv2020 from "ajv/dist/2020.js";
 import { validate } from "@simplate/contracts";
-import { buildAll, checkAll, CORPUS_PATH, LARGE_PDF, MANIFEST_PATH, SYNTHETIC_LABEL, writeAll } from "../src/index.ts";
+import {
+  buildAll, checkAll, CORPUS_PATH, LARGE_PDF, MANIFEST_PATH, SYNTHETIC_LABEL, writeAll,
+  type CalibrationDoc, type CatalogDoc, type CorpusCase, type FixtureKind, type Region, type Rights,
+} from "../src/index.ts";
+import { applyMatrix, type Matrix } from "../src/geo.ts";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type J = any;
+/** The committed manifest as the tests read it: only the fields the tests use. */
+interface ManifestFixture {
+  id: string; kind: FixtureKind; path: string; mediaType: string; bytes: number; sha256: string;
+  pages?: number; width?: number; height?: number; group?: string; synthetic: boolean;
+  origin: Record<string, unknown>;
+  permission: { basis: string; statement: string; rightsRef: string };
+  rights: Rights; catalog: CatalogDoc; calibrations?: CalibrationDoc[]; regions?: Region[];
+}
+interface Manifest {
+  thresholds: { largePdf: Record<string, unknown> };
+  corpus: { bytes: number; sha256: string; caseCount: number; candidateCount: number; byCategory: Record<string, number> };
+  fixtures: ManifestFixture[];
+}
+interface Corpus {
+  synthetic: boolean; categories: string[]; outcomes: string[]; candidates: CatalogDoc[]; cases: CorpusCase[];
+}
 
 const FIXTURES_DIR = fileURLToPath(new URL("../../../contracts/fixtures/", import.meta.url));
 const TOOL_SCHEMA = fileURLToPath(new URL("../fixtures-manifest.schema.json", import.meta.url));
@@ -101,20 +119,20 @@ function readPng(buf: Buffer) {
 // ---- state -----------------------------------------------------------------------------------
 
 let built: ReturnType<typeof buildAll>;
-let manifest: J;
-let corpus: J;
-const fixture = (id: string): J => manifest.fixtures.find((f: J) => f.id === id);
+let manifest: Manifest;
+let corpus: Corpus;
+const fixture = (id: string): ManifestFixture => manifest.fixtures.find((f) => f.id === id)!;
 
 beforeAll(() => {
   built = buildAll();
-  manifest = JSON.parse(read(MANIFEST_PATH).toString("utf8"));
-  corpus = JSON.parse(read(CORPUS_PATH).toString("utf8"));
+  manifest = JSON.parse(read(MANIFEST_PATH).toString("utf8")) as Manifest;
+  corpus = JSON.parse(read(CORPUS_PATH).toString("utf8")) as Corpus;
 }, 60000);
 
 describe("VC-CONTRACT-2 fixture manifest", () => {
   it("validates against the tooling schema", () => {
     const ajv = new Ajv2020({ allErrors: true, strict: true });
-    const fn = ajv.compile(JSON.parse(readFileSync(TOOL_SCHEMA, "utf8")));
+    const fn = ajv.compile(JSON.parse(readFileSync(TOOL_SCHEMA, "utf8")) as object);
     expect(fn(manifest), JSON.stringify(fn.errors)).toBe(true);
   });
 
@@ -124,10 +142,10 @@ describe("VC-CONTRACT-2 fixture manifest", () => {
   });
 
   it("lists the five required fixture kinds", () => {
-    const kinds = new Set(manifest.fixtures.map((f: J) => f.kind));
+    const kinds = new Set(manifest.fixtures.map((f) => f.kind));
     expect(kinds).toEqual(new Set(["large_pdf", "calibrated_raster", "multi_inset_plate", "same_name_variant", "edition"]));
-    expect(manifest.fixtures.filter((f: J) => f.kind === "same_name_variant")).toHaveLength(2);
-    expect(manifest.fixtures.filter((f: J) => f.kind === "edition")).toHaveLength(2);
+    expect(manifest.fixtures.filter((f) => f.kind === "same_name_variant")).toHaveLength(2);
+    expect(manifest.fixtures.filter((f) => f.kind === "edition")).toHaveLength(2);
   });
 
   it("records origin and permission for every fixture, all generated and synthetic", () => {
@@ -147,13 +165,13 @@ describe("VC-CONTRACT-2 fixture manifest", () => {
       expect(f.catalog.rights).toEqual(f.rights);
       for (const c of f.calibrations ?? []) expect(validate("calibration", c), `${f.id} calibration`).toEqual({ ok: true });
     }
-    expect(manifest.fixtures.filter((f: J) => f.calibrations?.length).map((f: J) => f.id).sort()).toEqual(["fx-calibrated-raster", "fx-multi-inset-plate"]);
+    expect(manifest.fixtures.filter((f) => f.calibrations?.length).map((f) => f.id).sort()).toEqual(["fx-calibrated-raster", "fx-multi-inset-plate"]);
   });
 
   it("stores permissions as data: at least one fixture allows every action and one denies every action", () => {
-    const actions = ["host", "offlineDownload", "transfer", "transform", "export"];
-    expect(manifest.fixtures.some((f: J) => actions.every((a) => f.rights[a] === "allow"))).toBe(true);
-    expect(manifest.fixtures.some((f: J) => actions.every((a) => f.rights[a] === "deny"))).toBe(true);
+    const actions: (keyof Rights)[] = ["host", "offlineDownload", "transfer", "transform", "export"];
+    expect(manifest.fixtures.some((f) => actions.every((a) => f.rights[a] === "allow"))).toBe(true);
+    expect(manifest.fixtures.some((f) => actions.every((a) => f.rights[a] === "deny"))).toBe(true);
   });
 
   it("contains no reference to third-party chart sources", () => {
@@ -206,7 +224,7 @@ describe("VC-CONTRACT-2 hashes, sizes and page counts", () => {
   }, 60000);
 
   it("no other fixture is mistaken for large", () => {
-    for (const f of manifest.fixtures.filter((x: J) => x.kind !== "large_pdf")) expect(f.bytes).toBeLessThan(LARGE_PDF.minBytes);
+    for (const f of manifest.fixtures.filter((x) => x.kind !== "large_pdf")) expect(f.bytes).toBeLessThan(LARGE_PDF.minBytes);
   });
 
   it("the generated large file on disk, when present, equals the generator output", () => {
@@ -224,7 +242,7 @@ describe("VC-CONTRACT-2 hashes, sizes and page counts", () => {
   }, 60000);
 
   it("every PDF is well formed with the declared page count and a synthetic label on every page", () => {
-    for (const f of manifest.fixtures.filter((x: J) => x.mediaType === "application/pdf")) {
+    for (const f of manifest.fixtures.filter((x) => x.mediaType === "application/pdf")) {
       const data = built.outputs.find((o) => o.path === f.path)!.data;
       const pdf = readPdf(data);
       expect(pdf.pageCount, f.id).toBe(f.pages);
@@ -272,11 +290,11 @@ describe("VC-CONTRACT-2 fixture content", () => {
     const k = (Math.PI / 180) * 6371008.8;
     return Math.hypot((a.lat - b.lat) * k, (a.lon - b.lon) * k * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180)));
   };
-  const at = (m: number[], p: number[]) => ({ lat: m[0] * p[0] + m[1] * p[1] + m[2], lon: m[3] * p[0] + m[4] * p[1] + m[5] });
+  const at = (m: Matrix, p: [number, number]) => applyMatrix(m, p[0], p[1]);
 
   it("calibrations bind to their asset and are consistent with their own transform", () => {
-    for (const f of manifest.fixtures.filter((x: J) => x.calibrations)) {
-      for (const c of f.calibrations) {
+    for (const f of manifest.fixtures.filter((x) => x.calibrations)) {
+      for (const c of f.calibrations!) {
         expect(c.assetSha256).toBe(f.sha256);
         expect(c.page).toBeLessThanOrEqual(f.pages ?? 1);
         expect(c.referencePoints.length).toBeGreaterThanOrEqual(4);
@@ -290,8 +308,8 @@ describe("VC-CONTRACT-2 fixture content", () => {
   });
 
   it("calibrations stay in open ocean so no plotted position can fall on an airport", () => {
-    for (const f of manifest.fixtures.filter((x: J) => x.calibrations)) {
-      for (const c of f.calibrations) for (const r of c.referencePoints) {
+    for (const f of manifest.fixtures.filter((x) => x.calibrations)) {
+      for (const c of f.calibrations!) for (const r of c.referencePoints) {
         expect(r.geo.lat).toBeLessThan(-49);
         expect(r.geo.lon).toBeGreaterThan(119);
         expect(r.geo.lon).toBeLessThan(123);
@@ -301,16 +319,17 @@ describe("VC-CONTRACT-2 fixture content", () => {
 
   it("the multi-inset plate calibrates only the plan view and excludes the insets", () => {
     const f = fixture("fx-multi-inset-plate");
-    const [plan, ...others] = f.regions;
+    const [plan, ...others] = f.regions!;
     expect(plan).toMatchObject({ kind: "plan", calibrated: true });
-    expect(others.map((r: J) => r.kind).sort()).toEqual(["inset", "profile"]);
+    expect(others.map((r) => r.kind).sort()).toEqual(["inset", "profile"]);
     for (const r of others) expect(r.calibrated).toBe(false);
-    const region: number[][] = f.calibrations[0].validity.regionPage;
+    const calibration = f.calibrations![0];
+    const region: number[][] = calibration.validity.regionPage;
     const xs = region.map((p) => p[0]), ys = region.map((p) => p[1]);
     expect([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]).toEqual(plan.rectPage);
     const overlap = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     for (const r of others) expect(overlap(plan.rectPage, r.rectPage), r.name).toBe(false);
-    for (const p of [...f.calibrations[0].referencePoints.map((x: J) => x.page), f.calibrations[0].checkPoints[0].page]) {
+    for (const p of [...calibration.referencePoints.map((x) => x.page), calibration.checkPoints[0].page]) {
       expect(p[0]).toBeGreaterThan(plan.rectPage[0]);
       expect(p[0]).toBeLessThan(plan.rectPage[2]);
       expect(p[1]).toBeGreaterThan(plan.rectPage[1]);
@@ -320,27 +339,27 @@ describe("VC-CONTRACT-2 fixture content", () => {
 
   it("two editions share one chart identity and differ in edition, dates and bytes", () => {
     const a = fixture("fx-edition-yssy-ils-34l-a"), b = fixture("fx-edition-yssy-ils-34l-b");
-    for (const k of ["chartId", "airport", "title", "procedure", "family"]) expect(a.catalog[k]).toEqual(b.catalog[k]);
+    for (const k of ["chartId", "airport", "title", "procedure", "family"] as const) expect(a.catalog[k]).toEqual(b.catalog[k]);
     expect(a.catalog.edition).not.toBe(b.catalog.edition);
     expect(a.sha256).not.toBe(b.sha256);
-    expect(a.catalog.effectiveTo < b.catalog.effectiveFrom).toBe(true);
+    expect(a.catalog.effectiveTo! < b.catalog.effectiveFrom).toBe(true);
     expect(a.group).toBe(b.group);
   });
 
   it("same-name variants share airport, runway, title and edition and differ in variant, identity and bytes", () => {
     const y = fixture("fx-variant-ymml-ils-16r-y"), z = fixture("fx-variant-ymml-ils-16r-z");
-    for (const k of ["airport", "title", "edition", "family"]) expect(y.catalog[k]).toEqual(z.catalog[k]);
-    expect(y.catalog.procedure.runway).toBe(z.catalog.procedure.runway);
-    expect([y.catalog.procedure.variant, z.catalog.procedure.variant]).toEqual(["Y", "Z"]);
+    for (const k of ["airport", "title", "edition", "family"] as const) expect(y.catalog[k]).toEqual(z.catalog[k]);
+    expect(y.catalog.procedure!.runway).toBe(z.catalog.procedure!.runway);
+    expect([y.catalog.procedure!.variant, z.catalog.procedure!.variant]).toEqual(["Y", "Z"]);
     expect(y.catalog.chartId).not.toBe(z.catalog.chartId);
     expect(y.sha256).not.toBe(z.sha256);
   });
 });
 
 describe("VC-CONTRACT-2 matching corpus", () => {
-  const known = () => new Map<string, J>(corpus.candidates.map((c: J) => [`${c.chartId}@${c.edition}`, c]));
-  const airports = () => new Set<string>(corpus.candidates.map((c: J) => c.airport));
-  const tokens = (c: J) => `${c.filename} ${c.metadata?.title ?? ""}`;
+  const known = () => new Map<string, CatalogDoc>(corpus.candidates.map((c) => [`${c.chartId}@${c.edition}`, c]));
+  const airports = () => new Set<string | undefined>(corpus.candidates.map((c) => c.airport));
+  const tokens = (c: CorpusCase) => `${c.filename} ${c.metadata?.title ?? ""}`;
 
   it("matches the generator output, the manifest hash and the pinned size", () => {
     const out = built.outputs.find((o) => o.path === CORPUS_PATH)!;
@@ -351,31 +370,31 @@ describe("VC-CONTRACT-2 matching corpus", () => {
   });
 
   it("candidates validate as catalog documents and are unique", () => {
-    const keys = corpus.candidates.map((c: J) => `${c.chartId}@${c.edition}`);
+    const keys = corpus.candidates.map((c) => `${c.chartId}@${c.edition}`);
     expect(new Set(keys).size).toBe(keys.length);
     for (const c of corpus.candidates) expect(validate("catalog", c), c.chartId).toEqual({ ok: true });
   });
 
   it("fixture-backed candidates are the manifest catalog documents", () => {
-    for (const f of manifest.fixtures.filter((x: J) => x.catalog.airport)) {
-      expect(corpus.candidates.find((c: J) => c.chartId === f.catalog.chartId && c.edition === f.catalog.edition)).toEqual(f.catalog);
+    for (const f of manifest.fixtures.filter((x) => x.catalog.airport)) {
+      expect(corpus.candidates.find((c) => c.chartId === f.catalog.chartId && c.edition === f.catalog.edition)).toEqual(f.catalog);
     }
   });
 
   it("covers every required category and every outcome", () => {
-    const by = (k: string) => corpus.cases.filter((c: J) => c.category === k).length;
+    const by = (k: string) => corpus.cases.filter((c) => c.category === k).length;
     for (const k of ["correct", "runway_variants", "duplicate_editions", "generic_names", "no_match"]) expect(by(k), k).toBeGreaterThanOrEqual(5);
-    for (const o of corpus.outcomes) expect(corpus.cases.some((c: J) => c.expected.outcome === o), o).toBe(true);
-    expect(corpus.cases.every((c: J) => corpus.categories.includes(c.category))).toBe(true);
-    expect(manifest.corpus.byCategory).toEqual(Object.fromEntries(corpus.categories.map((k: string) => [k, by(k)]).filter((e: J) => e[1] > 0)));
+    for (const o of corpus.outcomes) expect(corpus.cases.some((c) => c.expected.outcome === o), o).toBe(true);
+    expect(corpus.cases.every((c) => corpus.categories.includes(c.category))).toBe(true);
+    expect(manifest.corpus.byCategory).toEqual(Object.fromEntries(corpus.categories.map((k): [string, number] => [k, by(k)]).filter((e) => e[1] > 0)));
   });
 
   it("labels are well formed: unique ids, resolvable references, arity per outcome", () => {
-    const ids = corpus.cases.map((c: J) => c.id);
+    const ids = corpus.cases.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     const index = known();
     for (const c of corpus.cases) {
-      const refs = c.expected.candidates.map((r: J) => `${r.chartId}@${r.edition}`);
+      const refs = c.expected.candidates.map((r) => `${r.chartId}@${r.edition}`);
       for (const r of refs) expect(index.has(r), `${c.id} ${r}`).toBe(true);
       expect(new Set(refs).size, c.id).toBe(refs.length);
       const n = refs.length;
@@ -389,6 +408,8 @@ describe("VC-CONTRACT-2 matching corpus", () => {
     const air = airports();
     for (const c of corpus.cases) {
       expect(c.filename, c.id).toMatch(/\.pdf$/);
+      // The check is for control characters in file names, so the pattern names them on purpose.
+      // eslint-disable-next-line no-control-regex
       expect(c.filename, c.id).not.toMatch(/[\\/\u0000-\u001f]/);
       expect(c.filename.length, c.id).toBeLessThanOrEqual(120);
       for (const a of c.flightAirports ?? []) {
@@ -401,28 +422,28 @@ describe("VC-CONTRACT-2 matching corpus", () => {
   it("labels agree with the airport and runway named in the input", () => {
     const air = airports();
     const index = known();
-    for (const c of corpus.cases.filter((x: J) => x.expected.outcome !== "no_match")) {
-      const named = (tokens(c).toUpperCase().match(/\b[A-Z]{4}\b/g) ?? []).filter((t: string) => air.has(t));
+    for (const c of corpus.cases.filter((x) => x.expected.outcome !== "no_match")) {
+      const named = (tokens(c).toUpperCase().match(/\b[A-Z]{4}\b/g) ?? []).filter((t) => air.has(t));
       const rwy = /RWY[ _-]*(\d{2}[LRC]?)\b/i.exec(tokens(c))?.[1]?.toUpperCase();
       const named2 = named.length ? named : (c.flightAirports ?? []);
       for (const r of c.expected.candidates) {
         const cand = index.get(`${r.chartId}@${r.edition}`);
-        if (named2.length) expect(named2, `${c.id} airport`).toContain(cand.airport);
-        if (rwy && c.expected.outcome === "match") expect(cand.procedure.runway, `${c.id} runway`).toBe(rwy);
+        if (named2.length) expect(named2, `${c.id} airport`).toContain(cand!.airport);
+        if (rwy && c.expected.outcome === "match") expect(cand!.procedure!.runway, `${c.id} runway`).toBe(rwy);
       }
     }
   });
 
   it("a match on a chart with several editions names the edition in its input", () => {
     const index = known();
-    for (const c of corpus.cases.filter((x: J) => x.expected.outcome === "match")) {
+    for (const c of corpus.cases.filter((x) => x.expected.outcome === "match")) {
       const only = index.get(`${c.expected.candidates[0].chartId}@${c.expected.candidates[0].edition}`);
       // A match on a chart with several editions needs an edition in the input.
-      const sameChart = corpus.candidates.filter((x: J) => x.chartId === only.chartId);
+      const sameChart = corpus.candidates.filter((x) => x.chartId === only!.chartId);
       if (sameChart.length > 1) {
         const text = tokens(c).toUpperCase().replace(/[^A-Z0-9]/g, "");
         const ed = (c.metadata?.edition ?? "").toUpperCase();
-        expect(text.includes(only.edition.toUpperCase().replace(/[^A-Z0-9]/g, "")) || ed === only.edition.toUpperCase(), c.id).toBe(true);
+        expect(text.includes(only!.edition.toUpperCase().replace(/[^A-Z0-9]/g, "")) || ed === only!.edition.toUpperCase(), c.id).toBe(true);
       }
     }
   });

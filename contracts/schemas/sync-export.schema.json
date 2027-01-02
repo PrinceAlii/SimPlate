@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/sync-export.schema.json",
+  "title": "Sync export",
+  "description": "Answer to GET /v1/sync/export: the user's own content as a list of changes that rebuilds it. Deleted flights and removed annotations are not included. Chart files and chart composites are never included. Annotations on an asset whose rights deny export are left out and counted in withheld. To import, a client replaces each annotation deviceId with its own and pushes the changes with adoption approved. retainedConflicts lists writes that were stored and not applied and that no applied write has named in resolves.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "kind": { "const": "simplate_sync_export" },
+    "exportedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "accountId": { "$ref": "common.schema.json#/$defs/id" },
+    "serverRev": { "type": "integer", "minimum": 0 },
+    "changes": { "type": "array", "items": { "$ref": "sync-push.schema.json#/$defs/change" } },
+    "retainedConflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "flightId": { "$ref": "common.schema.json#/$defs/id" },
+          "field": { "enum": ["title", "route", "pins", "notes"] },
+          "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+          "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+          "baseRev": { "type": "integer", "minimum": 0 },
+          "value": {}
+        },
+        "required": ["flightId", "field", "deviceId", "at", "baseRev", "value"],
+        "additionalProperties": false
+      }
+    },
+    "withheld": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assetSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+          "reason": { "const": "export_denied" },
+          "elementCount": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["assetSha256", "reason", "elementCount"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "kind", "exportedAt", "accountId", "serverRev", "changes", "retainedConflicts", "withheld"],
+  "additionalProperties": false
+}

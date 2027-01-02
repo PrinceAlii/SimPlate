@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "changes": [
+    {
+      "kind": "flight_field",
+      "clientOpId": "cop_000020",
+      "flightId": "flt_000001",
+      "at": "2026-12-30T00:30:00Z",
+      "field": "notes",
+      "baseRev": 2,
+      "value": "Both versions kept.",
+      "resolves": []
+    }
+  ]
+}

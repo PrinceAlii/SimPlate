@@ -29,7 +29,7 @@ docs/ACCEPTANCE_MATRIX.md  Case IDs, environment, status, evidence link
 docs/STATUS.md             Per work package handoff
 ```
 
-Present at 2027-01-01: `contracts/` (schemas, golden, fixtures, testdata), `packages/contracts-ts`, `apps/ios` (the `SimPlate` app and `SimPlateCore`), `apps/simbridge` (contract library and tests only), `services/cloud` and `tools/fixtures`. The other entries are planned and not yet created, including `domain-ts`, `apps/web`, `apps/connector`, `services/providers`, `contracts/openapi`, `docs/providers/` and `docs/reviews/`.
+Present at 2027-01-01: `contracts/` (schemas, golden, fixtures, testdata), `packages/contracts-ts`, `packages/domain-ts` (strings and copy lint only), `apps/ios` (the `SimPlate` app and `SimPlateCore`), `apps/simbridge` (contract and message libraries and tests only), `services/cloud` and `tools/fixtures`. The other entries are planned and not yet created, including `apps/web`, `apps/connector`, `services/providers`, `contracts/openapi`, `docs/providers/` and `docs/reviews/`.
 
 Rules: Cloudflare code imports nothing from `apps/simbridge`. Providers are reached through `services/providers` interfaces only. Clients depend on `contracts/` and never on each other.
 

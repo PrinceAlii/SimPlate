@@ -35,6 +35,7 @@ Australian chart acquisition is deferred. Airservices conditions allow unaltered
 | --- | --- |
 | `contracts/` | JSON Schemas, golden documents, generated fixtures and shared calibration test vectors |
 | `packages/contracts-ts/` | TypeScript validator and golden-file tests |
+| `packages/domain-ts/` | Authored error and telemetry strings and copy lint |
 | `tools/fixtures/` | Deterministic fixture and corpus generator |
 | `apps/ios/SimPlate/` | SwiftUI iPhone and iPad app (Xcode project, local package dependency on `SimPlateCore`) |
 | `apps/ios/SimPlateCore/` | Swift package: golden-file consumer, local chart matcher, chart calibration |
@@ -46,11 +47,18 @@ Australian chart acquisition is deferred. Airservices conditions allow unaltered
 Requires Node 24 and npm, Swift 6.4 with Xcode, and the .NET 10 SDK.
 
 ```
-npm install
-npm test
+npm ci
+npm run lint
 npm run typecheck
+npm test
+npm run fixtures:generate   # writes the git-ignored large PDF that fixtures:check needs
 npm run fixtures:check
+swift format lint --strict --recursive apps/ios
 (cd apps/ios/SimPlateCore && swift test)
-(cd apps/simbridge && dotnet test SimPlate.SimBridge.sln)
+(cd apps/simbridge && dotnet format SimPlate.SimBridge.sln --verify-no-changes && dotnet test SimPlate.SimBridge.sln --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type none)
 ```
+
+`.github/workflows/ci.yml` runs the same commands on a clean checkout.
+
+The .NET tests open real sockets. `--blame-hang-timeout 2m` makes a test that hangs stop the run and name itself, instead of blocking it. Each network wait in the tests also has its own limit. A test that starts `SimPlate.Host` must stop it, and must not leave the process running: `HostProcessTests` shows how, and `pgrep -fl SimPlate.Host.dll` should print nothing after a run.
 

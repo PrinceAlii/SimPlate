@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/auth-email-start.schema.json",
+  "title": "Email sign-in code request",
+  "description": "Body of POST /v1/auth/email/start. The service emails a one-time code to the address. It answers the same way whether or not the address has an account. The address is compared in lower case. Only ASCII addresses are accepted. The purpose is what the code may be used for, and the email names it. A code works only for its own purpose. Any purpose other than sign_in needs a session. unlink and delete need an address of the session's account.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "purpose": { "enum": ["sign_in", "link", "unlink", "delete"] },
+    "email": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 254,
+      "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$"
+    }
+  },
+  "required": ["schemaVersion", "purpose", "email"],
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "proof": {
+    "method": "vatsim_connect",
+    "authorizationCode": "code1234",
+    "redirectUri": "https://simplate.app/signin"
+  },
+  "device": {
+    "deviceId": "dev_000001",
+    "name": "Pilot iPad"
+  }
+}

@@ -22,8 +22,13 @@ describe("wrangler environments", () => {
     expect(c.vars).toEqual({ ENVIRONMENT: n });
     expect(c.d1_databases.map((d) => d.binding)).toEqual(["DB"]);
     expect(c.r2_buckets.map((b) => b.binding)).toEqual(["PACKS"]);
-    expect(c.durable_objects.bindings.map((b) => [b.name, b.class_name])).toEqual([["PAIR_RELAY", "PairRelay"]]);
-    expect(c.migrations.flatMap((m) => m.new_sqlite_classes ?? [])).toEqual(["PairRelay"]);
+    expect(c.durable_objects.bindings.map((b) => [b.name, b.class_name])).toEqual([
+      ["PAIR_RELAY", "PairRelay"],
+      ["PROVIDER_GATE", "ProviderGate"],
+      ["MATCH_BUDGET", "MatchBudget"],
+    ]);
+    expect(c.migrations.flatMap((m) => m.new_sqlite_classes ?? [])).toEqual(["PairRelay", "ProviderGate", "MatchBudget"]);
+    expect(c.migrations.map((m) => m.tag)).toEqual(["v1", "v2", "v3"]);
   });
 
   it("gives each environment a distinct worker, D1 database, D1 id and R2 bucket", () => {
@@ -41,7 +46,7 @@ describe("wrangler environments", () => {
   });
 
   it("keeps Durable Objects in the environment's own worker script", () => {
-    for (const { c } of configs) expect(c.durable_objects.bindings[0].script_name).toBeUndefined();
+    for (const { c } of configs) for (const binding of c.durable_objects.bindings) expect(binding.script_name).toBeUndefined();
   });
 
   it("keeps secrets and token-like values out of the package", () => {
@@ -50,7 +55,8 @@ describe("wrangler environments", () => {
       for (const entry of readdirSync(dir)) {
         if (entry === "node_modules" || entry === ".wrangler") continue;
         const p = join(dir, entry);
-        statSync(p).isDirectory() ? walk(p) : files.push(p);
+        if (statSync(p).isDirectory()) walk(p);
+        else files.push(p);
       }
     };
     walk(root);

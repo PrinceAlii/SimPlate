@@ -132,7 +132,9 @@ public final class ContractValidator: @unchecked Sendable {
                 try verify(value, scope: scope, at: here, docs: docs, patterns: &patterns)
             case "prefixItems", "allOf", "oneOf":
                 guard case .array(let a) = value else { throw ContractError.schemaInvalid(here) }
-                for (i, s) in a.enumerated() { try verify(s, scope: scope, at: "\(here)/\(i)", docs: docs, patterns: &patterns) }
+                for (i, s) in a.enumerated() {
+                    try verify(s, scope: scope, at: "\(here)/\(i)", docs: docs, patterns: &patterns)
+                }
             case "$ref":
                 guard case .string(let ref) = value, resolve(ref, from: scope, docs: docs) != nil else {
                     throw ContractError.schemaInvalid("\(here) does not resolve")
@@ -200,7 +202,9 @@ public final class ContractValidator: @unchecked Sendable {
 
     // MARK: Validation
 
-    private func check(_ schema: JSONValue, _ value: JSONValue, _ scope: Scope, _ path: String, _ errors: inout [String]) {
+    private func check(
+        _ schema: JSONValue, _ value: JSONValue, _ scope: Scope, _ path: String, _ errors: inout [String]
+    ) {
         let at = path.isEmpty ? "/" : path
         if case .bool(let allowed) = schema {
             if !allowed { errors.append("\(at) is not allowed") }
@@ -224,12 +228,16 @@ public final class ContractValidator: @unchecked Sendable {
                     errors.append("\(at) must be \(wanted.joined(separator: " or "))")
                 }
             case "enum":
-                if case .array(let a) = arg, !a.contains(value) { errors.append("\(at) must be one of the allowed values") }
+                if case .array(let a) = arg, !a.contains(value) {
+                    errors.append("\(at) must be one of the allowed values")
+                }
             case "const":
                 if arg != value { errors.append("\(at) must equal the constant") }
             case "required":
                 if case .object(let obj) = value, case .array(let names) = arg {
-                    for case .string(let n) in names where obj[n] == nil { errors.append("\(at) must have property \(n)") }
+                    for case .string(let n) in names where obj[n] == nil {
+                        errors.append("\(at) must have property \(n)")
+                    }
                 }
             case "properties":
                 if case .object(let obj) = value, case .object(let props) = arg {
@@ -251,7 +259,9 @@ public final class ContractValidator: @unchecked Sendable {
                 }
             case "prefixItems":
                 if case .array(let items) = value, case .array(let subs) = arg {
-                    for (i, sub) in subs.enumerated() where i < items.count { check(sub, items[i], scope, "\(path)/\(i)", &errors) }
+                    for (i, sub) in subs.enumerated() where i < items.count {
+                        check(sub, items[i], scope, "\(path)/\(i)", &errors)
+                    }
                 }
             case "items":
                 if case .array(let items) = value {
@@ -268,16 +278,25 @@ public final class ContractValidator: @unchecked Sendable {
                     }
                 }
             case "minItems":
-                if case .array(let a) = value, case .number(let n) = arg, Double(a.count) < n { errors.append("\(at) has too few items") }
+                if case .array(let a) = value, case .number(let n) = arg, Double(a.count) < n {
+                    errors.append("\(at) has too few items")
+                }
             case "maxItems":
-                if case .array(let a) = value, case .number(let n) = arg, Double(a.count) > n { errors.append("\(at) has too many items") }
+                if case .array(let a) = value, case .number(let n) = arg, Double(a.count) > n {
+                    errors.append("\(at) has too many items")
+                }
             case "minLength":
-                if case .string(let s) = value, case .number(let n) = arg, Double(s.unicodeScalars.count) < n { errors.append("\(at) is too short") }
+                if case .string(let s) = value, case .number(let n) = arg, Double(s.unicodeScalars.count) < n {
+                    errors.append("\(at) is too short")
+                }
             case "maxLength":
-                if case .string(let s) = value, case .number(let n) = arg, Double(s.unicodeScalars.count) > n { errors.append("\(at) is too long") }
+                if case .string(let s) = value, case .number(let n) = arg, Double(s.unicodeScalars.count) > n {
+                    errors.append("\(at) is too long")
+                }
             case "pattern":
                 if case .string(let s) = value, case .string(let p) = arg, let re = patterns[p],
-                   re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) == nil {
+                    re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) == nil
+                {
                     errors.append("\(at) does not match the pattern")
                 }
             case "format":
@@ -285,13 +304,21 @@ public final class ContractValidator: @unchecked Sendable {
                     errors.append("\(at) is not a valid \(f)")
                 }
             case "minimum":
-                if case .number(let v) = value, case .number(let n) = arg, v < n { errors.append("\(at) is below the minimum") }
+                if case .number(let v) = value, case .number(let n) = arg, v < n {
+                    errors.append("\(at) is below the minimum")
+                }
             case "maximum":
-                if case .number(let v) = value, case .number(let n) = arg, v > n { errors.append("\(at) is above the maximum") }
+                if case .number(let v) = value, case .number(let n) = arg, v > n {
+                    errors.append("\(at) is above the maximum")
+                }
             case "exclusiveMinimum":
-                if case .number(let v) = value, case .number(let n) = arg, v <= n { errors.append("\(at) must be above the exclusive minimum") }
+                if case .number(let v) = value, case .number(let n) = arg, v <= n {
+                    errors.append("\(at) must be above the exclusive minimum")
+                }
             case "exclusiveMaximum":
-                if case .number(let v) = value, case .number(let n) = arg, v >= n { errors.append("\(at) must be below the exclusive maximum") }
+                if case .number(let v) = value, case .number(let n) = arg, v >= n {
+                    errors.append("\(at) must be below the exclusive maximum")
+                }
             case "allOf":
                 if case .array(let subs) = arg { for s in subs { check(s, value, scope, path, &errors) } }
             case "oneOf":
@@ -315,7 +342,8 @@ public final class ContractValidator: @unchecked Sendable {
 
     private static func isType(_ v: JSONValue, _ t: String) -> Bool {
         switch (v, t) {
-        case (.null, "null"), (.bool, "boolean"), (.string, "string"), (.array, "array"), (.object, "object"), (.number, "number"):
+        case (.null, "null"), (.bool, "boolean"), (.string, "string"), (.array, "array"), (.object, "object"),
+            (.number, "number"):
             return true
         case (.number(let d), "integer"):
             return d.isFinite && d == d.rounded()
@@ -347,8 +375,9 @@ public final class ContractValidator: @unchecked Sendable {
 
     private static func isDate(_ b: [UInt8]) -> Bool {
         guard b.count >= 10, b[4] == 45, b[7] == 45,
-              let y = digits(b, 0, 4), let m = digits(b, 5, 2), let d = digits(b, 8, 2),
-              (1...12).contains(m) else { return false }
+            let y = digits(b, 0, 4), let m = digits(b, 5, 2), let d = digits(b, 8, 2),
+            (1...12).contains(m)
+        else { return false }
         let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
         let days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
         return (1...days).contains(d)
@@ -356,8 +385,9 @@ public final class ContractValidator: @unchecked Sendable {
 
     private static func isDateTime(_ b: [UInt8]) -> Bool {
         guard b.count >= 20, isDate(Array(b[0..<10])), b[10] == 84 || b[10] == 116,
-              let hh = digits(b, 11, 2), b[13] == 58, let mm = digits(b, 14, 2), b[16] == 58,
-              let ss = digits(b, 17, 2), hh <= 23, mm <= 59, ss <= 60 else { return false }
+            let hh = digits(b, 11, 2), b[13] == 58, let mm = digits(b, 14, 2), b[16] == 58,
+            let ss = digits(b, 17, 2), hh <= 23, mm <= 59, ss <= 60
+        else { return false }
         var i = 19
         if b[i] == 46 {
             i += 1
@@ -366,9 +396,10 @@ public final class ContractValidator: @unchecked Sendable {
             if i == start { return false }
         }
         guard i < b.count else { return false }
-        if (b[i] == 90 || b[i] == 122) { return i + 1 == b.count }
+        if b[i] == 90 || b[i] == 122 { return i + 1 == b.count }
         guard b[i] == 43 || b[i] == 45, b.count == i + 6, b[i + 3] == 58,
-              let oh = digits(b, i + 1, 2), let om = digits(b, i + 4, 2) else { return false }
+            let oh = digits(b, i + 1, 2), let om = digits(b, i + 4, 2)
+        else { return false }
         return oh <= 23 && om <= 59
     }
 }

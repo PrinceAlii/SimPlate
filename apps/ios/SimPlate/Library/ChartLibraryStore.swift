@@ -11,16 +11,18 @@ struct ChartProcedureAssociation: Codable, Hashable, Sendable {
 
     init(airportICAO: String, procedureLabel: String) throws {
         let airport = airportICAO.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard airport.utf8.count == 4, airport.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) }) else {
+        guard airport.utf8.count == 4, airport.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) })
+        else {
             throw ChartLibraryError.invalidAirportICAO
         }
 
         let label = procedureLabel.trimmingCharacters(in: .whitespacesAndNewlines)
         let disallowed = CharacterSet.controlCharacters.union(.newlines)
         guard !label.isEmpty,
-              label.utf8.count <= Self.maximumLabelLength * 4,
-              label.count <= Self.maximumLabelLength,
-              label.rangeOfCharacter(from: disallowed) == nil else {
+            label.utf8.count <= Self.maximumLabelLength * 4,
+            label.count <= Self.maximumLabelLength,
+            label.rangeOfCharacter(from: disallowed) == nil
+        else {
             throw ChartLibraryError.invalidProcedureLabel
         }
 
@@ -69,7 +71,8 @@ extension LocalChart {
         pdfAuthor = try values.decodeIfPresent(String.self, forKey: .pdfAuthor)
         pdfSubject = try values.decodeIfPresent(String.self, forKey: .pdfSubject)
         // A damaged association should not invalidate the PDF record or the catalog.
-        procedureAssociation = try? values.decodeIfPresent(ChartProcedureAssociation.self, forKey: .procedureAssociation)
+        procedureAssociation = try? values.decodeIfPresent(
+            ChartProcedureAssociation.self, forKey: .procedureAssociation)
     }
 }
 
@@ -129,9 +132,11 @@ actor ChartLibraryStore {
         if let rootDirectory {
             self.rootDirectory = rootDirectory
         } else {
-            let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            let appSupport =
+                fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? fileManager.temporaryDirectory
-            self.rootDirectory = appSupport
+            self.rootDirectory =
+                appSupport
                 .appendingPathComponent("SimPlate", isDirectory: true)
                 .appendingPathComponent("Library", isDirectory: true)
         }
@@ -223,7 +228,9 @@ actor ChartLibraryStore {
         try updateProcedureAssociation(nil, for: chartID)
     }
 
-    private func updateProcedureAssociation(_ association: ChartProcedureAssociation?, for chartID: UUID) throws -> LocalChart {
+    private func updateProcedureAssociation(_ association: ChartProcedureAssociation?, for chartID: UUID) throws
+        -> LocalChart
+    {
         var catalog = try loadCatalog()
         guard let index = catalog.charts.firstIndex(where: { $0.id == chartID }) else {
             throw ChartLibraryError.chartNotFound
@@ -314,8 +321,9 @@ actor ChartLibraryStore {
         let url = positionURL(for: chartID)
         guard fileManager.fileExists(atPath: url.path) else { return nil }
         guard let data = try? Data(contentsOf: url),
-              let position = try? JSONDecoder().decode(ChartReaderPosition.self, from: data),
-              isValid(position) else {
+            let position = try? JSONDecoder().decode(ChartReaderPosition.self, from: data),
+            isValid(position)
+        else {
             return nil
         }
         return position
@@ -351,8 +359,9 @@ actor ChartLibraryStore {
         for url in files where url.pathExtension == "ink" {
             let stem = url.deletingPathExtension().lastPathComponent
             guard stem.hasPrefix("page-"),
-                  let pageIndex = Int(stem.dropFirst("page-".count)),
-                  pageIndex >= 0 else { continue }
+                let pageIndex = Int(stem.dropFirst("page-".count)),
+                pageIndex >= 0
+            else { continue }
             result[pageIndex] = try Data(contentsOf: url)
         }
         return result
@@ -475,7 +484,8 @@ actor ChartLibraryStore {
 
     private func decodeCatalog(_ data: Data) -> Catalog? {
         guard let catalog = try? JSONDecoder().decode(Catalog.self, from: data),
-              catalog.version == Catalog.currentVersion else { return nil }
+            catalog.version == Catalog.currentVersion
+        else { return nil }
         return catalog
     }
 
@@ -487,9 +497,10 @@ actor ChartLibraryStore {
         )
         return urls.compactMap { url in
             guard url.pathExtension.caseInsensitiveCompare("pdf") == .orderedSame,
-                  let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent),
-                  !knownIDs.contains(id),
-                  let values = try? url.resourceValues(forKeys: [.fileSizeKey, .creationDateKey]) else {
+                let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent),
+                !knownIDs.contains(id),
+                let values = try? url.resourceValues(forKeys: [.fileSizeKey, .creationDateKey])
+            else {
                 return nil
             }
             let byteCount = Int64(values.fileSize ?? 0)
@@ -513,9 +524,10 @@ actor ChartLibraryStore {
     private func persist(_ catalog: Catalog, keepBackup: Bool = true) throws {
         try ensureDirectories()
         if keepBackup,
-           fileManager.fileExists(atPath: catalogURL.path),
-           let previous = try? Data(contentsOf: catalogURL),
-           decodeCatalog(previous) != nil {
+            fileManager.fileExists(atPath: catalogURL.path),
+            let previous = try? Data(contentsOf: catalogURL),
+            decodeCatalog(previous) != nil
+        {
             try? previous.write(to: backupCatalogURL, options: .atomic)
         }
         let data = try makeEncoder().encode(catalog)
@@ -554,9 +566,8 @@ actor ChartLibraryStore {
     }
 
     private func isValid(_ position: ChartReaderPosition) -> Bool {
-        position.pageIndex >= 0 &&
-            position.scale.isFinite && position.scale > 0 &&
-            position.x.isFinite && position.y.isFinite
+        position.pageIndex >= 0 && position.scale.isFinite && position.scale > 0 && position.x.isFinite
+            && position.y.isFinite
     }
 
     private func sha256(of url: URL) throws -> String {

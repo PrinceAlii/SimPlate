@@ -95,9 +95,14 @@ final class ChartCalibrationEditorModel: ObservableObject {
             verifiedSHA256 = verified.sha256
 
             let stored = (try? await workspace.calibrationInputs(for: chart.id)) ?? []
-            if let existing = stored
-                .filter({ $0.binding.assetSHA256 == verified.sha256 && $0.binding.page == pageNumber && $0.binding.frame == nil })
-                .max(by: { $0.savedAt < $1.savedAt }) {
+            if let existing =
+                stored
+                .filter({
+                    $0.binding.assetSHA256 == verified.sha256 && $0.binding.page == pageNumber
+                        && $0.binding.frame == nil
+                })
+                .max(by: { $0.savedAt < $1.savedAt })
+            {
                 apply(existing)
                 loadedExistingCalibration = true
             }
@@ -110,7 +115,8 @@ final class ChartCalibrationEditorModel: ObservableObject {
 
     private func resetDraft() {
         var fresh = Draft()
-        fresh.points = (0 ..< Self.minimumReferencePoints).map { _ in PointDraft(role: .reference) } + [PointDraft(role: .check)]
+        fresh.points =
+            (0..<Self.minimumReferencePoints).map { _ in PointDraft(role: .reference) } + [PointDraft(role: .check)]
         draft = fresh
         baseline = fresh
         selection = fresh.points.first.map { .point($0.id) } ?? .outline
@@ -121,7 +127,8 @@ final class ChartCalibrationEditorModel: ObservableObject {
         next.edition = inputs.binding.edition
         next.chartClass = inputs.chartClass
         next.maximumErrorText = "\(inputs.policy.maximumResidualMeters)"
-        next.minimumSpreadText = String(format: "%g", (inputs.policy.minimumReferencePageSpan * 100).rounded(toPlaces: 4))
+        next.minimumSpreadText = String(
+            format: "%g", (inputs.policy.minimumReferencePageSpan * 100).rounded(toPlaces: 4))
         func draftPoint(_ control: CalibrationControlPoint, role: PointDraft.Role) -> PointDraft {
             var point = PointDraft(role: role)
             point.page = control.page
@@ -129,7 +136,8 @@ final class ChartCalibrationEditorModel: ObservableObject {
             point.longitude = "\(control.coordinate.longitude)"
             return point
         }
-        next.points = inputs.referencePoints.map { draftPoint($0, role: .reference) }
+        next.points =
+            inputs.referencePoints.map { draftPoint($0, role: .reference) }
             + inputs.checkPoints.map { draftPoint($0, role: .check) }
         next.outline = inputs.validRegion
         next.outlineApproved = inputs.regionApprovedAt != nil
@@ -233,7 +241,8 @@ final class ChartCalibrationEditorModel: ObservableObject {
         case .success(let inputs):
             do {
                 let calibration = try inputs.validated()
-                return .ready(worstMeters: calibration.worstResidualMeters, limitMeters: calibration.maximumResidualMeters)
+                return .ready(
+                    worstMeters: calibration.worstResidualMeters, limitMeters: calibration.maximumResidualMeters)
             } catch let error as CalibrationError {
                 return .failed(Self.message(for: error))
             } catch {
@@ -267,7 +276,8 @@ final class ChartCalibrationEditorModel: ObservableObject {
                 return .failure(Issue(message: "Place \(accessibleName(for: point).lowercasedFirst) on the chart."))
             }
             guard let latitude = CalibrationNumberParser.latitude(point.latitude),
-                  let longitude = CalibrationNumberParser.longitude(point.longitude) else {
+                let longitude = CalibrationNumberParser.longitude(point.longitude)
+            else {
                 return .failure(Issue(message: "Enter coordinates for \(accessibleName(for: point).lowercasedFirst)."))
             }
             let control = CalibrationControlPoint(
@@ -337,8 +347,8 @@ final class ChartCalibrationEditorModel: ObservableObject {
                 return "This PDF no longer matches the file that was imported."
             case .pageUnavailable:
                 return "This page isn’t available."
-            case .unsupportedPage(.intrinsicRotationUnsupported):
-                return "Pages with built-in rotation can’t be calibrated yet."
+            case .unsupportedPage(.invalidRotation):
+                return "This page has a rotation that can’t be shown."
             case .unsupportedPage(.invalidCropRect):
                 return "This page has no readable size."
             case .invalid, .regionNotApproved, .unsupportedVersion:
@@ -384,15 +394,15 @@ final class ChartCalibrationEditorModel: ObservableObject {
     }
 }
 
-private extension String {
-    var lowercasedFirst: String {
+extension String {
+    fileprivate var lowercasedFirst: String {
         guard let first else { return self }
         return first.lowercased() + dropFirst()
     }
 }
 
-private extension Double {
-    func rounded(toPlaces places: Int) -> Double {
+extension Double {
+    fileprivate func rounded(toPlaces places: Int) -> Double {
         let factor = pow(10.0, Double(places))
         return (self * factor).rounded() / factor
     }

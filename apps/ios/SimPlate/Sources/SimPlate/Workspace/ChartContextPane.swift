@@ -156,7 +156,7 @@ struct ChartContextPane: View {
     private func statusText(_ state: ChartCalibrationSummary.State) -> String {
         switch state {
         case .valid(let worst, let limit):
-            let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0 ... 1))
+            let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1))
             return "Calibrated. Worst error \(worst.formatted(format)) m, limit \(limit.formatted(format)) m."
         case .needsReview(.fileChanged):
             return "Needs review. The PDF no longer matches."

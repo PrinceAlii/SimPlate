@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/sync-plates.schema.json",
+  "title": "Plates with notes",
+  "description": "Answer to GET /v1/sync/plates. One entry for each flight, document hash and edition that has live annotations. A device without the PDF shows that notes exist and offers Locate PDF. It restores the notes only after the located file has the same SHA-256 as assetSha256. The service never holds the PDF. A list of more than 1,000 entries comes in pages. When hasMore is true, ask again with after set to nextAfter, which is opaque to the client.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "serverRev": { "type": "integer", "minimum": 0 },
+    "hasMore": { "type": "boolean" },
+    "nextAfter": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "plates": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "flightId": { "$ref": "common.schema.json#/$defs/id" },
+          "assetSha256": { "$ref": "common.schema.json#/$defs/sha256" },
+          "edition": { "type": "string" },
+          "noteCount": { "type": "integer", "minimum": 1 },
+          "updatedRev": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["flightId", "assetSha256", "edition", "noteCount", "updatedRev"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "serverRev", "hasMore", "plates"],
+  "allOf": [{ "if": { "properties": { "hasMore": { "const": true } }, "required": ["hasMore"] }, "then": { "required": ["nextAfter"] } }],
+  "additionalProperties": false
+}

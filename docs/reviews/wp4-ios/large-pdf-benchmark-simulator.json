@@ -1,0 +1,82 @@
+{
+  "document" : {
+    "bytes" : 38569035,
+    "description" : "240 pages, one 400 x 400 incompressible image each",
+    "pages" : 240,
+    "sha256" : "1205cde0ee51d26d3d416cb7fe53600d5949897a73e16edf079d16ef67682482"
+  },
+  "environment" : {
+    "activeProcessors" : 10,
+    "hostMachineModel" : "Mac17,3",
+    "kind" : "simulator",
+    "label" : "SIMULATOR RESULT, NOT A DEVICE MEASUREMENT. Timings come from the host Mac.",
+    "lowPowerMode" : false,
+    "physicalMemoryBytes" : 25769803776,
+    "simulatorDevice" : "SimPlate WP4 iPad",
+    "simulatorModelIdentifier" : "iPad17,2",
+    "simulatorRuntime" : "27.2",
+    "systemVersion" : "27.2",
+    "testBundleBuild" : "optimized",
+    "thermalState" : "nominal"
+  },
+  "firstRenderMs" : [
+    4.5,
+    4.3,
+    4.3,
+    4.2,
+    4.2
+  ],
+  "generatedAt" : "2027-01-01T12:51:17Z",
+  "importMs" : [
+    28.6,
+    20.2,
+    19.1
+  ],
+  "lastPageRenderMs" : 4,
+  "method" : {
+    "clock" : "monotonic, milliseconds, process already warm for the first import",
+    "firstRender" : "open a new PDFDocument, then render page 1",
+    "import" : "ChartLibraryStore.importPDF from a file in a temporary folder, new store each run",
+    "open" : "PDFDocument(url:) on the stored file, and PDFDocument(data:) on the verified bytes",
+    "render" : "PDFPageSurface.draw, the call the reader's tiled layer makes, into one bitmap the size of the page fitted to 834 x 1100 points at 2x",
+    "sequentialRender" : "pages 1 to N drawn in order from one open document",
+    "verify" : "ChartLibraryStore.verifiedPDF, the read and hash the calibration editor and preview use"
+  },
+  "middlePageRenderMs" : 4.4,
+  "notCovered" : [
+    "Any physical iPad or iPhone, including the oldest supported iPad",
+    "Live telemetry",
+    "Apple Pencil input",
+    "Memory use and thermal behavior under load",
+    "The reader's CATiledLayer tile scheduling, zoom and scrolling",
+    "The official chart PDFs"
+  ],
+  "openFromDataMs" : [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+  ],
+  "openFromFileMs" : [
+    0.3,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+  ],
+  "sequentialRender" : {
+    "maxMs" : 3.6,
+    "medianMs" : 3.4,
+    "minMs" : 3.3,
+    "p95Ms" : 3.6,
+    "samples" : 40
+  },
+  "verifyMs" : [
+    15.2,
+    15.3,
+    15.3,
+    15.3,
+    15.1
+  ]
+}

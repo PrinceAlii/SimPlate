@@ -8,4 +8,9 @@
     <RootNamespace>SimPlate.Contracts</RootNamespace>
   </PropertyGroup>
 
+  <!-- The schemas are embedded from contracts/ so a shipped app validates against the same files. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\..\contracts\schemas\*.schema.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

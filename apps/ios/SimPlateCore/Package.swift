@@ -3,11 +3,12 @@ import PackageDescription
 
 let package = Package(
     name: "SimPlateCore",
+    defaultLocalization: "en",
     products: [
-        .library(name: "SimPlateCore", targets: ["SimPlateCore"]),
+        .library(name: "SimPlateCore", targets: ["SimPlateCore"])
     ],
     targets: [
-        .target(name: "SimPlateCore"),
+        .target(name: "SimPlateCore", resources: [.process("Resources")]),
         .testTarget(name: "SimPlateCoreTests", dependencies: ["SimPlateCore"]),
     ]
 )

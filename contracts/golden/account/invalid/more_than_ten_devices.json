@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0",
+  "accountId": "acc_000001",
+  "createdAt": "2026-12-30T00:20:00Z",
+  "identities": [
+    {
+      "method": "email_otp",
+      "subject": "a@example.com",
+      "linkedAt": "2026-12-30T00:20:00Z"
+    }
+  ],
+  "devices": [
+    {
+      "deviceId": "dev_000000",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": true
+    },
+    {
+      "deviceId": "dev_000001",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000002",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000003",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000004",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000005",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000006",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000007",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000008",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000009",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    },
+    {
+      "deviceId": "dev_000010",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    }
+  ]
+}

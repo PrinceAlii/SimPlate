@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "accountId": "acc_000001",
+  "createdAt": "2026-12-30T00:20:00Z",
+  "identities": [
+    {
+      "method": "vatsim_connect",
+      "subject": "1234567",
+      "linkedAt": "2026-12-30T00:20:00Z"
+    },
+    {
+      "method": "email_otp",
+      "subject": "pilot@example.com",
+      "linkedAt": "2026-12-30T00:20:00Z"
+    }
+  ],
+  "devices": [
+    {
+      "deviceId": "dev_000001",
+      "name": "Pilot iPad",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": true
+    },
+    {
+      "deviceId": "dev_000002",
+      "createdAt": "2026-12-30T00:20:00Z",
+      "lastSeenAt": "2026-12-30T00:20:00Z",
+      "current": false
+    }
+  ]
+}

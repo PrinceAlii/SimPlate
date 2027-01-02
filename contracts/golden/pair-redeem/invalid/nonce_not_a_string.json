@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "inviteId": "g0JTBlL3RoShGRIO",
+  "nonce": 123456,
+  "deviceName": "Laptop",
+  "platform": "web",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEexamplekeyexamplekeyexample0123456789ab==",
+  "deviceCommitment": "uZSxUGkEXbVWoxl84zZ7LPnvy3NWoAS0B8qWcmmbFis"
+}

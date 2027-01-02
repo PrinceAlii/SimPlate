@@ -2,37 +2,68 @@
 
 | WP | Status | Notes |
 | --- | --- | --- |
-| 1 Contracts and platform assumptions | in progress | Done: spec, acceptance matrix, decision index, nine schemas and golden suite (1.2), fixtures and labeled corpus (1.3), Swift and C# golden consumers (1.4), support matrix document (1.6). Cloud skeleton: local part done, remote deploy pending credentials (1.5). Open: 1.1 lint and CI, 1.5a, spikes 1.7 to 1.11. No minimum version is tested. |
-| 2 Windows SimBridge | not started | .NET 10 SDK is installed on the dev Mac, so platform-neutral parts can be built and tested here. SimConnect, WPF, tray, installer and runtime checks need a Windows machine with MSFS. |
-| 3 Clients and workspace | in progress | Native iOS target and private PDF workspace started, checked in the Xcode simulator only. The iPad has a plate-first split view, collapsible details, and chart shortcuts. The web client, flight and phase model, and map workspace remain pending. |
-| 4 Catalog, reader, calibration, annotations | in progress | iOS private PDF import, reader and local ink started. Swift local matching and private procedure links are implemented. Swift calibration math is implemented, and the iPad can calibrate one page by hand with an affine fit. A manual-coordinate preview on iPad checks a typed position against the verified calibration and approved region, with no live telemetry. In-app suggestions, shared annotation operations, TypeScript calibration parity, iPhone calibration, and aircraft overlays remain pending. |
-| 5 Offline packs and browser telemetry | not started | |
-| 6 Remote telemetry and sync | not started | |
-| 7 Providers and catalog operations | not started | |
+| 1 Contracts and platform assumptions | in progress | Done: spec, acceptance matrix, decision index, nine schemas and golden suite (1.2), fixtures and labeled corpus (1.3), Swift and C# golden consumers (1.4), support matrix document (1.6). Cloud skeleton: local part done, remote deploy pending credentials (1.5). Lint, a CI definition (not yet run on GitHub) and the error and telemetry string catalogs (1.5a) are done. Open: rest of 1.1, spikes 1.7 to 1.11. No minimum version is tested. |
+| 2 Windows SimBridge | in progress | Platform-neutral core built and tested on macOS: adapter protocol and supervision, freshness, pairing (commit-reveal), file service, LAN server and relay uplink. SimConnect, WPF, tray, installer and every Windows or MSFS check are not started. |
+| 3 Clients and workspace | in progress | iOS private chart workspace, flight workspace and SimBridge pairing (simulator only). Laptop web app in `apps/web`: flights, SimBrief and .PLN import, reader, slots, markup (Chromium only). |
+| 4 Catalog, reader, calibration, annotations | in progress | Shared TypeScript and Swift logic for rights, annotations, calibration and matching with shared vectors. Web and iOS calibrate on the upright page. iOS draws the aircraft on a calibrated plate from live telemetry (simulator with a fake adapter only). |
+| 5 Offline packs and browser telemetry | in progress | Web offline startup, storage readiness, quota and eviction handling, basemap download, weather and network layers (Chromium only; synthetic map style and provider documents). No iOS offline packs. Browser LAN spike built; real-browser checklist not run. |
+| 6 Remote telemetry and sync | in progress | Cloud relay and bridge uplink built and tested locally. No end-to-end encryption protocol (DR-0003), so the uplink cannot send aircraft state. Server side of accounts and sync built and tested locally; no clients, mail provider, VATSIM credentials or deployment. |
+| 7 Providers and catalog operations | in progress | Weather, VATSIM and IVAO adapters, cloud proxy, provider terms records. Terms are unconfirmed for weather, VATSIM, IVAO, openAIP and SimBrief. |
 | 8 Release and operations | not started | |
 
 ## Next steps
 
-Ordered by dependency. Items marked (needs owner) cannot finish without something from the project owner.
-
-1. **Finish task 1.1.** Add lint, a CI definition that runs `npm test`, `swift test` and `dotnet test` on a clean checkout, and decide whether to approve the npm install scripts for esbuild, workerd and fsevents. Closes part of VC-PLAT-11.
-2. **Task 1.5a.** Map every error code and telemetry state to a string-catalog key in each client stack, with a lint for missing keys and banned copy patterns (R20, VC-UI-1).
-3. **Spike 1.8, browser LAN harness.** Build the test page and local WebSocket server in `tools/spikes/browser-lan` (the directory does not exist yet) and run it on the macOS browsers with internet disabled. Windows browsers stay pending (DR-0002, DR-0006; VC-PLAT-3 to 5).
-4. **Spike 1.9, relay protocol.** Shortlist E2E protocols and maintained libraries for Swift, TypeScript and C#, and check cross-language vectors (DR-0003; VC-PLAT-6).
-5. **Spike 1.10, reader prototype.** PDFKit with PencilKit and a simulated telemetry feed on the large fixture, in the iOS simulator. The reader and ink exist. The telemetry feed and the benchmark do not. This is a prototype only. VC-IOS-1 needs a physical iPad (needs owner: the oldest iPad to support, DR-0007).
-6. **Start the work that needs no special hardware.** Pure logic in `domain-ts` and `SimPlateCore`. Swift calibration math (4.7) and the local matcher (4.3) are done. Still open: the freshness state machine 2.2, the annotation reducer 4.11, the rights check 4.1, the flight model 3.1, and TypeScript parity for calibration and matching. Platform-neutral .NET parts of SimBridge (2.1, 2.2, 2.4, 2.6) build and test on this Mac with the .NET 10 SDK.
-   - Official charts, local only: five DAP PDFs are staged in the simulator Files app under Airservices' local-testing permission (DR-0009). `SSYAD01-187_26NOV2026.pdf` has been imported through Files in the iPad simulator. The other four are staged only. Official matching, calibration, VC-CAL-3 (the 20-page evaluation) and VC-CAL-4 results have not started. Keep the files out of Git, bundles and catalogs.
-7. **Run the pending checks once the dependency exists.**
-   - Windows machine with MSFS 2020 and MSFS 2024 installed: spike 1.7 (SimConnect runtime, DR-0001), then WP2 runtime cases. (needs owner)
-   - Cloudflare account and credentials, plus a staging environment: remote deploy for 1.5 (VC-CLOUD-3) and the D1 spike 1.11. (needs owner)
-   - Physical iPhone and iPad: VC-PLAT-8 and VC-IOS-1. (needs owner)
-   - AWS credentials for Bedrock: VC-MATCH-3. (needs owner)
-   - Apple developer account, Windows code-signing certificate, VATSIM developer registration, SimBrief access: WP6 to WP8 cases. (needs owner)
-8. **Owner decisions.** Windows 10 support (O-1 in the support matrix). Companion product name check (TR 11). Which oldest iPad and iOS version to claim, after VC-PLAT-8 evidence. Airservices acquisition stays deferred for release ([DR-0009](decisions/DR-0009-australian-chart-acquisition.md)). Airservices has granted written permission for local testing of official DAP PDFs only. No right exists to distribute, host, bundle, redistribute, build an acquisition adapter or use them commercially. The owner chooses private import only, or authorizes a further permission request or DAP licence purchase.
+1. **Sync in the clients** (iOS and web) against the accounts and sync contracts.
+2. **Choose the relay encryption protocol** (DR-0003, VC-PLAT-6). The relay path stays unusable until then.
+3. **Decide how the web client trusts the bridge certificate** (DR-0002).
+4. **Before public sign-in:** shared rate limits and a bot check on email codes (`services/cloud/README.md`, Left for deployment).
+5. **Run the checks that need the owner:** Windows with MSFS 2020 and 2024; physical iPhone and iPad; Cloudflare and AWS credentials; Apple developer account; Windows signing certificate; VATSIM registration; provider terms.
+6. **Owner decisions:** npm install scripts (left unapproved; checks pass without them); hosted origin; Windows 10 support; oldest iPad; Airservices stays deferred for release ([DR-0009](decisions/DR-0009-australian-chart-acquisition.md)).
+7. Push and watch the first run of `.github/workflows/ci.yml`.
 
 ## Handoff log
 
 Newest first. Include the UI and copy review: screens, states and platforms inspected, issues fixed, render checks pending. Each entry: status, changed entry points, run commands, observed results, open assumptions.
+
+### 2027-01-02 SimBridge pairing on iOS, calibration frame, accounts and sync server
+
+- **Status.** Nothing committed or pushed. Built by Kiro CLI workers. The account then hit its monthly usage limit, so the orchestrator finished the security fixes and the iOS pairing work.
+- **Added.** iOS: QR and manual pairing, live telemetry, aircraft on a calibrated plate. Web: calibration on the upright page, with conversion of older saved calibrations. Cloud: accounts and sync, local only.
+- **Fixed.** A connected bridge with no snapshot no longer shows as unreachable (Swift and C#). The QR scanner closes after reading a code. The iPhone plate tab is no longer clipped.
+- **Security review** of accounts and sync: 1 high, 7 medium, 6 low. All addressed with regression tests. The fix worker stopped before reporting; the orchestrator read the source diff, updated the README and fixed lint and one schema limit. The fixes have had no second independent review. Left: per-client limits are per isolate and the email code limits can still be exhausted from several clients.
+- **Observed** (macOS, local, merged tree). `npm ci`, `npm audit` (0), lint, typecheck, fixtures, `dotnet format`, Swift format lint pass. `npm test`: web 214, contracts 433, domain 358, importers 58, cloud 1555, providers 55, fixtures 47. `dotnet test`: 61, 755, 60, 114, 255, 289. `swift test`: 293. Simulator build and Playwright (150) pass. `SimPlateTests` passed on the iPad simulator before the merge.
+- **Not verified.** Windows, MSFS, physical devices, camera scanning, VoiceOver, non-Chromium browsers, deployed Cloudflare and AWS, real D1, a rendered sign-in email, GitHub Actions.
+- **UI and copy review.** iOS pairing: `docs/reviews/wp4-pairing/` with inspected and pending states. Sign-in, link, unlink and delete email text read in source only.
+
+### 2027-01-02 iOS flight workspace, web offline and map, Swift SimBridge client, host shutdown
+
+- **Status.** Nothing committed or pushed. Built by Kiro CLI workers, merged into the main checkout.
+- **Added.** iOS: iPhone calibration and preview, rotated-page fix, flight list and workspace, SimBrief and .PLN importers in Swift, markup on the shared operation log. Existing PencilKit ink is kept read-only: it cannot be erased, undone, synced or exported. `SimPlateCore/Bridge`: SimBridge pairing, certificate pinning, telemetry and file client, with no app screens yet. Web: offline startup and storage, calibration and preview, keyboard placement, MapLibre map, weather, VATSIM and IVAO through the proxy.
+- **Fixed.** Revoking a device now aborts its HTTP connection. `SimPlate.Host` exits on SIGTERM.
+- **Observed** (macOS, local, merged tree). `npm ci`, `npm audit` (0 vulnerabilities), lint, typecheck pass. `npm test`: web 202, contracts 221, domain 347, importers 58, cloud 865, providers 55, fixtures 47. Fixture checks and `dotnet format` pass. `dotnet test`: 61, 398, 60, 114, 240, 289. Swift format lint passes. `swift test`: 279. Simulator build and `SimPlateTests` pass. Playwright (Chromium): 128 passed at the last web merge, not re-run after the iOS merge.
+- **Not verified.** Windows, MSFS, physical devices, VoiceOver, non-Chromium browsers, deployed Cloudflare and AWS, GitHub Actions, live providers and real basemap tiles.
+- **Known gaps.** A connected bridge with no snapshot shows as unreachable. Web calibration uses the unrotated page, iOS the rotated page. The manual pairing code carries no address.
+- **UI and copy review.** Rendered: `docs/reviews/wp3-web/`, `wp3-ios/`, `wp4-ios/`, each with a README of states inspected and pending. Web map review screenshots are not kept; `npm run review:screens -w @simplate/web -- map.review.ts` regenerates them. On iPhone the last plate tab is clipped beside Library.
+- **In progress.** iOS pairing and live position, web calibration frame, server side of accounts and sync.
+
+### 2027-01-01 Parallel build-out (web, SimBridge, cloud, shared logic)
+
+- **Status.** Nothing committed or pushed. Kiro CLI workers (`claude-sonnet-5.5`) in temporary worktrees; each result was merged and the full check set re-run on the combined tree.
+- **Added.** `apps/web`; `apps/simbridge` core, protocol, file service, host, LAN server, relay uplink; `services/cloud` relay, match ranking, provider proxy; `services/providers`; `packages/importers`; shared logic in `packages/domain-ts` and `SimPlateCore`; LAN and provider schemas; `tools/spikes/browser-lan`; `.swift-format`.
+- **Security reviews.** Two independent reviews. First: 2 high, 5 medium, 5 low, 2 info. Second (LAN server): 1 high, 1 medium, 4 low. The second high broke the manual-code authentication string and was replaced with commit-reveal. Fixes merged with tests. Still open: a blocking in-process hub subscriber, a certificate key without DPAPI, no certificate rotation, unauthenticated connection slots can be churned.
+- **Behavior to know.** Online match ranking needs a relay-paired device and has a hard cap of 100 model calls a day. Provider proxy and Bedrock have never run against real services.
+- **Not verified.** No Windows, MSFS, physical device, non-Chromium browser, deployed Cloudflare, GitHub Actions or live provider run.
+- **UI and copy review.** Web: rendered Chromium screenshots in `docs/reviews/wp3-web/`, with its README listing states inspected and pending. SimBridge and cloud added no user-facing screens.
+
+### 2027-01-01 Lint, CI definition and authored string catalogs (tasks 1.1 partial, 1.5a)
+
+- **Status.** 1.5a done. 1.1 still `[~]`: lint and CI definition added; the workflow has not run on GitHub. Nothing committed or pushed. Built by two Kiro CLI workers (`claude-sonnet-5.5`) in separate worktrees, then reviewed, merged and re-checked on the merged tree.
+- **Entry points.** `.github/workflows/ci.yml`, `eslint.config.js`, `apps/simbridge/global.json`; `packages/domain-ts` (new), `SimPlateCore` `AuthoredMessages.swift`, `CopyLint.swift`, `Resources/Localizable.xcstrings`, and `apps/simbridge/src/SimPlate.Messages`.
+- **Run.** See the README "Run the checks" block.
+- **Observed** (macOS, local). `npm ci`, lint, typecheck pass. `npm test`: contracts 80, domain 95, cloud 32, fixtures 47. Fixtures generate and check pass with no change under `contracts/`. `dotnet format --verify-no-changes` passes; `dotnet test`: 89 and 56 passed. `swift test`: 76 passed. `xcodebuild` of the `SimPlate` scheme for a generic iOS simulator succeeded.
+- **Fixed in review.** A missing Swift catalog entry could show its raw key. Stale-age plurals followed the device locale, so `fr_FR` would format "0 second old".
+- **Not done.** Swift format lint: 6,895 warnings with default settings, 290 with a config matching the repo style. Not run: Windows, Linux, GitHub runners, a French device. `npm audit` reports 10 vulnerabilities; the lint worker traced them to the existing cloud and vitest dependencies (not re-checked here).
+- **UI and copy review.** New strings are in the three catalogs, identical in English and checked by a cross-stack test and a pattern lint. The strings were inventoried; no screen displays them, so there is no rendered review yet. Review as product copy before adoption: "SimBridge has not approved this device.", "A firewall is blocking the connection to SimBridge.", and the `storage_evicted`, `asset_rights_denied` and `sync_conflict` messages. `remedy.none` reads "No action available"; screens should show no control for it. `disconnected` does not say whether the simulator or SimBridge is unreachable.
 
 ### 2027-01-01 Local-testing permission, official test PDFs, and iPad manual-coordinate preview
 

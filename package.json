@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "apps/web",
     "packages/*",
     "services/*",
     "tools/*"
@@ -11,6 +12,15 @@
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "fixtures:generate": "npm run generate -w @simplate/fixtures",
-    "fixtures:check": "npm run check -w @simplate/fixtures"
+    "fixtures:check": "npm run check -w @simplate/fixtures",
+    "lint": "eslint apps/web packages services tools"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.79.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }

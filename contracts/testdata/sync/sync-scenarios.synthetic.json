@@ -1,0 +1,1082 @@
+{
+  "fixtureLabel": "SYNTHETIC SYNC SCENARIOS — NOT FOR NAVIGATION",
+  "conventions": {
+    "accounts": "Every scenario starts with one empty account and two signed-in devices: A is dev_A_0001 and B is dev_B_0001. Steps are pushes, in order. A step's device makes all of its changes.",
+    "expect": "One expected result for each change, in order. serverRev is the account's revision counter, which starts at 0 and takes the next value for each change that is stored. A rejected change is not stored and takes none.",
+    "expectFlights": "The exact body of GET /v1/sync/flights/{flightId} after the last step.",
+    "expectPlates": "The exact plates of GET /v1/sync/plates after the last step.",
+    "expectPulledRevs": "The serverRev of each entry that GET /v1/sync/changes?since=0 returns after the last step, in order. Entries with no effect, and entries whose content was deleted, are not returned.",
+    "expectServerRev": "The head revision after the last step.",
+    "order": "The service orders by arrival. A device's own clock (`at`) is data and never decides which change wins."
+  },
+  "scenarios": [
+    {
+      "id": "choice-conflict-and-restore",
+      "description": "Two devices choose different arrival runways. The later server revision wins even though its device clock is earlier, and the earlier choice stays in history. A restore is a new revision. A restore of an unknown revision and a choice that repeats the current value change nothing.",
+      "steps": [
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_001",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_choice",
+              "clientOpId": "a_op_002",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:05:00Z",
+              "field": "arrivalRunway",
+              "value": "34L"
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 1
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 2
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "flight_choice",
+              "clientOpId": "b_op_003",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T00:30:00Z",
+              "field": "arrivalRunway",
+              "value": "16R"
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 3
+            }
+          ]
+        },
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_choice_restore",
+              "clientOpId": "a_op_004",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:00:00Z",
+              "field": "arrivalRunway",
+              "restoreRev": 1
+            },
+            {
+              "kind": "flight_choice_restore",
+              "clientOpId": "a_op_005",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:05:00Z",
+              "field": "arrivalRunway",
+              "restoreRev": 9
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 4
+            },
+            {
+              "outcome": "rejected",
+              "reason": "unknown_revision"
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "flight_choice",
+              "clientOpId": "b_op_006",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:10:00Z",
+              "field": "arrivalRunway",
+              "value": "34L"
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "ignored",
+              "serverRev": 5,
+              "reason": "no_change"
+            }
+          ]
+        }
+      ],
+      "expectFlights": {
+        "flt_000001": {
+          "schemaVersion": "1.0",
+          "flightId": "flt_000001",
+          "deleted": false,
+          "createdRev": 1,
+          "updatedRev": 4,
+          "route": {
+            "value": {
+              "source": "manual",
+              "departure": "YSSY",
+              "destination": "YMML"
+            },
+            "rev": 1,
+            "at": "2027-01-01T01:00:00Z",
+            "deviceId": "dev_A_0001"
+          },
+          "choices": {
+            "arrivalRunway": {
+              "value": "34L",
+              "rev": 3,
+              "at": "2027-01-01T02:00:00Z",
+              "deviceId": "dev_A_0001",
+              "history": [
+                {
+                  "value": "34L",
+                  "rev": 1,
+                  "at": "2027-01-01T01:05:00Z"
+                },
+                {
+                  "value": "16R",
+                  "rev": 2,
+                  "at": "2027-01-01T00:30:00Z"
+                },
+                {
+                  "value": "34L",
+                  "rev": 3,
+                  "at": "2027-01-01T02:00:00Z",
+                  "restoredFromRev": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expectPlates": [],
+      "expectPulledRevs": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectServerRev": 5
+    },
+    {
+      "id": "ink-merge-and-tombstone",
+      "description": "Each device adds its own ink and both keep it. One device erases an element while the other edits it offline: the erase wins, the edit is stored and changes nothing, and the erased element loses its content. An edit to an element the service has never seen is refused.",
+      "steps": [
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_007",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "el_A_0001",
+                "clientOpId": "a_op_008",
+                "deviceId": "dev_A_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:01:00Z",
+                "op": "add",
+                "element": {
+                  "kind": "pen",
+                  "points": [
+                    [
+                      0.1,
+                      0.1
+                    ],
+                    [
+                      0.2,
+                      0.2
+                    ]
+                  ],
+                  "color": "#ff0000",
+                  "width": 2
+                }
+              }
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 1
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 2
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "el_B_0001",
+                "clientOpId": "b_op_009",
+                "deviceId": "dev_B_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:02:00Z",
+                "op": "add",
+                "element": {
+                  "kind": "pen",
+                  "points": [
+                    [
+                      0.1,
+                      0.1
+                    ],
+                    [
+                      0.2,
+                      0.2
+                    ]
+                  ],
+                  "color": "#ff0000",
+                  "width": 2
+                }
+              }
+            },
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "op_B_0002",
+                "clientOpId": "b_op_010",
+                "deviceId": "dev_B_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:03:00Z",
+                "op": "remove",
+                "targetId": "el_A_0001"
+              }
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 3
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 4
+            }
+          ]
+        },
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "op_A_0002",
+                "clientOpId": "a_op_011",
+                "deviceId": "dev_A_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:04:00Z",
+                "op": "update",
+                "targetId": "el_A_0001",
+                "element": {
+                  "kind": "label",
+                  "points": [
+                    [
+                      0.5,
+                      0.5
+                    ]
+                  ],
+                  "text": "Level at 3000"
+                }
+              }
+            },
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "el_A_0002",
+                "clientOpId": "a_op_012",
+                "deviceId": "dev_A_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:05:00Z",
+                "op": "add",
+                "element": {
+                  "kind": "pen",
+                  "points": [
+                    [
+                      0.1,
+                      0.1
+                    ],
+                    [
+                      0.2,
+                      0.2
+                    ]
+                  ],
+                  "color": "#ff0000",
+                  "width": 2
+                }
+              }
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "ignored",
+              "serverRev": 5,
+              "reason": "element_deleted"
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 6
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "op_B_0003",
+                "clientOpId": "b_op_013",
+                "deviceId": "dev_B_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:06:00Z",
+                "op": "update",
+                "targetId": "el_X_0001",
+                "element": {
+                  "kind": "label",
+                  "points": [
+                    [
+                      0.5,
+                      0.5
+                    ]
+                  ],
+                  "text": "Level at 3000"
+                }
+              }
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "rejected",
+              "reason": "unknown_element"
+            }
+          ]
+        }
+      ],
+      "expectFlights": {
+        "flt_000001": {
+          "schemaVersion": "1.0",
+          "flightId": "flt_000001",
+          "deleted": false,
+          "createdRev": 1,
+          "updatedRev": 1,
+          "route": {
+            "value": {
+              "source": "manual",
+              "departure": "YSSY",
+              "destination": "YMML"
+            },
+            "rev": 1,
+            "at": "2027-01-01T01:00:00Z",
+            "deviceId": "dev_A_0001"
+          }
+        }
+      },
+      "expectPlates": [
+        {
+          "flightId": "flt_000001",
+          "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "edition": "2026-A",
+          "noteCount": 2,
+          "updatedRev": 6
+        }
+      ],
+      "expectPulledRevs": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "expectServerRev": 6
+    },
+    {
+      "id": "retry-dedup-and-recovery",
+      "description": "A device whose answer was lost sends the same changes again, then sends them again with one more. Each change is stored once, and a repeat answers duplicate with the original outcome and revision.",
+      "steps": [
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_014",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_choice",
+              "clientOpId": "a_op_015",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:01:00Z",
+              "field": "departureRunway",
+              "value": "16R"
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 1
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 2
+            }
+          ]
+        },
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_014",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_choice",
+              "clientOpId": "a_op_015",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:01:00Z",
+              "field": "departureRunway",
+              "value": "16R"
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "duplicate",
+              "serverRev": 1,
+              "originalOutcome": "applied"
+            },
+            {
+              "outcome": "duplicate",
+              "serverRev": 2,
+              "originalOutcome": "applied"
+            }
+          ]
+        },
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_014",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_choice",
+              "clientOpId": "a_op_015",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:01:00Z",
+              "field": "departureRunway",
+              "value": "16R"
+            },
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_016",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:02:00Z",
+              "field": "notes",
+              "baseRev": 0,
+              "value": "Brief at 0600."
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "duplicate",
+              "serverRev": 1,
+              "originalOutcome": "applied"
+            },
+            {
+              "outcome": "duplicate",
+              "serverRev": 2,
+              "originalOutcome": "applied"
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 3
+            }
+          ]
+        }
+      ],
+      "expectFlights": {
+        "flt_000001": {
+          "schemaVersion": "1.0",
+          "flightId": "flt_000001",
+          "deleted": false,
+          "createdRev": 1,
+          "updatedRev": 3,
+          "route": {
+            "value": {
+              "source": "manual",
+              "departure": "YSSY",
+              "destination": "YMML"
+            },
+            "rev": 1,
+            "at": "2027-01-01T01:00:00Z",
+            "deviceId": "dev_A_0001"
+          },
+          "notes": {
+            "value": "Brief at 0600.",
+            "rev": 1,
+            "at": "2027-01-01T01:02:00Z",
+            "deviceId": "dev_A_0001"
+          },
+          "choices": {
+            "departureRunway": {
+              "value": "16R",
+              "rev": 1,
+              "at": "2027-01-01T01:01:00Z",
+              "deviceId": "dev_A_0001"
+            }
+          }
+        }
+      },
+      "expectPlates": [],
+      "expectPulledRevs": [
+        1,
+        2,
+        3
+      ],
+      "expectServerRev": 3
+    },
+    {
+      "id": "document-field-conflict",
+      "description": "Two devices write the notes from the same base. The second write is stored as a conflict and not applied, so neither text is lost. A second write that starts over with the route conflicts too. The conflict on the notes ends when an applied write to the notes names it in resolves. The conflict on the route stays until a route write names it.",
+      "steps": [
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_017",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_018",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:01:00Z",
+              "field": "notes",
+              "baseRev": 0,
+              "value": "From A."
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 1
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 2
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "b_op_019",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:02:00Z",
+              "field": "notes",
+              "baseRev": 0,
+              "value": "From B."
+            },
+            {
+              "kind": "flight_field",
+              "clientOpId": "b_op_020",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:03:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "conflict",
+              "serverRev": 3,
+              "reason": "base_rev_mismatch"
+            },
+            {
+              "outcome": "conflict",
+              "serverRev": 4,
+              "reason": "flight_exists"
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "b_op_021",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:04:00Z",
+              "field": "notes",
+              "baseRev": 1,
+              "value": "From A. And B.",
+              "resolves": [
+                3
+              ]
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 5
+            }
+          ]
+        }
+      ],
+      "expectFlights": {
+        "flt_000001": {
+          "schemaVersion": "1.0",
+          "flightId": "flt_000001",
+          "deleted": false,
+          "createdRev": 1,
+          "updatedRev": 5,
+          "route": {
+            "value": {
+              "source": "manual",
+              "departure": "YSSY",
+              "destination": "YMML"
+            },
+            "rev": 1,
+            "at": "2027-01-01T01:00:00Z",
+            "deviceId": "dev_A_0001"
+          },
+          "notes": {
+            "value": "From A. And B.",
+            "rev": 2,
+            "at": "2027-01-01T01:04:00Z",
+            "deviceId": "dev_B_0001"
+          },
+          "conflicts": [
+            {
+              "serverRev": 4,
+              "field": "route",
+              "deviceId": "dev_B_0001"
+            }
+          ]
+        }
+      },
+      "expectPlates": [],
+      "expectPulledRevs": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expectServerRev": 5
+    },
+    {
+      "id": "conflict-stays-until-named",
+      "description": "Two devices write the notes from the same base, and the second write is stored as a conflict. A later applied write to the notes from the first device does not name the conflict, so the conflict stays in the flight view. The text of the second write is not lost.",
+      "steps": [
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_030",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_031",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:01:00Z",
+              "field": "notes",
+              "baseRev": 0,
+              "value": "From A."
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 1
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 2
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "b_op_032",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:02:00Z",
+              "field": "notes",
+              "baseRev": 0,
+              "value": "From B."
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "conflict",
+              "serverRev": 3,
+              "reason": "base_rev_mismatch"
+            }
+          ]
+        },
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_033",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:03:00Z",
+              "field": "notes",
+              "baseRev": 1,
+              "value": "From A, edited."
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 4
+            }
+          ]
+        }
+      ],
+      "expectFlights": {
+        "flt_000001": {
+          "schemaVersion": "1.0",
+          "flightId": "flt_000001",
+          "deleted": false,
+          "createdRev": 1,
+          "updatedRev": 4,
+          "route": {
+            "value": {
+              "source": "manual",
+              "departure": "YSSY",
+              "destination": "YMML"
+            },
+            "rev": 1,
+            "at": "2027-01-01T02:00:00Z",
+            "deviceId": "dev_A_0001"
+          },
+          "notes": {
+            "value": "From A, edited.",
+            "rev": 2,
+            "at": "2027-01-01T02:03:00Z",
+            "deviceId": "dev_A_0001"
+          },
+          "conflicts": [
+            {
+              "serverRev": 3,
+              "field": "notes",
+              "deviceId": "dev_B_0001"
+            }
+          ]
+        }
+      },
+      "expectPlates": [],
+      "expectPulledRevs": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectServerRev": 4
+    },
+    {
+      "id": "deletion-wins",
+      "description": "A flight is deleted while another device keeps editing it offline. The edits are stored and change nothing. The flight keeps only a deletion marker and its earlier changes lose their content.",
+      "steps": [
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_field",
+              "clientOpId": "a_op_022",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:00:00Z",
+              "field": "route",
+              "baseRev": 0,
+              "value": {
+                "source": "manual",
+                "departure": "YSSY",
+                "destination": "YMML"
+              }
+            },
+            {
+              "kind": "flight_choice",
+              "clientOpId": "a_op_023",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T01:01:00Z",
+              "field": "approach",
+              "value": "ILS Z RWY 34L"
+            },
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "el_A_0001",
+                "clientOpId": "a_op_024",
+                "deviceId": "dev_A_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T01:02:00Z",
+                "op": "add",
+                "element": {
+                  "kind": "pen",
+                  "points": [
+                    [
+                      0.1,
+                      0.1
+                    ],
+                    [
+                      0.2,
+                      0.2
+                    ]
+                  ],
+                  "color": "#ff0000",
+                  "width": 2
+                }
+              }
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 1
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 2
+            },
+            {
+              "outcome": "applied",
+              "serverRev": 3
+            }
+          ]
+        },
+        {
+          "device": "A",
+          "push": [
+            {
+              "kind": "flight_delete",
+              "clientOpId": "a_op_025",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:00:00Z"
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "applied",
+              "serverRev": 4
+            }
+          ]
+        },
+        {
+          "device": "B",
+          "push": [
+            {
+              "kind": "flight_choice",
+              "clientOpId": "b_op_026",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:01:00Z",
+              "field": "approach",
+              "value": "RNP RWY 34L"
+            },
+            {
+              "kind": "annotation",
+              "annotation": {
+                "schemaVersion": "1.0",
+                "opId": "el_B_0001",
+                "clientOpId": "b_op_027",
+                "deviceId": "dev_B_0001",
+                "flightId": "flt_000001",
+                "setId": "set_000001",
+                "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "edition": "2026-A",
+                "page": 1,
+                "rotation": 0,
+                "at": "2027-01-01T02:02:00Z",
+                "op": "add",
+                "element": {
+                  "kind": "pen",
+                  "points": [
+                    [
+                      0.1,
+                      0.1
+                    ],
+                    [
+                      0.2,
+                      0.2
+                    ]
+                  ],
+                  "color": "#ff0000",
+                  "width": 2
+                }
+              }
+            },
+            {
+              "kind": "flight_field",
+              "clientOpId": "b_op_028",
+              "flightId": "flt_000001",
+              "at": "2027-01-01T02:03:00Z",
+              "field": "notes",
+              "baseRev": 0,
+              "value": "Late note."
+            }
+          ],
+          "expect": [
+            {
+              "outcome": "ignored",
+              "serverRev": 5,
+              "reason": "flight_deleted"
+            },
+            {
+              "outcome": "ignored",
+              "serverRev": 6,
+              "reason": "flight_deleted"
+            },
+            {
+              "outcome": "ignored",
+              "serverRev": 7,
+              "reason": "flight_deleted"
+            }
+          ]
+        }
+      ],
+      "expectFlights": {
+        "flt_000001": {
+          "schemaVersion": "1.0",
+          "flightId": "flt_000001",
+          "deleted": true,
+          "createdRev": 1,
+          "updatedRev": 4,
+          "deletedRev": 4
+        }
+      },
+      "expectPlates": [],
+      "expectPulledRevs": [
+        4
+      ],
+      "expectServerRev": 7
+    }
+  ]
+}

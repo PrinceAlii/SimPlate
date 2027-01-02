@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SimPlateCore
 
 private struct CalibrationVectorFixture: Decodable {
@@ -170,16 +171,21 @@ struct CalibrationGoldenTests {
             for (actual, expected) in zip(actualMatrix, normalizedExpectedMatrix) {
                 #expect(abs(actual - expected) < 1e-6, Comment(rawValue: "\(id): \(actual) != \(expected)"))
             }
-            #expect(result.referenceResidualMeters.count == (vector.referencePoints?.count ?? -1), Comment(rawValue: id))
+            #expect(
+                result.referenceResidualMeters.count == (vector.referencePoints?.count ?? -1), Comment(rawValue: id))
             #expect(result.checkResidualMeters.count == vector.checkPoints.count, Comment(rawValue: id))
             for residual in result.referenceResidualMeters {
                 #expect(residual < 0.01, Comment(rawValue: "\(id) reference residual should be near zero meters"))
             }
             for (actual, check) in zip(result.checkResidualMeters, vector.checkPoints) {
-                #expect(abs(actual - check.expectedResidualMeters) < 0.01, Comment(rawValue: "\(id) independent check in meters"))
+                #expect(
+                    abs(actual - check.expectedResidualMeters) < 0.01,
+                    Comment(rawValue: "\(id) independent check in meters"))
             }
             let worstCheckResidual = try #require(result.checkResidualMeters.max())
-            #expect(abs(result.worstResidualMeters - max(worstCheckResidual, result.referenceResidualMeters.max() ?? 0)) < 0.01, Comment(rawValue: id))
+            #expect(
+                abs(result.worstResidualMeters - max(worstCheckResidual, result.referenceResidualMeters.max() ?? 0))
+                    < 0.01, Comment(rawValue: id))
             for raw in [[0.15, 0.2], [0.85, 0.2], [0.85, 0.35], [0.15, 0.35]] {
                 let page = fixture.point(raw)
                 let coordinate = try #require(result.coordinate(for: page, matching: vector.binding.value))
@@ -195,7 +201,8 @@ struct CalibrationGoldenTests {
         let fixture = try fixture()
         let affine = try vector("affine-independent-check", in: fixture)
         let region = fixture.regionVectors.concavePlan
-        let result = try ManualChartCalibration.fit(request: request(affine, fixture: fixture, region: region.validRegion))
+        let result = try ManualChartCalibration.fit(
+            request: request(affine, fixture: fixture, region: region.validRegion))
         let matching = affine.binding.value
 
         for raw in region.inside {
@@ -218,13 +225,21 @@ struct CalibrationGoldenTests {
         let changedBindings = fixture.bindingMismatchVectors.map { mismatch -> CalibrationDocumentBinding in
             switch mismatch.change {
             case "assetSHA256":
-                return CalibrationDocumentBinding(assetSHA256: mismatch.stringValue ?? "", edition: matching.edition, page: matching.page, frame: matching.frame)
+                return CalibrationDocumentBinding(
+                    assetSHA256: mismatch.stringValue ?? "", edition: matching.edition, page: matching.page,
+                    frame: matching.frame)
             case "edition":
-                return CalibrationDocumentBinding(assetSHA256: matching.assetSHA256, edition: mismatch.stringValue ?? "", page: matching.page, frame: matching.frame)
+                return CalibrationDocumentBinding(
+                    assetSHA256: matching.assetSHA256, edition: mismatch.stringValue ?? "", page: matching.page,
+                    frame: matching.frame)
             case "page":
-                return CalibrationDocumentBinding(assetSHA256: matching.assetSHA256, edition: matching.edition, page: mismatch.integerValue ?? 0, frame: matching.frame)
+                return CalibrationDocumentBinding(
+                    assetSHA256: matching.assetSHA256, edition: matching.edition, page: mismatch.integerValue ?? 0,
+                    frame: matching.frame)
             case "frame":
-                return CalibrationDocumentBinding(assetSHA256: matching.assetSHA256, edition: matching.edition, page: matching.page, frame: mismatch.stringValue ?? "")
+                return CalibrationDocumentBinding(
+                    assetSHA256: matching.assetSHA256, edition: matching.edition, page: matching.page,
+                    frame: mismatch.stringValue ?? "")
             default:
                 Issue.record("unknown binding mismatch \(mismatch.change)")
                 return matching
@@ -242,7 +257,8 @@ struct CalibrationGoldenTests {
         let affine = try vector("affine-independent-check", in: fixture)
         let region = fixture.regionVectors.multiInsetPlanPageOne
         #expect(affine.binding.page == region.page)
-        let result = try ManualChartCalibration.fit(request: request(affine, fixture: fixture, region: region.validRegion))
+        let result = try ManualChartCalibration.fit(
+            request: request(affine, fixture: fixture, region: region.validRegion))
         let matching = affine.binding.value
 
         for raw in region.inside {
@@ -312,15 +328,16 @@ struct CalibrationGoldenTests {
             validRegion: [CalibrationPagePoint]? = nil,
             policy: CalibrationAcceptancePolicy? = nil
         ) throws -> ValidatedChartCalibration {
-            try ManualChartCalibration.fit(request: CalibrationFitRequest(
-                binding: binding ?? base.binding.value,
-                kind: base.kind,
-                referencePoints: references ?? refs,
-                checkPoints: checkPoints ?? checks,
-                validRegion: validRegion ?? region,
-                chartClass: base.chartClass,
-                policy: policy ?? base.policy.value
-            ))
+            try ManualChartCalibration.fit(
+                request: CalibrationFitRequest(
+                    binding: binding ?? base.binding.value,
+                    kind: base.kind,
+                    referencePoints: references ?? refs,
+                    checkPoints: checkPoints ?? checks,
+                    validRegion: validRegion ?? region,
+                    chartClass: base.chartClass,
+                    policy: policy ?? base.policy.value
+                ))
         }
 
         #expect(throws: CalibrationError.weakGeometry) {
@@ -339,13 +356,17 @@ struct CalibrationGoldenTests {
         }
         #expect(throws: CalibrationError.insufficientReferencePoints) { _ = try fit(references: Array(refs.prefix(3))) }
         #expect(throws: CalibrationError.insufficientCheckPoints) { _ = try fit(checkPoints: []) }
-        #expect(throws: CalibrationError.duplicateControlPoint) { _ = try fit(references: Array(refs.prefix(4)) + [refs[0]]) }
+        #expect(throws: CalibrationError.duplicateControlPoint) {
+            _ = try fit(references: Array(refs.prefix(4)) + [refs[0]])
+        }
         #expect(throws: CalibrationError.invalidCoordinate) {
-            let bad = CalibrationControlPoint(page: CalibrationPagePoint(x: 1.01, y: 0.4), coordinate: refs[0].coordinate)
+            let bad = CalibrationControlPoint(
+                page: CalibrationPagePoint(x: 1.01, y: 0.4), coordinate: refs[0].coordinate)
             _ = try fit(references: [bad] + Array(refs.dropFirst()))
         }
         #expect(throws: CalibrationError.invalidCoordinate) {
-            let bad = CalibrationControlPoint(page: CalibrationPagePoint(x: 0.3, y: .nan), coordinate: refs[0].coordinate)
+            let bad = CalibrationControlPoint(
+                page: CalibrationPagePoint(x: 0.3, y: .nan), coordinate: refs[0].coordinate)
             _ = try fit(references: [bad] + Array(refs.dropFirst()))
         }
         #expect(throws: CalibrationError.invalidPolicy) {
@@ -353,10 +374,14 @@ struct CalibrationGoldenTests {
         }
         #expect(throws: CalibrationError.invalidRegion) { try fit(validRegion: Array(region.prefix(3))) }
         #expect(throws: CalibrationError.invalidBinding) {
-            try fit(binding: CalibrationDocumentBinding(assetSHA256: "bad", edition: "SYNTHETIC-A", page: 1, frame: "synthetic-plan"))
+            try fit(
+                binding: CalibrationDocumentBinding(
+                    assetSHA256: "bad", edition: "SYNTHETIC-A", page: 1, frame: "synthetic-plan"))
         }
         #expect(throws: CalibrationError.invalidBinding) {
-            try fit(binding: CalibrationDocumentBinding(assetSHA256: base.binding.assetSHA256, edition: "SYNTHETIC-A", page: 0, frame: "synthetic-plan"))
+            try fit(
+                binding: CalibrationDocumentBinding(
+                    assetSHA256: base.binding.assetSHA256, edition: "SYNTHETIC-A", page: 0, frame: "synthetic-plan"))
         }
     }
 

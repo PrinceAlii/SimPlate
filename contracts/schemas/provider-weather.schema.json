@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/provider-weather.schema.json",
+  "title": "Weather proxy response",
+  "description": "Success body of GET /v1/providers/weather/metar. One entry per requested station, sorted by identifier. report is null when the provider has none. Times are milliseconds since the epoch. fetchedAt is when SimPlate received the result. Measure age from report.observedAt. rawText is untrusted text. Failures use the errors contract.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "provider": { "$ref": "#/$defs/provider" },
+    "stations": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/station" } }
+  },
+  "required": ["schemaVersion", "provider", "stations"],
+  "additionalProperties": false,
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "properties": {
+        "id": { "const": "weather" },
+        "name": { "type": "string", "minLength": 1 },
+        "attribution": { "$ref": "#/$defs/attribution" }
+      },
+      "required": ["id", "name", "attribution"],
+      "additionalProperties": false
+    },
+    "attribution": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "url": { "type": ["string", "null"], "pattern": "^https://" }
+      },
+      "required": ["text", "url"],
+      "additionalProperties": false
+    },
+    "station": {
+      "type": "object",
+      "properties": {
+        "icao": { "type": "string", "pattern": "^[A-Z0-9]{4}$" },
+        "fetchedAt": { "type": "number", "minimum": 0 },
+        "report": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/report" }] }
+      },
+      "required": ["icao", "fetchedAt", "report"],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "icao": { "type": "string", "pattern": "^[A-Z0-9]{4}$" },
+        "observedAt": { "type": "number", "exclusiveMinimum": 0 },
+        "rawText": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "wind": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/wind" }] },
+        "temperatureC": { "type": ["number", "null"] },
+        "dewpointC": { "type": ["number", "null"] },
+        "altimeterHpa": { "type": ["number", "null"] },
+        "visibility": { "type": ["string", "null"], "maxLength": 32 },
+        "source": {
+          "type": "object",
+          "properties": {
+            "providerId": { "const": "weather" },
+            "name": { "type": "string", "minLength": 1 }
+          },
+          "required": ["providerId", "name"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["icao", "observedAt", "rawText", "wind", "temperatureC", "dewpointC", "altimeterHpa", "visibility", "source"],
+      "additionalProperties": false
+    },
+    "wind": {
+      "type": "object",
+      "properties": {
+        "directionDeg": { "type": ["number", "null"], "minimum": 0, "exclusiveMaximum": 360 },
+        "speedKt": { "type": "number", "minimum": 0 },
+        "gustKt": { "type": ["number", "null"], "minimum": 0 },
+        "reference": { "enum": ["true", "magnetic"] }
+      },
+      "required": ["directionDeg", "speedKt", "gustKt", "reference"],
+      "additionalProperties": false
+    }
+  }
+}

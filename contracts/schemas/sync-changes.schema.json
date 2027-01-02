@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplate.app/contracts/sync-changes.schema.json",
+  "title": "Sync changes",
+  "description": "Answer to GET /v1/sync/changes?since=N: stored changes in server revision order. A client applies entries with outcome applied in that order and keeps the rest as history. serverRev is the head when the answer was read. nextSince is the cursor for the next request and is not always the last entry's revision, because the changes of deleted flights are removed and leave gaps. appliedRev is the revision the service gave the changed field.",
+  "type": "object",
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "properties": {
+        "serverRev": { "type": "integer", "minimum": 1 },
+        "outcome": { "$ref": "sync-push-result.schema.json#/$defs/outcome" },
+        "reason": { "$ref": "sync-push-result.schema.json#/$defs/reason" },
+        "deviceId": { "$ref": "common.schema.json#/$defs/id" },
+        "appliedRev": { "type": "integer", "minimum": 1 },
+        "change": { "$ref": "sync-push.schema.json#/$defs/change" }
+      },
+      "required": ["serverRev", "outcome", "deviceId", "change"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "accountId": { "$ref": "common.schema.json#/$defs/id" },
+    "serverRev": { "type": "integer", "minimum": 0 },
+    "nextSince": { "type": "integer", "minimum": 0 },
+    "hasMore": { "type": "boolean" },
+    "entries": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/entry" } }
+  },
+  "required": ["schemaVersion", "accountId", "serverRev", "nextSince", "hasMore", "entries"],
+  "additionalProperties": false
+}

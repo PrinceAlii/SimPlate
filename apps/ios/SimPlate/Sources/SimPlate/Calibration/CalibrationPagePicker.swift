@@ -10,9 +10,10 @@ struct CalibrationPickerMarker: Equatable, Identifiable {
     let isSelected: Bool
 }
 
-/// Shows one unrotated page with the reader's tiled PDF renderer. A tap is converted from the page
-/// view's own coordinates, so zoom and scroll position cannot shift the normalized result. The view
-/// has no rotation control: points are stored against the unrotated crop rect.
+/// Shows one upright page with the reader's tiled PDF renderer. A tap is converted from the page
+/// view's own coordinates, so zoom and scroll position cannot shift the normalized result. The page
+/// appears as its own `/Rotate` displays it and the view has no rotation control, so points are stored
+/// against that upright surface.
 struct CalibrationPagePicker: UIViewRepresentable {
     let page: PDFPage
     let geometry: CalibrationPageGeometry
@@ -90,7 +91,8 @@ final class CalibrationPickerContainer: UIView, UIScrollViewDelegate {
         configuration = newConfiguration
         if loadedPage !== newConfiguration.page {
             loadedPage = newConfiguration.page
-            let size = CGSize(width: newConfiguration.geometry.cropWidth, height: newConfiguration.geometry.cropHeight)
+            let size = CGSize(
+                width: newConfiguration.geometry.surfaceWidth, height: newConfiguration.geometry.surfaceHeight)
             scrollView.zoomScale = 1
             pageView.frame = CGRect(origin: .zero, size: size)
             pageView.page = newConfiguration.page
@@ -103,7 +105,7 @@ final class CalibrationPickerContainer: UIView, UIScrollViewDelegate {
         pageView.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: "Place at center of view") { [weak self] _ in
                 self?.pickAtCenter() ?? false
-            },
+            }
         ]
         refreshOverlay()
     }
@@ -157,10 +159,11 @@ final class CalibrationPickerContainer: UIView, UIScrollViewDelegate {
     @discardableResult
     private func pick(at surfacePoint: CGPoint) -> Bool {
         guard let configuration,
-              let point = configuration.geometry.normalizedPoint(
+            let point = configuration.geometry.normalizedPoint(
                 surfaceX: Double(surfacePoint.x),
                 surfaceY: Double(surfacePoint.y)
-              ) else { return false }
+            )
+        else { return false }
         configuration.onPick(point)
         return true
     }
@@ -183,12 +186,14 @@ final class CalibrationPickerContainer: UIView, UIScrollViewDelegate {
             markerViews[id] = nil
         }
         for marker in configuration.markers {
-            let view = markerViews[marker.id] ?? {
-                let created = CalibrationMarkerView()
-                overlay.addSubview(created)
-                markerViews[marker.id] = created
-                return created
-            }()
+            let view =
+                markerViews[marker.id]
+                ?? {
+                    let created = CalibrationMarkerView()
+                    overlay.addSubview(created)
+                    markerViews[marker.id] = created
+                    return created
+                }()
             view.configure(label: marker.label, isCheck: marker.isCheck, isSelected: marker.isSelected, color: Self.ink)
             view.center = overlayPoint(for: marker.point)
         }
@@ -205,7 +210,9 @@ final class CalibrationPickerContainer: UIView, UIScrollViewDelegate {
         outlineLayer.lineWidth = configuration.outlineIsSelected ? 3 : 2
         outlineLayer.lineDashPattern = points.count >= 3 ? nil : [6, 4]
         // Corner dots keep an unfinished outline visible.
-        overlay.layer.sublayers?.filter { $0.name == "corner" }.forEach { $0.removeFromSuperlayer() }
+        for layer in overlay.layer.sublayers?.filter({ $0.name == "corner" }) ?? [] {
+            layer.removeFromSuperlayer()
+        }
         for point in points {
             let dot = CAShapeLayer()
             dot.name = "corner"
@@ -260,6 +267,7 @@ private final class CalibrationMarkerView: UIView {
         label.backgroundColor = isSelected ? color : UIColor.white.withAlphaComponent(0.9)
         label.sizeToFit()
         let size = CGSize(width: max(label.bounds.width + 6, 18), height: 16)
-        label.frame = CGRect(x: center.x + radius - 2, y: center.y - radius - size.height + 2, width: size.width, height: size.height)
+        label.frame = CGRect(
+            x: center.x + radius - 2, y: center.y - radius - size.height + 2, width: size.width, height: size.height)
     }
 }

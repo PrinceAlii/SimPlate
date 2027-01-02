@@ -1,0 +1,1227 @@
+{
+  "fixtureLabel": "SYNTHETIC FLIGHT VECTORS — NOT FOR NAVIGATION",
+  "conventions": {
+    "choices": "initial is the current choice or null. edits apply in order. A choice is {value, rev, at, deviceId?, history?}. The first revision is 1. A new value becomes rev + 1 and the superseded revision moves to history (ascending by rev, with no device). An edit whose value equals the current value, or repeats a history entry's value and at, changes nothing. An edit with restoreFromRev takes that history entry's value (its own value field is ignored), and adds a history record {value, rev, at, restoredFromRev} for the new revision. A later edit adds the superseded revision to history only when no entry with that rev exists. Rejected edits are listed by index and do not stop later edits. Errors: unknown_revision, empty_value.",
+    "phases": "Setting a phase changes only flight.phase. openPlate and pins are unchanged (expected.openPlate is omitted because it always equals the input). slots are the chart-strip entries for a phase in pin order.",
+    "slots": "state is linked only with a chartId, suggested only with at least one suggested chart id, otherwise unlinked. Actions: linked [open], suggested [confirm_suggestion, find, import], unlinked [find, import]. chartId is reported for linked slots only. A slot keeps its slotLabel.",
+    "pins": "steps run in order on the flight. suggest: ignored for a linked slot, [] makes it unlinked, otherwise it becomes suggested and drops any chartId. link: sets chartId and linked, drops suggestions. unlink: drops chartId and suggestions. A ref that matches no slot changes nothing. The first pin with the same phase and slotLabel is the match.",
+    "cycles": "route, chart and simulator cycles. Two cycles are comparable only when both are AIRAC identifiers YYNN with NN from 01 to 14. relation is a against b: same, newer, older or unknown. pairs are always route/chart, route/simulator, chart/simulator. mismatch is true when any pair is newer or older. cycles.route wins over routeAiracCycle, which stands in only when cycles.route is absent.",
+    "airacDates": "airacCycleOfDate maps a YYYY-MM-DD calendar date (UTC) to the AIRAC identifier in effect. Cycles are 28 days from 2020-01-02 (2001). The year is the year of the effective date. null for an invalid date. Years before 0100 are not supported and give null, so the two-digit cycle year cannot be confused with a later year."
+  },
+  "flight": {
+    "schemaVersion": "1.0",
+    "flightId": "flt_000001",
+    "title": "YSSY to YMML",
+    "route": {
+      "source": "manual",
+      "departure": "YSSY",
+      "destination": "YMML"
+    },
+    "phase": "preflight",
+    "pins": [
+      {
+        "phase": "approach",
+        "slotLabel": "ILS RWY 16",
+        "linkState": "unlinked"
+      },
+      {
+        "phase": "approach",
+        "slotLabel": "RNP RWY 34L",
+        "linkState": "linked",
+        "chartId": "chart_0002"
+      },
+      {
+        "phase": "approach",
+        "slotLabel": "ILS RWY 34R",
+        "linkState": "suggested",
+        "suggestedChartIds": [
+          "chart_0003",
+          "chart_0004"
+        ]
+      },
+      {
+        "phase": "departure",
+        "slotLabel": "SID BOREE",
+        "linkState": "linked"
+      },
+      {
+        "phase": "arrival",
+        "slotLabel": "STAR RIC1",
+        "linkState": "suggested"
+      }
+    ],
+    "openPlate": {
+      "chartId": "chart_0001",
+      "assetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "page": 2
+    }
+  },
+  "choiceVectors": [
+    {
+      "id": "first-pick",
+      "initial": null,
+      "edits": [
+        {
+          "value": "34L",
+          "at": "2026-12-30T00:05:00Z",
+          "deviceId": "dev_000001"
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "34L",
+          "rev": 1,
+          "at": "2026-12-30T00:05:00Z",
+          "deviceId": "dev_000001"
+        },
+        "changed": true,
+        "rejected": []
+      }
+    },
+    {
+      "id": "override-keeps-previous-in-history",
+      "initial": {
+        "value": "34L",
+        "rev": 1,
+        "at": "2026-12-30T00:05:00Z",
+        "deviceId": "dev_000001"
+      },
+      "edits": [
+        {
+          "value": "16R",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001"
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "16R",
+          "rev": 2,
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001",
+          "history": [
+            {
+              "value": "34L",
+              "rev": 1,
+              "at": "2026-12-30T00:05:00Z"
+            }
+          ]
+        },
+        "changed": true,
+        "rejected": []
+      }
+    },
+    {
+      "id": "same-value-takes-no-revision",
+      "initial": {
+        "value": "34L",
+        "rev": 1,
+        "at": "2026-12-30T00:05:00Z",
+        "deviceId": "dev_000001"
+      },
+      "edits": [
+        {
+          "value": "34L",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000002"
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "34L",
+          "rev": 1,
+          "at": "2026-12-30T00:05:00Z",
+          "deviceId": "dev_000001"
+        },
+        "changed": false,
+        "rejected": []
+      }
+    },
+    {
+      "id": "synced-edits-latest-applied-wins",
+      "initial": {
+        "value": "34L",
+        "rev": 1,
+        "at": "2026-12-30T00:05:00Z",
+        "deviceId": "dev_000001"
+      },
+      "note": "Edits are in server revision order. The second has an earlier device clock and still wins.",
+      "edits": [
+        {
+          "value": "16L",
+          "at": "2026-12-30T00:20:00Z",
+          "deviceId": "dev_000002"
+        },
+        {
+          "value": "16R",
+          "at": "2026-12-30T00:15:00Z",
+          "deviceId": "dev_000001"
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "16R",
+          "rev": 3,
+          "at": "2026-12-30T00:15:00Z",
+          "deviceId": "dev_000001",
+          "history": [
+            {
+              "value": "34L",
+              "rev": 1,
+              "at": "2026-12-30T00:05:00Z"
+            },
+            {
+              "value": "16L",
+              "rev": 2,
+              "at": "2026-12-30T00:20:00Z"
+            }
+          ]
+        },
+        "changed": true,
+        "rejected": []
+      }
+    },
+    {
+      "id": "retried-edits-are-deduplicated",
+      "initial": {
+        "value": "34L",
+        "rev": 1,
+        "at": "2026-12-30T00:05:00Z",
+        "deviceId": "dev_000001"
+      },
+      "note": "The last edit replays the second edit after a later change.",
+      "edits": [
+        {
+          "value": "16R",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001"
+        },
+        {
+          "value": "16R",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001"
+        },
+        {
+          "value": "34R",
+          "at": "2026-12-30T00:11:00Z",
+          "deviceId": "dev_000002"
+        },
+        {
+          "value": "16R",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001"
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "34R",
+          "rev": 3,
+          "at": "2026-12-30T00:11:00Z",
+          "deviceId": "dev_000002",
+          "history": [
+            {
+              "value": "34L",
+              "rev": 1,
+              "at": "2026-12-30T00:05:00Z"
+            },
+            {
+              "value": "16R",
+              "rev": 2,
+              "at": "2026-12-30T00:10:00Z"
+            }
+          ]
+        },
+        "changed": true,
+        "rejected": []
+      }
+    },
+    {
+      "id": "restore-is-a-new-revision",
+      "initial": {
+        "value": "34R",
+        "rev": 3,
+        "at": "2026-12-30T00:12:00Z",
+        "deviceId": "dev_000001",
+        "history": [
+          {
+            "value": "34L",
+            "rev": 1,
+            "at": "2026-12-30T00:05:00Z"
+          },
+          {
+            "value": "16R",
+            "rev": 2,
+            "at": "2026-12-30T00:10:00Z"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "value": "",
+          "at": "2026-12-30T00:20:00Z",
+          "deviceId": "dev_000001",
+          "restoreFromRev": 1
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "34L",
+          "rev": 4,
+          "at": "2026-12-30T00:20:00Z",
+          "deviceId": "dev_000001",
+          "history": [
+            {
+              "value": "34L",
+              "rev": 1,
+              "at": "2026-12-30T00:05:00Z"
+            },
+            {
+              "value": "16R",
+              "rev": 2,
+              "at": "2026-12-30T00:10:00Z"
+            },
+            {
+              "value": "34R",
+              "rev": 3,
+              "at": "2026-12-30T00:12:00Z"
+            },
+            {
+              "value": "34L",
+              "rev": 4,
+              "at": "2026-12-30T00:20:00Z",
+              "restoredFromRev": 1
+            }
+          ]
+        },
+        "changed": true,
+        "rejected": []
+      }
+    },
+    {
+      "id": "edit-after-restore-does-not-duplicate-the-restore",
+      "initial": {
+        "value": "34L",
+        "rev": 4,
+        "at": "2026-12-30T00:20:00Z",
+        "deviceId": "dev_000001",
+        "history": [
+          {
+            "value": "34L",
+            "rev": 1,
+            "at": "2026-12-30T00:05:00Z"
+          },
+          {
+            "value": "16R",
+            "rev": 2,
+            "at": "2026-12-30T00:10:00Z"
+          },
+          {
+            "value": "34R",
+            "rev": 3,
+            "at": "2026-12-30T00:12:00Z"
+          },
+          {
+            "value": "34L",
+            "rev": 4,
+            "at": "2026-12-30T00:20:00Z",
+            "restoredFromRev": 1
+          }
+        ]
+      },
+      "edits": [
+        {
+          "value": "16L",
+          "at": "2026-12-30T00:25:00Z",
+          "deviceId": "dev_000002"
+        }
+      ],
+      "expected": {
+        "choice": {
+          "value": "16L",
+          "rev": 5,
+          "at": "2026-12-30T00:25:00Z",
+          "deviceId": "dev_000002",
+          "history": [
+            {
+              "value": "34L",
+              "rev": 1,
+              "at": "2026-12-30T00:05:00Z"
+            },
+            {
+              "value": "16R",
+              "rev": 2,
+              "at": "2026-12-30T00:10:00Z"
+            },
+            {
+              "value": "34R",
+              "rev": 3,
+              "at": "2026-12-30T00:12:00Z"
+            },
+            {
+              "value": "34L",
+              "rev": 4,
+              "at": "2026-12-30T00:20:00Z",
+              "restoredFromRev": 1
+            }
+          ]
+        },
+        "changed": true,
+        "rejected": []
+      }
+    },
+    {
+      "id": "restore-of-unknown-revision-is-rejected",
+      "initial": {
+        "value": "34L",
+        "rev": 1,
+        "at": "2026-12-30T00:05:00Z",
+        "deviceId": "dev_000001"
+      },
+      "edits": [
+        {
+          "value": "",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001",
+          "restoreFromRev": 7
+        },
+        {
+          "value": "16R",
+          "at": "2026-12-30T00:11:00Z",
+          "deviceId": "dev_000001"
+        }
+      ],
+      "note": "A rejected edit does not stop later edits.",
+      "expected": {
+        "choice": {
+          "value": "16R",
+          "rev": 2,
+          "at": "2026-12-30T00:11:00Z",
+          "deviceId": "dev_000001",
+          "history": [
+            {
+              "value": "34L",
+              "rev": 1,
+              "at": "2026-12-30T00:05:00Z"
+            }
+          ]
+        },
+        "changed": true,
+        "rejected": [
+          {
+            "index": 0,
+            "error": "unknown_revision"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-value-is-rejected",
+      "initial": null,
+      "edits": [
+        {
+          "value": "",
+          "at": "2026-12-30T00:10:00Z",
+          "deviceId": "dev_000001"
+        }
+      ],
+      "expected": {
+        "choice": null,
+        "changed": false,
+        "rejected": [
+          {
+            "index": 0,
+            "error": "empty_value"
+          }
+        ]
+      }
+    }
+  ],
+  "phaseVectors": [
+    {
+      "id": "approach-phase-lists-all-slots",
+      "phase": "approach",
+      "expected": {
+        "phase": "approach",
+        "slots": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0002"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0003",
+              "chart_0004"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "departure-phase-unusable-link-shows-as-unlinked",
+      "phase": "departure",
+      "expected": {
+        "phase": "departure",
+        "slots": [
+          {
+            "phase": "departure",
+            "slotLabel": "SID BOREE",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "arrival-phase-suggestion-without-candidates-shows-as-unlinked",
+      "phase": "arrival",
+      "expected": {
+        "phase": "arrival",
+        "slots": [
+          {
+            "phase": "arrival",
+            "slotLabel": "STAR RIC1",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "phase-with-no-pins-has-no-slots",
+      "phase": "taxi",
+      "expected": {
+        "phase": "taxi",
+        "slots": []
+      }
+    },
+    {
+      "id": "same-phase-is-unchanged",
+      "phase": "preflight",
+      "expected": {
+        "phase": "preflight",
+        "slots": []
+      }
+    }
+  ],
+  "pinVectors": [
+    {
+      "id": "suggest-does-not-link",
+      "steps": [
+        {
+          "type": "suggest",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16"
+          },
+          "chartIds": [
+            "chart_0005"
+          ]
+        }
+      ],
+      "expectedSlots": {
+        "approach": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0005"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0002"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0003",
+              "chart_0004"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pilot-confirmation-links-and-keeps-the-label",
+      "steps": [
+        {
+          "type": "suggest",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16"
+          },
+          "chartIds": [
+            "chart_0005"
+          ]
+        },
+        {
+          "type": "link",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16"
+          },
+          "chartId": "chart_0005"
+        }
+      ],
+      "expectedSlots": {
+        "approach": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0005"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0002"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0003",
+              "chart_0004"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unlink-returns-to-find-or-import",
+      "steps": [
+        {
+          "type": "unlink",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L"
+          }
+        }
+      ],
+      "expectedSlots": {
+        "approach": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0003",
+              "chart_0004"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "suggestion-does-not-replace-a-link",
+      "steps": [
+        {
+          "type": "suggest",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L"
+          },
+          "chartIds": [
+            "chart_0009"
+          ]
+        }
+      ],
+      "expectedSlots": {
+        "approach": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0002"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0003",
+              "chart_0004"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-suggestion-clears-to-unlinked",
+      "steps": [
+        {
+          "type": "suggest",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R"
+          },
+          "chartIds": []
+        }
+      ],
+      "expectedSlots": {
+        "approach": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0002"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-slot-changes-nothing",
+      "steps": [
+        {
+          "type": "link",
+          "ref": {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 99"
+          },
+          "chartId": "chart_0005"
+        }
+      ],
+      "expectedSlots": {
+        "approach": [
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 16",
+            "state": "unlinked",
+            "suggestedChartIds": [],
+            "actions": [
+              "find",
+              "import"
+            ]
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "RNP RWY 34L",
+            "state": "linked",
+            "suggestedChartIds": [],
+            "actions": [
+              "open"
+            ],
+            "chartId": "chart_0002"
+          },
+          {
+            "phase": "approach",
+            "slotLabel": "ILS RWY 34R",
+            "state": "suggested",
+            "suggestedChartIds": [
+              "chart_0003",
+              "chart_0004"
+            ],
+            "actions": [
+              "confirm_suggestion",
+              "find",
+              "import"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cycleVectors": [
+    {
+      "id": "all-same",
+      "cycles": {
+        "route": "2613",
+        "chart": "2613",
+        "simulator": "2613"
+      },
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "same"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "same"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "same"
+          }
+        ],
+        "mismatch": false
+      }
+    },
+    {
+      "id": "edition-label-is-not-comparable",
+      "cycles": {
+        "route": "2613",
+        "chart": "2026-A",
+        "simulator": "2612"
+      },
+      "note": "A chart edition label is not an AIRAC cycle, so it is never compared.",
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "newer"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": true
+      }
+    },
+    {
+      "id": "nothing-known",
+      "cycles": {},
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "unknown"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": false
+      }
+    },
+    {
+      "id": "only-simulator-known",
+      "cycles": {
+        "simulator": "2612"
+      },
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "unknown"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": false
+      }
+    },
+    {
+      "id": "route-older-than-chart",
+      "cycles": {
+        "route": "2612",
+        "chart": "2613"
+      },
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "older"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "unknown"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": true
+      }
+    },
+    {
+      "id": "year-rollover",
+      "cycles": {
+        "route": "2701",
+        "chart": "2613",
+        "simulator": "2701"
+      },
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "newer"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "same"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "older"
+          }
+        ],
+        "mismatch": true
+      }
+    },
+    {
+      "id": "out-of-range-cycle-numbers-are-unknown",
+      "cycles": {
+        "route": "2600",
+        "chart": "2615",
+        "simulator": "2613"
+      },
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "unknown"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": false
+      }
+    },
+    {
+      "id": "fourteen-cycle-year",
+      "cycles": {
+        "route": "2014",
+        "simulator": "2101"
+      },
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "older"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": true
+      }
+    },
+    {
+      "id": "route-cycle-falls-back-to-the-imported-route",
+      "cycles": {
+        "simulator": "2612"
+      },
+      "routeAiracCycle": "2613",
+      "note": "When cycles.route is absent, route.airacCycle stands in for it. cycles.route wins when both are present.",
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "newer"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": true
+      }
+    },
+    {
+      "id": "cycles-route-wins-over-imported-route",
+      "cycles": {
+        "route": "2612",
+        "simulator": "2612"
+      },
+      "routeAiracCycle": "2613",
+      "expected": {
+        "pairs": [
+          {
+            "a": "route",
+            "b": "chart",
+            "relation": "unknown"
+          },
+          {
+            "a": "route",
+            "b": "simulator",
+            "relation": "same"
+          },
+          {
+            "a": "chart",
+            "b": "simulator",
+            "relation": "unknown"
+          }
+        ],
+        "mismatch": false
+      }
+    }
+  ],
+  "airacDateVectors": [
+    {
+      "date": "2020-01-02",
+      "cycle": "2001"
+    },
+    {
+      "date": "2020-12-03",
+      "cycle": "2013"
+    },
+    {
+      "date": "2020-12-31",
+      "cycle": "2014"
+    },
+    {
+      "date": "2021-01-27",
+      "cycle": "2014"
+    },
+    {
+      "date": "2021-01-28",
+      "cycle": "2101"
+    },
+    {
+      "date": "2023-01-26",
+      "cycle": "2301"
+    },
+    {
+      "date": "2024-01-25",
+      "cycle": "2401"
+    },
+    {
+      "date": "2025-01-23",
+      "cycle": "2501"
+    },
+    {
+      "date": "2026-01-22",
+      "cycle": "2601"
+    },
+    {
+      "date": "2026-12-23",
+      "cycle": "2612"
+    },
+    {
+      "date": "2026-12-24",
+      "cycle": "2613"
+    },
+    {
+      "date": "2026-12-30",
+      "cycle": "2613"
+    },
+    {
+      "date": "2027-01-20",
+      "cycle": "2613"
+    },
+    {
+      "date": "2027-01-21",
+      "cycle": "2701"
+    },
+    {
+      "date": "2026-02-30",
+      "cycle": null
+    },
+    {
+      "date": "26-01-22",
+      "cycle": null
+    },
+    {
+      "date": "2026-1-22",
+      "cycle": null
+    },
+    {
+      "date": "",
+      "cycle": null
+    },
+    {
+      "date": "2026-02-29",
+      "cycle": null,
+      "note": "2026 is not a leap year."
+    },
+    {
+      "date": "0000-01-01",
+      "cycle": null,
+      "note": "Years before 0100 are not supported."
+    },
+    {
+      "date": "0099-12-31",
+      "cycle": null,
+      "note": "Years before 0100 are not supported."
+    },
+    {
+      "date": "0100-01-01",
+      "cycle": "9913",
+      "note": "First supported year. The cycle in effect began in year 0099, so the identifier carries the two-digit year 99."
+    }
+  ]
+}

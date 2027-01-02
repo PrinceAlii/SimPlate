@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "changes": [
+    {
+      "kind": "flight_delete",
+      "clientOpId": "cop_000013",
+      "flightId": "flt_000001",
+      "at": "2026-12-30T00:20:00Z"
+    }
+  ],
+  "chartPdf": "JVBERi0xLjQK"
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "id": "ivao",
+    "name": "IVAO",
+    "attribution": {
+      "text": "IVAO",
+      "url": null
+    }
+  },
+  "snapshot": {
+    "network": "ivao",
+    "feedUpdatedAt": 1898300400000,
+    "fetchedAt": 1898300402000,
+    "pilots": [],
+    "controllers": [],
+    "rejectedCount": 0
+  }
+}

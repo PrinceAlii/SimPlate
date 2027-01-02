@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser LAN test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/spike.css">
+  <script type="module" src="/spike.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Browser LAN test</h1>
+    <form id="controls" aria-label="Test controls">
+      <div class="fields">
+        <label>Timeout (s) <input id="timeout" type="number" min="1" max="120" value="20" inputmode="numeric"></label>
+        <label>Write size (MiB) <input id="size" type="number" min="1" max="256" value="16" inputmode="numeric"></label>
+        <label>Fill limit (MiB) <input id="fill-limit" type="number" min="32" max="4096" value="256" inputmode="numeric"></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="run-all">Run all</button>
+        <button type="button" id="run-transport">Transport</button>
+        <button type="button" id="run-storage">Storage</button>
+        <button type="button" id="run-fill">Fill until error</button>
+        <button type="button" id="write-marker">Write marker</button>
+        <button type="button" id="check-marker">Check marker</button>
+        <button type="button" id="clear">Clear test data</button>
+      </div>
+      <output id="status" aria-live="polite">Idle</output>
+    </form>
+  </header>
+  <main>
+    <section aria-labelledby="h-page">
+      <h2 id="h-page">Page</h2>
+      <dl id="context"></dl>
+    </section>
+    <section aria-labelledby="h-permissions">
+      <h2 id="h-permissions">Permissions</h2>
+      <table id="permissions">
+        <thead><tr><th scope="col">Name</th><th scope="col">State</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="h-transport">
+      <h2 id="h-transport">Transport</h2>
+      <table id="transport">
+        <thead><tr><th scope="col">Target</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="h-storage">
+      <h2 id="h-storage">Storage</h2>
+      <table id="storage">
+        <thead><tr><th scope="col">Probe</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="h-fill">
+      <h2 id="h-fill">Fill until error</h2>
+      <table id="fill">
+        <thead><tr><th scope="col">Store</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="h-marker">
+      <h2 id="h-marker">Marker</h2>
+      <table id="marker">
+        <thead><tr><th scope="col">Store</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="h-results">
+      <h2 id="h-results">Results</h2>
+      <div class="actions"><button type="button" id="copy">Copy results</button></div>
+      <textarea id="json" readonly rows="12" spellcheck="false" aria-label="Results as JSON"></textarea>
+    </section>
+  </main>
+</body>
+</html>

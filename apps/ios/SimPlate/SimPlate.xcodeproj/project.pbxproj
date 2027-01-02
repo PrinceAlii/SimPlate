@@ -22,6 +22,42 @@
 		A10000000000000000000010 /* ChartCoordinatePreviewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* ChartCoordinatePreviewModel.swift */; };
 		A10000000000000000000011 /* ChartCoordinatePreviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* ChartCoordinatePreviewPanel.swift */; };
 		A1000000000000000000000F /* SimPlateCore in Frameworks */ = {isa = PBXBuildFile; productRef = AC0000000000000000000001 /* SimPlateCore */; };
+		B10000000000000000000001 /* SyntheticPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* SyntheticPDF.swift */; };
+		B10000000000000000000002 /* ReviewPlate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* ReviewPlate.swift */; };
+		B10000000000000000000003 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* TestSupport.swift */; };
+		B10000000000000000000004 /* PrivateImportByteIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* PrivateImportByteIdentityTests.swift */; };
+		B10000000000000000000005 /* PageRotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* PageRotationTests.swift */; };
+		B10000000000000000000006 /* LargePDFBenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* LargePDFBenchmarkTests.swift */; };
+		B10000000000000000000007 /* ReviewFixtureSeeding.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* ReviewFixtureSeeding.swift */; };
+		B10000000000000000000008 /* SyntheticPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* SyntheticPDF.swift */; };
+		B10000000000000000000009 /* ReviewPlate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* ReviewPlate.swift */; };
+		B1000000000000000000000A /* ReviewFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008 /* ReviewFlowUITests.swift */; };
+		B1000000000000000000000B /* SimPlateCore in Frameworks */ = {isa = PBXBuildFile; productRef = AC0000000000000000000002 /* SimPlateCore */; };
+		A1000000000000000000020 /* FlightStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000020 /* FlightStore.swift */; };
+		A1000000000000000000021 /* FlightText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000021 /* FlightText.swift */; };
+		A1000000000000000000022 /* AnnotationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000022 /* AnnotationController.swift */; };
+		A1000000000000000000023 /* FlightWorkspaceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000023 /* FlightWorkspaceModel.swift */; };
+		A1000000000000000000024 /* MarkupLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000024 /* MarkupLayerView.swift */; };
+		A1000000000000000000025 /* AppearanceSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000025 /* AppearanceSetting.swift */; };
+		A1000000000000000000026 /* FlightListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000026 /* FlightListView.swift */; };
+		A1000000000000000000027 /* ManualFlightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000027 /* ManualFlightView.swift */; };
+		A1000000000000000000028 /* FlightHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000028 /* FlightHeaderView.swift */; };
+		A1000000000000000000029 /* ChartStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000029 /* ChartStripView.swift */; };
+		A100000000000000000002A /* FindPlateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000002A /* FindPlateView.swift */; };
+		A100000000000000000002B /* FlightDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000002B /* FlightDetailsView.swift */; };
+		A100000000000000000002C /* MarkupToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000002C /* MarkupToolbar.swift */; };
+		B1000000000000000000020 /* FlightWorkspaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000020 /* FlightWorkspaceTests.swift */; };
+		B1000000000000000000021 /* FlightTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000021 /* FlightTextTests.swift */; };
+		B1000000000000000000000C /* WP3ReviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* WP3ReviewUITests.swift */; };
+		A1000000000000000000040 /* BridgeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000040 /* BridgeText.swift */; };
+		A1000000000000000000041 /* BridgeConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000041 /* BridgeConnectionModel.swift */; };
+		A1000000000000000000042 /* AircraftOverlayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000042 /* AircraftOverlayModel.swift */; };
+		A1000000000000000000043 /* TelemetryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000043 /* TelemetryViews.swift */; };
+		A1000000000000000000044 /* SimBridgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000044 /* SimBridgeView.swift */; };
+		A1000000000000000000045 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000045 /* QRScannerView.swift */; };
+		B1000000000000000000030 /* BridgeConnectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000030 /* BridgeConnectionTests.swift */; };
+		B1000000000000000000031 /* AircraftOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000031 /* AircraftOverlayTests.swift */; };
+		B1000000000000000000032 /* WP4PairingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000032 /* WP4PairingUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,10 +77,57 @@
 		A20000000000000000000011 /* ChartCoordinatePreviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartCoordinatePreviewPanel.swift; sourceTree = "<group>"; };
 		A2000000000000000000000F /* ChartCalibrationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartCalibrationEditorView.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* SimPlate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SimPlate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000001 /* SyntheticPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntheticPDF.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* ReviewPlate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPlate.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* PrivateImportByteIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateImportByteIdentityTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* PageRotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageRotationTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000006 /* LargePDFBenchmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargePDFBenchmarkTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000007 /* ReviewFixtureSeeding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewFixtureSeeding.swift; sourceTree = "<group>"; };
+		B20000000000000000000008 /* ReviewFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewFlowUITests.swift; sourceTree = "<group>"; };
+		B20000000000000000000009 /* SimPlateTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SimPlateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2000000000000000000000A /* SimPlateReviewUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SimPlateReviewUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000000000000000000020 /* FlightStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightStore.swift; sourceTree = "<group>"; };
+		A2000000000000000000021 /* FlightText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightText.swift; sourceTree = "<group>"; };
+		A2000000000000000000022 /* AnnotationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationController.swift; sourceTree = "<group>"; };
+		A2000000000000000000023 /* FlightWorkspaceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightWorkspaceModel.swift; sourceTree = "<group>"; };
+		A2000000000000000000024 /* MarkupLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkupLayerView.swift; sourceTree = "<group>"; };
+		A2000000000000000000025 /* AppearanceSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSetting.swift; sourceTree = "<group>"; };
+		A2000000000000000000026 /* FlightListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightListView.swift; sourceTree = "<group>"; };
+		A2000000000000000000027 /* ManualFlightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualFlightView.swift; sourceTree = "<group>"; };
+		A2000000000000000000028 /* FlightHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightHeaderView.swift; sourceTree = "<group>"; };
+		A2000000000000000000029 /* ChartStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartStripView.swift; sourceTree = "<group>"; };
+		A200000000000000000002A /* FindPlateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindPlateView.swift; sourceTree = "<group>"; };
+		A200000000000000000002B /* FlightDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightDetailsView.swift; sourceTree = "<group>"; };
+		A200000000000000000002C /* MarkupToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkupToolbar.swift; sourceTree = "<group>"; };
+		B2000000000000000000020 /* FlightWorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightWorkspaceTests.swift; sourceTree = "<group>"; };
+		B2000000000000000000021 /* FlightTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightTextTests.swift; sourceTree = "<group>"; };
+		B2000000000000000000000C /* WP3ReviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WP3ReviewUITests.swift; sourceTree = "<group>"; };
+		A2000000000000000000040 /* BridgeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeText.swift; sourceTree = "<group>"; };
+		A2000000000000000000041 /* BridgeConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeConnectionModel.swift; sourceTree = "<group>"; };
+		A2000000000000000000042 /* AircraftOverlayModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AircraftOverlayModel.swift; sourceTree = "<group>"; };
+		A2000000000000000000043 /* TelemetryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000044 /* SimBridgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimBridgeView.swift; sourceTree = "<group>"; };
+		A2000000000000000000045 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		B2000000000000000000030 /* BridgeConnectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeConnectionTests.swift; sourceTree = "<group>"; };
+		B2000000000000000000031 /* AircraftOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AircraftOverlayTests.swift; sourceTree = "<group>"; };
+		B2000000000000000000032 /* WP4PairingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WP4PairingUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXContainerItemProxy section */
+		B50000000000000000000003 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A70000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A60000000000000000000001; remoteInfo = SimPlate; };
+		B50000000000000000000004 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A70000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A60000000000000000000001; remoteInfo = SimPlate; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		B50000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A60000000000000000000001 /* SimPlate */; targetProxy = B50000000000000000000003 /* PBXContainerItemProxy */; };
+		B50000000000000000000002 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A60000000000000000000001 /* SimPlate */; targetProxy = B50000000000000000000004 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000F /* SimPlateCore in Frameworks */,); runOnlyForDeploymentPostprocessing = 0; };
+		B30000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (B1000000000000000000000B /* SimPlateCore in Frameworks */,); runOnlyForDeploymentPostprocessing = 0; };
+		B30000000000000000000004 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -53,7 +136,9 @@
 			children = (
 				A40000000000000000000002 /* App Sources */,
 				A40000000000000000000005 /* Library */,
+				A40000000000000000000020 /* Flights */,
 				A40000000000000000000006 /* Reader */,
+				B40000000000000000000001 /* Tests */,
 				A40000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -65,16 +150,27 @@
 				A40000000000000000000004 /* Workspace */,
 				A40000000000000000000007 /* Calibration */,
 				A40000000000000000000008 /* Preview */,
+				A40000000000000000000021 /* Flights (views) */,
+				A40000000000000000000022 /* Markup */,
+				A40000000000000000000030 /* Bridge */,
 			);
 			path = Sources/SimPlate;
 			sourceTree = "<group>";
 		};
-		A40000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000008 /* SimPlate.app */); name = Products; sourceTree = "<group>"; };
+		A40000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000008 /* SimPlate.app */, B20000000000000000000009 /* SimPlateTests.xctest */, B2000000000000000000000A /* SimPlateReviewUITests.xctest */); name = Products; sourceTree = "<group>"; };
 		A40000000000000000000004 /* Workspace */ = {isa = PBXGroup; children = (A20000000000000000000002 /* WorkspaceModel.swift */, A20000000000000000000003 /* WorkspaceView.swift */, A20000000000000000000009 /* ChartContextPane.swift */, A2000000000000000000000A /* IPadWorkspaceView.swift */, A2000000000000000000000B /* ChartProcedureAssociationEditor.swift */); path = Workspace; sourceTree = "<group>"; };
 		A40000000000000000000005 /* Library */ = {isa = PBXGroup; children = (A20000000000000000000004 /* ChartLibraryStore.swift */, A2000000000000000000000C /* ChartCalibrationStorage.swift */); path = Library; sourceTree = "<group>"; };
 		A40000000000000000000007 /* Calibration */ = {isa = PBXGroup; children = (A2000000000000000000000D /* CalibrationPagePicker.swift */, A2000000000000000000000E /* ChartCalibrationEditorModel.swift */, A2000000000000000000000F /* ChartCalibrationEditorView.swift */); path = Calibration; sourceTree = "<group>"; };
 		A40000000000000000000008 /* Preview */ = {isa = PBXGroup; children = (A20000000000000000000010 /* ChartCoordinatePreviewModel.swift */, A20000000000000000000011 /* ChartCoordinatePreviewPanel.swift */); path = Preview; sourceTree = "<group>"; };
-		A40000000000000000000006 /* Reader */ = {isa = PBXGroup; children = (A20000000000000000000005 /* ChartReaderView.swift */, A20000000000000000000006 /* ChartPageRepresentable.swift */); path = Reader; sourceTree = "<group>"; };
+		A40000000000000000000006 /* Reader */ = {isa = PBXGroup; children = (A20000000000000000000005 /* ChartReaderView.swift */, A20000000000000000000006 /* ChartPageRepresentable.swift */, A2000000000000000000024 /* MarkupLayerView.swift */); path = Reader; sourceTree = "<group>"; };
+		B40000000000000000000001 /* Tests */ = {isa = PBXGroup; children = (B40000000000000000000002 /* Shared */, B40000000000000000000003 /* SimPlateTests */, B40000000000000000000004 /* SimPlateReviewUITests */); path = Tests; sourceTree = "<group>"; };
+		B40000000000000000000002 /* Shared */ = {isa = PBXGroup; children = (B20000000000000000000001 /* SyntheticPDF.swift */, B20000000000000000000002 /* ReviewPlate.swift */); path = Shared; sourceTree = "<group>"; };
+		B40000000000000000000003 /* SimPlateTests */ = {isa = PBXGroup; children = (B20000000000000000000003 /* TestSupport.swift */, B20000000000000000000004 /* PrivateImportByteIdentityTests.swift */, B20000000000000000000005 /* PageRotationTests.swift */, B20000000000000000000006 /* LargePDFBenchmarkTests.swift */, B20000000000000000000007 /* ReviewFixtureSeeding.swift */, B2000000000000000000020 /* FlightWorkspaceTests.swift */, B2000000000000000000021 /* FlightTextTests.swift */, B2000000000000000000030 /* BridgeConnectionTests.swift */, B2000000000000000000031 /* AircraftOverlayTests.swift */); path = SimPlateTests; sourceTree = "<group>"; };
+		B40000000000000000000004 /* SimPlateReviewUITests */ = {isa = PBXGroup; children = (B20000000000000000000008 /* ReviewFlowUITests.swift */, B2000000000000000000000C /* WP3ReviewUITests.swift */, B2000000000000000000032 /* WP4PairingUITests.swift */); path = SimPlateReviewUITests; sourceTree = "<group>"; };
+		A40000000000000000000020 /* Flights */ = {isa = PBXGroup; children = (A2000000000000000000020 /* FlightStore.swift */, A2000000000000000000021 /* FlightText.swift */, A2000000000000000000022 /* AnnotationController.swift */, A2000000000000000000023 /* FlightWorkspaceModel.swift */,); path = Flights; sourceTree = "<group>"; };
+		A40000000000000000000021 /* Flights (views) */ = {isa = PBXGroup; children = (A2000000000000000000025 /* AppearanceSetting.swift */, A2000000000000000000026 /* FlightListView.swift */, A2000000000000000000027 /* ManualFlightView.swift */, A2000000000000000000028 /* FlightHeaderView.swift */, A2000000000000000000029 /* ChartStripView.swift */, A200000000000000000002A /* FindPlateView.swift */, A200000000000000000002B /* FlightDetailsView.swift */,); path = Flights; sourceTree = "<group>"; };
+		A40000000000000000000022 /* Markup */ = {isa = PBXGroup; children = (A200000000000000000002C /* MarkupToolbar.swift */,); path = Markup; sourceTree = "<group>"; };
+		A40000000000000000000030 /* Bridge */ = {isa = PBXGroup; children = (A2000000000000000000040 /* BridgeText.swift */, A2000000000000000000041 /* BridgeConnectionModel.swift */, A2000000000000000000042 /* AircraftOverlayModel.swift */, A2000000000000000000043 /* TelemetryViews.swift */, A2000000000000000000044 /* SimBridgeView.swift */, A2000000000000000000045 /* QRScannerView.swift */, ); path = Bridge; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -90,10 +186,35 @@
 			productReference = A20000000000000000000008 /* SimPlate.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B60000000000000000000001 /* SimPlateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B80000000000000000000001 /* Build configuration list for PBXNativeTarget "SimPlateTests" */;
+			buildPhases = (B30000000000000000000001 /* Sources */, B30000000000000000000002 /* Frameworks */);
+			buildRules = ();
+			dependencies = (B50000000000000000000001 /* PBXTargetDependency */,);
+			name = SimPlateTests;
+			packageProductDependencies = (AC0000000000000000000002 /* SimPlateCore */,);
+			productName = SimPlateTests;
+			productReference = B20000000000000000000009 /* SimPlateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B60000000000000000000002 /* SimPlateReviewUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B80000000000000000000002 /* Build configuration list for PBXNativeTarget "SimPlateReviewUITests" */;
+			buildPhases = (B30000000000000000000003 /* Sources */, B30000000000000000000004 /* Frameworks */);
+			buildRules = ();
+			dependencies = (B50000000000000000000002 /* PBXTargetDependency */,);
+			name = SimPlateReviewUITests;
+			productName = SimPlateReviewUITests;
+			productReference = B2000000000000000000000A /* SimPlateReviewUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A30000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* SimPlateApp.swift in Sources */, A10000000000000000000002 /* WorkspaceModel.swift in Sources */, A10000000000000000000003 /* WorkspaceView.swift in Sources */, A10000000000000000000004 /* ChartLibraryStore.swift in Sources */, A10000000000000000000005 /* ChartReaderView.swift in Sources */, A10000000000000000000006 /* ChartPageRepresentable.swift in Sources */, A10000000000000000000008 /* ChartContextPane.swift in Sources */, A10000000000000000000009 /* IPadWorkspaceView.swift in Sources */, A1000000000000000000000A /* ChartProcedureAssociationEditor.swift in Sources */, A1000000000000000000000B /* ChartCalibrationStorage.swift in Sources */, A1000000000000000000000C /* CalibrationPagePicker.swift in Sources */, A1000000000000000000000D /* ChartCalibrationEditorModel.swift in Sources */, A1000000000000000000000E /* ChartCalibrationEditorView.swift in Sources */, A10000000000000000000010 /* ChartCoordinatePreviewModel.swift in Sources */, A10000000000000000000011 /* ChartCoordinatePreviewPanel.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A30000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000040 /* BridgeText.swift in Sources */, A1000000000000000000041 /* BridgeConnectionModel.swift in Sources */, A1000000000000000000042 /* AircraftOverlayModel.swift in Sources */, A1000000000000000000043 /* TelemetryViews.swift in Sources */, A1000000000000000000044 /* SimBridgeView.swift in Sources */, A1000000000000000000045 /* QRScannerView.swift in Sources */, A10000000000000000000001 /* SimPlateApp.swift in Sources */, A10000000000000000000002 /* WorkspaceModel.swift in Sources */, A10000000000000000000003 /* WorkspaceView.swift in Sources */, A10000000000000000000004 /* ChartLibraryStore.swift in Sources */, A10000000000000000000005 /* ChartReaderView.swift in Sources */, A10000000000000000000006 /* ChartPageRepresentable.swift in Sources */, A10000000000000000000008 /* ChartContextPane.swift in Sources */, A10000000000000000000009 /* IPadWorkspaceView.swift in Sources */, A1000000000000000000000A /* ChartProcedureAssociationEditor.swift in Sources */, A1000000000000000000000B /* ChartCalibrationStorage.swift in Sources */, A1000000000000000000000C /* CalibrationPagePicker.swift in Sources */, A1000000000000000000000D /* ChartCalibrationEditorModel.swift in Sources */, A1000000000000000000000E /* ChartCalibrationEditorView.swift in Sources */, A10000000000000000000010 /* ChartCoordinatePreviewModel.swift in Sources */, A10000000000000000000011 /* ChartCoordinatePreviewPanel.swift in Sources */, A1000000000000000000020 /* FlightStore.swift in Sources */, A1000000000000000000021 /* FlightText.swift in Sources */, A1000000000000000000022 /* AnnotationController.swift in Sources */, A1000000000000000000023 /* FlightWorkspaceModel.swift in Sources */, A1000000000000000000024 /* MarkupLayerView.swift in Sources */, A1000000000000000000025 /* AppearanceSetting.swift in Sources */, A1000000000000000000026 /* FlightListView.swift in Sources */, A1000000000000000000027 /* ManualFlightView.swift in Sources */, A1000000000000000000028 /* FlightHeaderView.swift in Sources */, A1000000000000000000029 /* ChartStripView.swift in Sources */, A100000000000000000002A /* FindPlateView.swift in Sources */, A100000000000000000002B /* FlightDetailsView.swift in Sources */, A100000000000000000002C /* MarkupToolbar.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		B30000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B1000000000000000000031 /* AircraftOverlayTests.swift in Sources */, B1000000000000000000030 /* BridgeConnectionTests.swift in Sources */, B10000000000000000000001 /* SyntheticPDF.swift in Sources */, B10000000000000000000002 /* ReviewPlate.swift in Sources */, B10000000000000000000003 /* TestSupport.swift in Sources */, B10000000000000000000004 /* PrivateImportByteIdentityTests.swift in Sources */, B10000000000000000000005 /* PageRotationTests.swift in Sources */, B10000000000000000000006 /* LargePDFBenchmarkTests.swift in Sources */, B10000000000000000000007 /* ReviewFixtureSeeding.swift in Sources */, B1000000000000000000020 /* FlightWorkspaceTests.swift in Sources */, B1000000000000000000021 /* FlightTextTests.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		B30000000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B1000000000000000000032 /* WP4PairingUITests.swift in Sources */, B10000000000000000000008 /* SyntheticPDF.swift in Sources */, B10000000000000000000009 /* ReviewPlate.swift in Sources */, B1000000000000000000000A /* ReviewFlowUITests.swift in Sources */, B1000000000000000000000C /* WP3ReviewUITests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -103,7 +224,7 @@
 /* Begin PBXProject section */
 		A70000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
-			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; TargetAttributes = {A60000000000000000000001 = {CreatedOnToolsVersion = 27.3; }; }; };
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; TargetAttributes = {A60000000000000000000001 = {CreatedOnToolsVersion = 27.3; }; B60000000000000000000001 = {CreatedOnToolsVersion = 27.3; TestTargetID = A60000000000000000000001; }; B60000000000000000000002 = {CreatedOnToolsVersion = 27.3; TestTargetID = A60000000000000000000001; }; }; };
 			buildConfigurationList = A80000000000000000000001 /* Build configuration list for PBXProject "SimPlate" */;
 			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = en;
@@ -114,15 +235,19 @@
 			productRefGroup = A40000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (A60000000000000000000001 /* SimPlate */,);
+			targets = (A60000000000000000000001 /* SimPlate */, B60000000000000000000001 /* SimPlateTests */, B60000000000000000000002 /* SimPlateReviewUITests */,);
 		};
 /* End PBXProject section */
 
 /* Begin XCBuildConfiguration section */
 		A90000000000000000000001 /* Debug project */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; }; name = Debug; };
 		A90000000000000000000002 /* Release project */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; }; name = Release; };
-		A90000000000000000000003 /* Debug target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = SimPlate; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
-		A90000000000000000000004 /* Release target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = SimPlate; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+		A90000000000000000000003 /* Debug target */ = {isa = XCBuildConfiguration; buildSettings = { SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";CODE_SIGN_STYLE = Automatic; ENABLE_TESTABILITY = YES; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = SimPlate; INFOPLIST_KEY_NSCameraUsageDescription = "SimPlate uses the camera to scan the pairing QR code shown by SimBridge."; INFOPLIST_KEY_NSLocalNetworkUsageDescription = "SimPlate connects to SimBridge on your computer to show your aircraft on charts."; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A90000000000000000000004 /* Release target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = SimPlate; INFOPLIST_KEY_NSCameraUsageDescription = "SimPlate uses the camera to scan the pairing QR code shown by SimBridge."; INFOPLIST_KEY_NSLocalNetworkUsageDescription = "SimPlate connects to SimBridge on your computer to show your aircraft on charts."; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+		B90000000000000000000001 /* Debug unit tests */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = NO; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios.tests; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SimPlate.app/SimPlate"; }; name = Debug; };
+		B90000000000000000000002 /* Release unit tests */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = NO; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios.tests; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SimPlate.app/SimPlate"; }; name = Release; };
+		B90000000000000000000003 /* Debug UI tests */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = NO; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios.uitests; TEST_TARGET_NAME = SimPlate; }; name = Debug; };
+		B90000000000000000000004 /* Release UI tests */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = NO; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; PRODUCT_BUNDLE_IDENTIFIER = com.simplate.ios.uitests; TEST_TARGET_NAME = SimPlate; }; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -137,11 +262,17 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = SimPlateCore;
 		};
+		AC0000000000000000000002 /* SimPlateCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SimPlateCore;
+		};
 /* End XCSwiftPackageProductDependency section */
 
 /* Begin XCConfigurationList section */
 		A80000000000000000000001 /* Build configuration list for PBXProject "SimPlate" */ = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000001 /* Debug project */, A90000000000000000000002 /* Release project */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A80000000000000000000002 /* Build configuration list for PBXNativeTarget "SimPlate" */ = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000003 /* Debug target */, A90000000000000000000004 /* Release target */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		B80000000000000000000001 /* Build configuration list for PBXNativeTarget "SimPlateTests" */ = {isa = XCConfigurationList; buildConfigurations = (B90000000000000000000001 /* Debug unit tests */, B90000000000000000000002 /* Release unit tests */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		B80000000000000000000002 /* Build configuration list for PBXNativeTarget "SimPlateReviewUITests" */ = {isa = XCConfigurationList; buildConfigurations = (B90000000000000000000003 /* Debug UI tests */, B90000000000000000000004 /* Release UI tests */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = A70000000000000000000001 /* Project object */;
