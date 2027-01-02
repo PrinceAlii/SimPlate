@@ -19,11 +19,20 @@
 4. **Before public sign-in:** shared rate limits and a bot check on email codes (`services/cloud/README.md`, Left for deployment).
 5. **Run the checks that need the owner:** Windows with MSFS 2020 and 2024; physical iPhone and iPad; Cloudflare and AWS credentials; Apple developer account; Windows signing certificate; VATSIM registration; provider terms.
 6. **Owner decisions:** npm install scripts (left unapproved; checks pass without them); hosted origin; Windows 10 support; oldest iPad; Airservices stays deferred for release ([DR-0009](decisions/DR-0009-australian-chart-acquisition.md)).
-7. **Check that the .NET CI job passes** with the SimBridge stop fix.
 
 ## Handoff log
 
 Newest first. Include the UI and copy review: screens, states and platforms inspected, issues fixed, render checks pending. Each entry: status, changed entry points, run commands, observed results, open assumptions.
+
+### 2027-01-02 UI polish and shared blocks, iOS and web
+
+- **Status.** On `main`. The .NET CI job passed with the SimBridge stop fix.
+- **Changed.** Fixes from an audit and one independent review per platform. iOS: library rows, pairing keeps typed values after a failure, large text layouts, buttons, iPad header and More menu, darker warning and error colors. Web: plate size in small windows, narrow header, forced colors, dark map, reader toolbars.
+- **Added.** Shared blocks in [DESIGN.md](DESIGN.md) and [DESIGN_WEB.md](DESIGN_WEB.md). `apps/ios/SimPlate/Tests/run-review.sh`. Debug builds turn transitions off when `SIMPLATE_UI_TESTING=1`.
+- **Removed tests, at the owner's request for faster runs.** `testCalibrationDetails`, `testPreviewOnRotatedPlates`, `testCalibrateRotatedPlateOpens`, `testEmptyList`. The calibration walk runs only with `FULL=1`.
+- **Observed.** Web: typecheck, lint, 214 unit, 150 end-to-end and 38 review tests pass (end-to-end and review runs by the web agent). iOS: Swift format lint and simulator build pass on the final tree. `SimPlateTests` and 7 iPhone review tests passed before the last five view fixes and were not rerun.
+- **UI and copy review.** iOS screenshots on iPhone and iPad in light, dark and Accessibility L are in `/tmp/sp-ui/ios/after`, not kept in the repository. Web: `docs/reviews/wp3-web/`.
+- **Pending.** `testCalibrateThroughEditor` fails at large text, cause not settled. With the keyboard up at that size, calibration shows about one field. iPad review tests, iOS 17, physical devices, VoiceOver, Safari, Firefox, Edge, Windows contrast themes and real map tiles are unchecked.
 
 ### 2027-01-02 iOS design system, agent skills, SimBridge stop fix
 
