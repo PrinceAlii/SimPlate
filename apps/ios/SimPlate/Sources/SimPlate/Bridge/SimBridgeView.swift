@@ -58,13 +58,14 @@ struct SimBridgeView: View {
                 Button {
                     method = .scan
                 } label: {
-                    Label(BridgeText.scanQR, systemImage: "qrcode.viewfinder").frame(minHeight: 44)
+                    Label(BridgeText.scanQR, systemImage: "qrcode.viewfinder").frame(
+                        minHeight: DesignMetrics.minTapTarget)
                 }
                 .accessibilityIdentifier("bridge-scan")
                 Button {
                     method = .manual
                 } label: {
-                    Label(BridgeText.enterCode, systemImage: "keyboard").frame(minHeight: 44)
+                    Label(BridgeText.enterCode, systemImage: "keyboard").frame(minHeight: DesignMetrics.minTapTarget)
                 }
                 .accessibilityIdentifier("bridge-manual")
             }
@@ -91,7 +92,8 @@ struct SimBridgeView: View {
                     Button {
                         bridge.pairAgain()
                     } label: {
-                        Text(AuthoredMessages.label(for: issue.remedy) ?? BridgeText.pair).frame(minHeight: 44)
+                        Text(AuthoredMessages.label(for: issue.remedy) ?? BridgeText.pair).frame(
+                            minHeight: DesignMetrics.minTapTarget)
                     }
                     .accessibilityIdentifier("bridge-pair-again")
                 }
@@ -100,7 +102,7 @@ struct SimBridgeView: View {
                     Button {
                         bridge.reconnect()
                     } label: {
-                        Text(BridgeText.reconnect).frame(minHeight: 44)
+                        Text(BridgeText.reconnect).frame(minHeight: DesignMetrics.minTapTarget)
                     }
                     .accessibilityIdentifier("bridge-reconnect")
                 }
@@ -119,7 +121,7 @@ struct SimBridgeView: View {
                 Button(role: .destructive) {
                     confirmingUnpair = true
                 } label: {
-                    Text(BridgeText.unpair).frame(minHeight: 44)
+                    Text(BridgeText.unpair).frame(minHeight: DesignMetrics.minTapTarget)
                 }
                 .accessibilityIdentifier("bridge-unpair")
             }
@@ -148,13 +150,10 @@ struct StatusRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(BridgeText.status)
             Spacer(minLength: 8)
-            Image(systemName: readout.tone.symbol)
-                .foregroundStyle(readout.tone.color)
-                .imageScale(.small)
-                .accessibilityHidden(true)
+            StatusSymbol(tone: readout.tone)
             Text(readout.text).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: DesignMetrics.minTapTarget)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(BridgeText.status), \(readout.text)")
         .accessibilityIdentifier("bridge-status")
@@ -219,7 +218,7 @@ struct PairingProgressView: View {
             Button(role: .cancel) {
                 bridge.cancelPairing()
             } label: {
-                Text(BridgeText.cancel).frame(minWidth: 120, minHeight: 44)
+                Text(BridgeText.cancel).frame(minWidth: 120, minHeight: DesignMetrics.minTapTarget)
             }
             .buttonStyle(.bordered)
             .accessibilityIdentifier("pairing-cancel")
@@ -245,11 +244,10 @@ struct ManualPairingView: View {
     var body: some View {
         Form {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(BridgeText.computerAddress).font(.footnote).foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
+                LabeledField(
+                    BridgeText.computerAddress, problem: problem == .address ? BridgeText.addressInvalid : nil
+                ) {
                     TextField("", text: $address)
-                        .textFieldStyle(.roundedBorder)
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
@@ -257,37 +255,24 @@ struct ManualPairingView: View {
                         .submitLabel(.next)
                         .focused($focus, equals: .address)
                         .onSubmit { focus = .code }
-                        .frame(minHeight: 44)
                         .accessibilityLabel(BridgeText.computerAddress)
                         .accessibilityIdentifier("manual-address")
-                    if problem == .address {
-                        Label(BridgeText.addressInvalid, systemImage: "exclamationmark.circle")
-                            .font(.footnote).foregroundStyle(.red)
-                    }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(BridgeText.pairingCode).font(.footnote).foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
+                LabeledField(BridgeText.pairingCode, problem: problem == .code ? BridgeText.codeInvalid : nil) {
                     TextField("", text: $code)
-                        .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .font(.body.monospaced())
                         .submitLabel(.go)
                         .focused($focus, equals: .code)
                         .onSubmit(submit)
-                        .frame(minHeight: 44)
                         .accessibilityLabel(BridgeText.pairingCode)
                         .accessibilityIdentifier("manual-code")
-                    if problem == .code {
-                        Label(BridgeText.codeInvalid, systemImage: "exclamationmark.circle")
-                            .font(.footnote).foregroundStyle(.red)
-                    }
                 }
             }
             Section {
                 Button(action: submit) {
-                    Text(BridgeText.pair).frame(maxWidth: .infinity, minHeight: 44)
+                    Text(BridgeText.pair).frame(maxWidth: .infinity, minHeight: DesignMetrics.minTapTarget)
                 }
                 .accessibilityIdentifier("manual-pair")
             }

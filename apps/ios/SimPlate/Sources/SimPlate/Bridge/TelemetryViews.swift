@@ -1,27 +1,6 @@
 import SimPlateCore
 import SwiftUI
 
-extension BridgeReadoutState.Tone {
-    /// A shape as well as a color, so the state never depends on hue alone.
-    var symbol: String {
-        switch self {
-        case .neutral: "circle.dashed"
-        case .live: "circle.fill"
-        case .caution: "clock.fill"
-        case .problem: "exclamationmark.triangle.fill"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .neutral: Color.secondary
-        case .live: Color(uiColor: .systemGreen)
-        case .caution: Color(uiColor: .systemOrange)
-        case .problem: Color(uiColor: .systemRed)
-        }
-    }
-}
-
 /// The SimBridge state in the iPad header. It opens the pairing and connection sheet.
 struct BridgeReadout: View {
     @ObservedObject var bridge: BridgeConnectionModel
@@ -30,17 +9,14 @@ struct BridgeReadout: View {
     var body: some View {
         let readout = bridge.readout
         Button(action: onOpen) {
-            HStack(spacing: 6) {
+            HStack(spacing: DesignMetrics.symbolSpacing) {
                 Text(BridgeText.bridge).foregroundStyle(.secondary)
-                Image(systemName: readout.tone.symbol)
-                    .foregroundStyle(readout.tone.color)
-                    .imageScale(.small)
-                    .accessibilityHidden(true)
+                StatusSymbol(tone: readout.tone)
                 Text(readout.text)
             }
             .font(.caption)
             .lineLimit(1)
-            .frame(minHeight: 44)
+            .frame(minHeight: DesignMetrics.minTapTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -66,14 +42,11 @@ struct TelemetryStripView: View {
             HStack(spacing: 10) {
                 if showsState {
                     Button(action: onOpen) {
-                        HStack(spacing: 6) {
-                            Image(systemName: readout.tone.symbol)
-                                .foregroundStyle(readout.tone.color)
-                                .imageScale(.small)
-                                .accessibilityHidden(true)
+                        HStack(spacing: DesignMetrics.symbolSpacing) {
+                            StatusSymbol(tone: readout.tone)
                             Text(readout.text).lineLimit(1).fixedSize(horizontal: true, vertical: false)
                         }
-                        .frame(minHeight: 44, alignment: .leading)
+                        .frame(minHeight: DesignMetrics.minTapTarget, alignment: .leading)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -151,22 +124,6 @@ struct TelemetryStripView: View {
     }
 }
 
-/// A labelled reading. The label is small and the value keeps its digits aligned.
-struct TelemetryValue: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
-            Text(value).font(.subheadline.monospacedDigit())
-        }
-        .lineLimit(1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label), \(value)")
-    }
-}
-
 /// The SimBridge section of Details: the state, the simulator and every reading the bridge sent.
 struct BridgeDetailsSection: View {
     @ObservedObject var bridge: BridgeConnectionModel
@@ -201,7 +158,7 @@ struct BridgeDetailsSection: View {
                     .navigationTitle(BridgeText.bridge)
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: DesignMetrics.minTapTarget)
         }
     }
 

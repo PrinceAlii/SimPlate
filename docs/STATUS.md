@@ -19,11 +19,19 @@
 4. **Before public sign-in:** shared rate limits and a bot check on email codes (`services/cloud/README.md`, Left for deployment).
 5. **Run the checks that need the owner:** Windows with MSFS 2020 and 2024; physical iPhone and iPad; Cloudflare and AWS credentials; Apple developer account; Windows signing certificate; VATSIM registration; provider terms.
 6. **Owner decisions:** npm install scripts (left unapproved; checks pass without them); hosted origin; Windows 10 support; oldest iPad; Airservices stays deferred for release ([DR-0009](decisions/DR-0009-australian-chart-acquisition.md)).
-7. Push and watch the first run of `.github/workflows/ci.yml`.
+7. **Check that the .NET CI job passes** with the SimBridge stop fix.
 
 ## Handoff log
 
 Newest first. Include the UI and copy review: screens, states and platforms inspected, issues fixed, render checks pending. Each entry: status, changed entry points, run commands, observed results, open assumptions.
+
+### 2027-01-02 iOS design system, agent skills, SimBridge stop fix
+
+- **Status.** On `main`. Before this work, the last CI run passed the TypeScript, web browser and Swift jobs and failed the .NET job.
+- **Fixed.** `SimPlate.Host` now registers its stop handlers before it reports `server_started`. `dotnet format` and `dotnet test` pass locally, and `HostProcessTests` passed 15 runs. Not yet run in CI.
+- **Added.** `apps/ios/.../DesignSystem/`, [DESIGN.md](DESIGN.md), and two skills in `.agents/skills/`. The accessibility skill was only partly read; the rest was searched for commands, links and injected instructions.
+- **Observed** (iPhone 17, iOS 27.2 simulator). Swift format lint, build and `SimPlateTests` (48) pass. `testPairingScreens` fails on a new simulator at `WP4PairingUITests.swift:78`, with and without this change: the first Pair tap with the keyboard up has no effect. With a second tap added in a temporary copy, the test passed.
+- **UI and copy review.** No text changed. Inspected in light appearance: not paired, manual entry errors, unreachable. Screen 06 matches `docs/reviews/wp4-pairing/` apart from the clock. Pending: live telemetry and other status tones, dark appearance, large text, iPad, VoiceOver.
 
 ### 2027-01-02 SimBridge pairing on iOS, calibration frame, accounts and sync server
 
