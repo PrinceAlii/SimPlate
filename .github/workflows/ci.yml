@@ -70,6 +70,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # ubuntu-24.04 ships Node 22.
+      - name: Set up Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
       - name: Check Node version
         run: |
           node --version
@@ -79,7 +85,7 @@ jobs:
         run: npm ci
 
       # The browser build comes from the @playwright/test version in package-lock.json.
-      # Playwright 1.55.1 lists ubuntu26.04 as a supported host.
+      # Playwright 1.55.1 does not support ubuntu26.04, so this job runs on ubuntu-24.04.
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
         working-directory: apps/web
