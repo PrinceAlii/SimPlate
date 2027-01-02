@@ -135,6 +135,20 @@ foreach (var folder in folders)
     Emit("folder", new JsonObject { ["added"] = added.IsSuccess, ["code"] = added.Error?.Code });
 }
 
+using var cts = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =>
+{
+    e.Cancel = true;
+    cts.Cancel();
+};
+// Both are registered before the server starts, so a stop request that follows "server_started" is never missed.
+// A test harness or service manager stops the host with SIGTERM. Without this the runtime would end the process without stopping the adapter,
+// or (before the LAN server stopped taking the signal) ignore it. Cancel here and let the normal shutdown below run.
+using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+{
+    context.Cancel = true;
+    cts.Cancel();
+});
 await using var server = new BridgeServer(serverOptions, certificate, pairing, hub, files, clock);
 try
 {
@@ -161,19 +175,6 @@ if (relayUrl is not null)
 var launcher = new ProcessAdapterLauncher(new ProcessAdapterOptions(adapter, adapterArgs), clock);
 var supervisor = new AdapterSupervisor(launcher, new HubAdapterEvents(hub, new Diagnostics()), clock);
 
-using var cts = new CancellationTokenSource();
-Console.CancelKeyPress += (_, e) =>
-{
-    e.Cancel = true;
-    cts.Cancel();
-};
-// A test harness or service manager stops the host with SIGTERM. Without this the runtime would end the process without stopping the adapter,
-// or (before the LAN server stopped taking the signal) ignore it. Cancel here and let the normal shutdown below run.
-using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
-{
-    context.Cancel = true;
-    cts.Cancel();
-});
 if (developerControl)
 {
     Emit("developer_control", new JsonObject { ["enabled"] = true });
