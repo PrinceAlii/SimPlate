@@ -1,0 +1,216 @@
+/* The flights screen and the contents of the dialogs. */
+.flights-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 980px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+.flights-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.flights-head h1 {
+  font-size: var(--text-lg);
+}
+
+.flights-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.flights-screen > .banner {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.flights-screen > .banner-error {
+  border-color: var(--danger);
+}
+
+.flights-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.flights-list,
+.new-flight {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.flights-list > .status-text {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+}
+
+.flight-row {
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+}
+
+.flight-row .list-main {
+  flex: 1 1 14rem;
+}
+
+.new-flight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.new-flight h2 {
+  font-size: var(--text-md);
+}
+
+@media (max-width: 860px) {
+  .flights-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .flights-screen {
+    padding: var(--space-3);
+  }
+}
+
+/* Dialog contents */
+.online-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.basemap-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.basemap-progress progress {
+  width: 100%;
+}
+
+.library-suggested {
+  color: var(--accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.choice-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.choice-history li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.choice-value {
+  min-width: 6rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cycle-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: var(--space-3);
+}
+
+.cycle-fields input {
+  min-width: 0;
+}
+
+.cycle-mismatch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.set-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.set-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.set-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.set-visible,
+.set-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shortcut-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.shortcut-list dt {
+  display: flex;
+  gap: var(--space-1);
+  order: 2;
+}

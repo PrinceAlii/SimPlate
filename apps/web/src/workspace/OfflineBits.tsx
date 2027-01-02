@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { Banner } from "../ui/Banner";
+import { Button } from "../ui/Button";
+import { StatusText } from "../ui/StatusText";
 import { errorMessages } from "@simplate/domain";
 import { t, type StringKey } from "../i18n/strings";
 import type { OfflineView } from "../offline/useOffline";
@@ -52,17 +55,19 @@ function names(items: readonly { name: string }[]): string {
 /** Says what a browser cleared since the last record. Shown until the pilot dismisses it. */
 export function LostBanner({ lost, onDismiss }: { lost: LostData; onDismiss: () => void }) {
   return (
-    <div className="banner banner-error" role="alert">
-      <div className="banner-text">
-        <p>{errorMessages.storage_evicted}</p>
-        {lost.flights > 0 ? <p className="banner-detail">{t("storage.lostFlights", lost.flights)}</p> : null}
-        {lost.charts.length > 0 ? <p className="banner-detail">{t("storage.lostCharts", names(lost.charts))}</p> : null}
-        {lost.shell ? <p className="banner-detail">{t("storage.lostApp")}</p> : null}
-      </div>
-      <button type="button" className="text-button" onClick={onDismiss}>
-        {t("common.dismiss")}
-      </button>
-    </div>
+    <Banner
+      tone="error"
+      actions={
+        <Button size="sm" onClick={onDismiss}>
+          {t("common.dismiss")}
+        </Button>
+      }
+    >
+      <p>{errorMessages.storage_evicted}</p>
+      {lost.flights > 0 ? <p className="banner-detail">{t("storage.lostFlights", lost.flights)}</p> : null}
+      {lost.charts.length > 0 ? <p className="banner-detail">{t("storage.lostCharts", names(lost.charts))}</p> : null}
+      {lost.shell ? <p className="banner-detail">{t("storage.lostApp")}</p> : null}
+    </Banner>
   );
 }
 
@@ -73,12 +78,10 @@ export function LostBanner({ lost, onDismiss }: { lost: LostData; onDismiss: () 
 export function UpdateControl({ offline, allowed }: { offline: OfflineView; allowed: boolean }) {
   const [message, setMessage] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
-  if (!allowed) return <p className="list-status">{t("update.afterFlight")}</p>;
+  if (!allowed) return <StatusText>{t("update.afterFlight")}</StatusText>;
   return (
     <>
-      <button
-        type="button"
-        className="button"
+      <Button
         disabled={working}
         onClick={() => {
           setWorking(true);
@@ -92,11 +95,11 @@ export function UpdateControl({ offline, allowed }: { offline: OfflineView; allo
         }}
       >
         {t("update.apply")}
-      </button>
+      </Button>
       {message ? (
-        <p className="field-error" role="alert">
+        <StatusText tone="problem" role="alert">
           {message}
-        </p>
+        </StatusText>
       ) : null}
     </>
   );
@@ -106,9 +109,8 @@ export function UpdateControl({ offline, allowed }: { offline: OfflineView; allo
 export function UpdateBanner({ offline }: { offline: OfflineView }) {
   if (!offline.updateReady) return null;
   return (
-    <div className="banner" role="status">
+    <Banner actions={<UpdateControl offline={offline} allowed />}>
       <p>{t("update.ready")}</p>
-      <UpdateControl offline={offline} allowed />
-    </div>
+    </Banner>
   );
 }

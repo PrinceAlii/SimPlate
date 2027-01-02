@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { errorMessages } from "@simplate/domain";
 import type { PinRef } from "@simplate/domain";
 import { t } from "../i18n/strings";
-import { Icon } from "../ui/Icon";
+import { Button } from "../ui/Button";
 
 export interface ChartItem {
   kind: "chart";
@@ -93,29 +93,27 @@ export function ChartStrip({ phaseLabel, items, onOpen, onFind, onImportFor, onC
               <span className="chart-name" title={item.label}>{item.label}</span>
               <span className="chart-note">{item.suggestion ? t("strip.suggested", item.suggestion.name) : t("strip.noPlate")}</span>
               {item.suggestion ? (
-                <button type="button" className="slot-action slot-confirm" aria-label={t("strip.useNamed", item.suggestion.name, item.label)} {...stop(`${item.key}:confirm`)} onClick={() => onConfirm(item)}>
+                <Button variant="primary" size="sm" aria-label={t("strip.useNamed", item.suggestion.name, item.label)} {...stop(`${item.key}:confirm`)} onClick={() => onConfirm(item)}>
                   {t("strip.use")}
-                </button>
+                </Button>
               ) : null}
-              <button type="button" className="slot-action" aria-label={t("strip.findNamed", item.label)} {...stop(`${item.key}:find`)} onClick={() => onFind(item)}>
+              <Button size="sm" aria-label={t("strip.findNamed", item.label)} {...stop(`${item.key}:find`)} onClick={() => onFind(item)}>
                 {t("strip.find")}
-              </button>
-              <button type="button" className="slot-action" aria-label={t("strip.importNamed", item.label)} {...stop(`${item.key}:import`)} onClick={() => onImportFor(item)}>
+              </Button>
+              <Button size="sm" aria-label={t("strip.importNamed", item.label)} {...stop(`${item.key}:import`)} onClick={() => onImportFor(item)}>
                 {t("strip.importShort")}
-              </button>
+              </Button>
             </div>
           ),
         )}
       </div>
       <div className="chart-actions">
-        <button type="button" className="text-button" {...stop("library")} onClick={onLibrary}>
-          <Icon name="list" />
-          <span>{t("strip.library")}</span>
-        </button>
-        <button type="button" className="text-button" {...stop("import")} onClick={onImport}>
-          <Icon name="upload" />
-          <span>{t("strip.import")}</span>
-        </button>
+        <Button variant="quiet" icon="list" collapse {...stop("library")} onClick={onLibrary}>
+          {t("strip.library")}
+        </Button>
+        <Button variant="quiet" icon="upload" collapse {...stop("import")} onClick={onImport}>
+          {t("strip.import")}
+        </Button>
       </div>
     </div>
   );

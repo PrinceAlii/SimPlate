@@ -4,6 +4,8 @@ import { importErrorMessage, importWarningMessage } from "./flight/importErrors"
 import { sniffFlightFile } from "./flight/engine";
 import { IMPORT_LIMITS } from "@simplate/importers";
 import { t } from "./i18n/strings";
+import { Button } from "./ui/Button";
+import { EmptyState } from "./ui/EmptyState";
 import type { Services } from "./services";
 import type { StoredFlight } from "./flight/types";
 import { FlightsScreen } from "./workspace/FlightsScreen";
@@ -80,11 +82,12 @@ export function App({ load, shell }: { load: () => Promise<Services>; shell: She
 
   if (state.screen === "unavailable" || !services) {
     return (
-      <div className="boot-status" role="alert">
-        <p>{t("storage.unavailable")}</p>
-        <button type="button" className="button" onClick={() => void boot()}>
-          {remedyLabels.retry}
-        </button>
+      <div className="boot-status">
+        <EmptyState
+          role="alert"
+          title={t("storage.unavailable")}
+          actions={<Button onClick={() => void boot()}>{remedyLabels.retry}</Button>}
+        />
       </div>
     );
   }

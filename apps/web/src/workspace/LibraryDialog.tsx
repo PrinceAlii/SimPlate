@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { t, pagesLabel } from "../i18n/strings";
 import { Modal } from "../ui/Modal";
-import { Icon } from "../ui/Icon";
+import { Button } from "../ui/Button";
+import { Field } from "../ui/Field";
+import { ListRow } from "../ui/ListRow";
+import { StatusText } from "../ui/StatusText";
 import { displayName, type LibraryItem } from "../storage/libraryStore";
 
 function formatSize(bytes: number): string {
@@ -39,43 +42,41 @@ export function LibraryDialog({ items, linkTo, onOpen, onImport, onClose }: Libr
       onClose={onClose}
       wide
       footer={
-        <button type="button" className="button" onClick={onImport}>
-          <Icon name="upload" />
-          <span>{t("strip.import")}</span>
-        </button>
+        <Button icon="upload" onClick={onImport}>
+          {t("strip.import")}
+        </Button>
       }
     >
-      <label className="field">
-        <span>{t("library.search")}</span>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
-      </label>
+      <Field label={t("library.search")}>
+        {(control) => <input {...control} type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />}
+      </Field>
       {items.length === 0 ? (
-        <p className="list-status">{t("library.empty")}</p>
+        <StatusText>{t("library.empty")}</StatusText>
       ) : shown.length === 0 ? (
-        <p className="list-status">{t("library.noMatch")}</p>
+        <StatusText>{t("library.noMatch")}</StatusText>
       ) : (
         <ul className="library-list">
           {shown.map((item) => (
-            <li key={item.sha256} className="library-row">
-              <div className="library-main">
-                <span className="library-name" title={item.name}>
-                  {displayName(item.name)}
-                </span>
-                {linkTo?.suggests(item) ? <span className="library-suggested">{t("library.suggested")}</span> : null}
-                <span className="library-meta">
-                  {pagesLabel(item.pageCount)} · {formatSize(item.size)} · {t("library.imported", dateFormat.format(new Date(item.importedAt)))}
-                </span>
-              </div>
-              {linkTo ? (
-                <button type="button" className="button" aria-label={t("library.linkNamed", displayName(item.name), linkTo.label)} onClick={() => onOpen(item)}>
-                  {t("library.link")}
-                </button>
-              ) : (
-                <button type="button" className="button" aria-label={t("library.openNamed", displayName(item.name))} onClick={() => onOpen(item)}>
-                  {t("library.open")}
-                </button>
-              )}
-            </li>
+            <ListRow
+              key={item.sha256}
+              className="library-row"
+              titleClassName="library-name"
+              title={displayName(item.name)}
+              tooltip={item.name}
+              actions={
+                <Button
+                  aria-label={linkTo ? t("library.linkNamed", displayName(item.name), linkTo.label) : t("library.openNamed", displayName(item.name))}
+                  onClick={() => onOpen(item)}
+                >
+                  {linkTo ? t("library.link") : t("library.open")}
+                </Button>
+              }
+            >
+              {linkTo?.suggests(item) ? <span className="library-suggested">{t("library.suggested")}</span> : null}
+              <span className="list-meta">
+                {pagesLabel(item.pageCount)} · {formatSize(item.size)} · {t("library.imported", dateFormat.format(new Date(item.importedAt)))}
+              </span>
+            </ListRow>
           ))}
         </ul>
       )}

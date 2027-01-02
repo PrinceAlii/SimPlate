@@ -9,7 +9,10 @@ import type { BasemapView } from "../map/MapView";
 import type { BasemapController } from "../map/useBasemap";
 import { formatAge, formatNumber } from "../online/format";
 import { useDeviceOnline, useNetwork, useOnlineConfig, useRunwayTable, useWeather } from "../online/useOnline";
-import { Icon } from "../ui/Icon";
+import { Button, IconButton } from "../ui/Button";
+import { PaneHeader } from "../ui/PaneHeader";
+import { SegmentedControl } from "../ui/SegmentedControl";
+import { StatusText } from "../ui/StatusText";
 import { AirportList, feedReason, type WeatherState } from "./AirportList";
 import { OnlineDialog } from "./OnlineDialog";
 
@@ -34,9 +37,7 @@ class MapBoundary extends Component<{ children: ReactNode; onFail: () => void },
     return (
       <div className="map-overlay-status map-load-failed">
         <p>{t("map.loadFailed")}</p>
-        <button type="button" className="button" onClick={() => window.location.reload()}>
-          {t("map.reload")}
-        </button>
+        <Button onClick={() => window.location.reload()}>{t("map.reload")}</Button>
       </div>
     );
   }
@@ -101,17 +102,12 @@ export function MapPane({ flight, plot, basemap, onHide }: MapPaneProps) {
 
   return (
     <aside className="map-pane" data-region="map" tabIndex={-1} aria-label={t("map.label")}>
-      <div className="pane-head">
-        <h2>{t("map.label")}</h2>
-        <div className="pane-tools">
-          <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setDialog(true)}>
-            {t("online.open")}
-          </button>
-          <button type="button" className="icon-button" aria-label={t("map.hide")} title={t("map.hide")} onClick={onHide}>
-            <Icon name="panelRight" />
-          </button>
-        </div>
-      </div>
+      <PaneHeader title={t("map.label")}>
+        <Button size="sm" aria-haspopup="dialog" onClick={() => setDialog(true)}>
+          {t("online.open")}
+        </Button>
+        <IconButton size="sm" icon="panelRight" label={t("map.hide")} onClick={onHide} />
+      </PaneHeader>
 
       <div className="layer-bar" role="group" aria-label={t("map.layers")}>
         <label className="layer-switch">
@@ -127,28 +123,25 @@ export function MapPane({ flight, plot, basemap, onHide }: MapPaneProps) {
           <span id="network-label" className="layer-label">
             {t("network.label")}
           </span>
-          <div className="segmented" role="radiogroup" aria-labelledby="network-label">
-            {NETWORKS.map((option) => (
-              <label key={option} className={selection === option ? "segment is-selected" : "segment"}>
-                <input
-                  type="radio"
-                  name="network"
-                  value={option}
-                  checked={selection === option}
-                  disabled={serviceUrl === null && option !== "off"}
-                  onChange={() => config.update({ network: option })}
-                />
-                <span>{option === "off" ? t("network.off") : NETWORK_NAME[option]}</span>
-              </label>
-            ))}
-          </div>
+          <SegmentedControl
+            name="network"
+            size="sm"
+            labelledBy="network-label"
+            value={selection}
+            options={NETWORKS.map((option) => ({
+              value: option,
+              label: option === "off" ? t("network.off") : NETWORK_NAME[option],
+              disabled: serviceUrl === null && option !== "off",
+            }))}
+            onChange={(option) => config.update({ network: option })}
+          />
         </div>
         {serviceUrl === null ? (
           <p className="layer-note">
             <span>{t("online.notSet")}</span>
-            <button type="button" className="text-button" onClick={() => setDialog(true)}>
+            <Button size="sm" onClick={() => setDialog(true)}>
               {t("online.setAddress")}
-            </button>
+            </Button>
           </p>
         ) : null}
       </div>
@@ -170,9 +163,7 @@ export function MapPane({ flight, plot, basemap, onHide }: MapPaneProps) {
         {selection !== "off" ? <p className="map-chip">{networkChip(selection, network.view, online)}</p> : null}
         {view === "no_graphics" ? <p className="map-overlay-status">{t("map.noGraphics")}</p> : null}
         {plot.bounds ? (
-          <button type="button" className="icon-button map-fit" aria-label={t("map.fit")} title={t("map.fit")} onClick={() => setRefit((n) => n + 1)}>
-            <Icon name="target" />
-          </button>
+          <IconButton variant="secondary" className="map-fit" icon="target" label={t("map.fit")} onClick={() => setRefit((n) => n + 1)} />
         ) : null}
         {/* The provider's string goes with a basemap that is drawn, and not with one that is loading or missing. */}
         {view === "ready" || view === "partial" ? <Attribution /> : null}
@@ -245,9 +236,9 @@ function MapStatuses({ view, online, stored, hasPositions, onRetry }: { view: Ba
           <li key={line.text}>
             <span>{line.text}</span>
             {line.retry ? (
-              <button type="button" className="text-button" onClick={onRetry}>
+              <Button size="sm" onClick={onRetry}>
                 {t("basemap.retry")}
-              </button>
+              </Button>
             ) : null}
           </li>
         ))}
@@ -291,7 +282,7 @@ function NetworkStatus({ selection, view, online, plot }: { selection: Exclude<N
         <div className="atc-list">
           <h3>{t("network.atc")}</h3>
           {atc.length === 0 ? (
-            <p className="list-status">{t("network.atcNone")}</p>
+            <StatusText>{t("network.atcNone")}</StatusText>
           ) : (
             <ul>
               {atc.map((c) => (

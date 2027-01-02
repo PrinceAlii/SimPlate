@@ -22,7 +22,9 @@ import {
 import { ImportError, chartIdFor, displayName, type LibraryItem } from "../storage/libraryStore";
 import type { Appearance } from "../ui/appearance";
 import { Icon } from "../ui/Icon";
-import { Modal } from "../ui/Modal";
+import { Banner } from "../ui/Banner";
+import { Button } from "../ui/Button";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { ChartStrip, type ChartItem, type SlotItem, type StripItem } from "./ChartStrip";
 import { FlightDetailsDialog } from "./FlightDetailsDialog";
 import { Header } from "./Header";
@@ -293,6 +295,10 @@ export function Workspace({ services, initial, appearance, onAppearance, onExit,
     fileInput.current?.click();
   }, []);
 
+  // Read when an import fails, without rebuilding the import callbacks on every plate change.
+  const plateSha = useRef<string | undefined>(undefined);
+  plateSha.current = plate?.assetSha256;
+
   const describeImportError = useCallback((error: unknown, expected?: string): Notice => {
     const retry = { label: expected ? remedyLabels.locate_pdf : remedyLabels.import_pdf, run: () => requestImport(expected, pendingImport.current.slot) };
     if (error instanceof ImportError) {
@@ -304,7 +310,7 @@ export function Workspace({ services, initial, appearance, onAppearance, onExit,
         case "encrypted":
           return { message: t("import.encrypted"), tone: "error", action: retry };
         case "hash_mismatch":
-          return { message: errorMessages.asset_hash_mismatch, tone: "error", action: retry };
+          return { message: errorMessages.asset_hash_mismatch, tone: "error", ...(expected !== undefined && expected === plateSha.current ? {} : { action: retry }) };
         case "storage_quota_exceeded":
           return { message: errorMessages.storage_quota_exceeded, tone: "error", action: { label: remedyLabels.free_storage, run: () => setDialog("storage") } };
         case "storage_unavailable":
@@ -459,26 +465,32 @@ export function Workspace({ services, initial, appearance, onAppearance, onExit,
       ) : null}
 
       {importing !== null ? (
-        <p className="banner" role="status">
-          {t("import.importing", importing)}
-        </p>
+        <Banner>
+          <p>{t("import.importing", importing)}</p>
+        </Banner>
       ) : null}
       {offline.readiness?.lost ? <LostBanner lost={offline.readiness.lost} onDismiss={() => void offline.acknowledge()} /> : null}
       {notice ? (
-        <div className={notice.tone === "info" ? "banner" : "banner banner-error"} role={notice.tone === "info" ? "status" : "alert"}>
+        <Banner
+          tone={notice.tone === "info" ? "info" : "error"}
+          actions={
+            <>
+              {notice.action ? (
+                <Button size="sm" onClick={notice.action.run}>
+                  {notice.action.label}
+                </Button>
+              ) : null}
+              <Button size="sm" onClick={() => setNotice(null)}>
+                {t("common.dismiss")}
+              </Button>
+            </>
+          }
+        >
           <p>{notice.message}</p>
-          {notice.action ? (
-            <button type="button" className="button" onClick={notice.action.run}>
-              {notice.action.label}
-            </button>
-          ) : null}
-          <button type="button" className="text-button" onClick={() => setNotice(null)}>
-            {t("common.dismiss")}
-          </button>
-        </div>
+        </Banner>
       ) : null}
 
-      <main id="plate" ref={panesRef} className={["panes", mapHidden ? "is-single" : "", showRail ? "has-rail" : "", sidePanel ? "has-panel" : ""].filter(Boolean).join(" ")} style={paneStyle}>
+      <main id="plate" ref={panesRef} className={["panes", mapHidden ? "is-single" : "", showRail ? "has-rail" : "", sidePanel ? "has-panel" : "", plate ? "has-plate" : ""].filter(Boolean).join(" ")} style={paneStyle}>
         <ReaderPane
           flightId={flight.flightId}
           plate={plate}
@@ -608,29 +620,17 @@ export function Workspace({ services, initial, appearance, onAppearance, onExit,
         />
       ) : null}
       {confirmClose ? (
-        <Modal
+        <ConfirmDialog
           title={t("calibration.discardTitle")}
-          onClose={() => setConfirmClose(false)}
-          footer={
-            <>
-              <button type="button" className="button" onClick={() => setConfirmClose(false)}>
-                {t("calibration.keepEditing")}
-              </button>
-              <button
-                type="button"
-                className="button button-danger"
-                onClick={() => {
-                  setConfirmClose(false);
-                  setPanel(null);
-                }}
-              >
-                {t("calibration.discard")}
-              </button>
-            </>
-          }
-        >
-          <p>{t("calibration.discardBody")}</p>
-        </Modal>
+          body={t("calibration.discardBody")}
+          confirmLabel={t("calibration.discard")}
+          cancelLabel={t("calibration.keepEditing")}
+          onCancel={() => setConfirmClose(false)}
+          onConfirm={() => {
+            setConfirmClose(false);
+            setPanel(null);
+          }}
+        />
       ) : null}
       {dialog === "shortcuts" ? <ShortcutsDialog onClose={() => setDialog(null)} /> : null}
       {dialog === "storage" ? (

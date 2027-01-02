@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { t } from "../i18n/strings";
-import { Icon } from "../ui/Icon";
+import { Button, IconButton } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import type { AnnotationController } from "./controller";
 import { COLORS, TOOLS, WIDTHS, type ActiveTool } from "./tools";
@@ -28,17 +28,14 @@ export function AnnotationToolbar({ controller, scope, tool, onTool, color, onCo
     <div className="toolbar markup-toolbar" role="toolbar" aria-label={t("markup.tools")}>
       <div className="tool-group" role="group" aria-label={t("markup.toolGroup")}>
         {TOOLS.map((entry) => (
-          <button
+          <IconButton
             key={entry.tool}
-            type="button"
-            className="icon-button"
-            aria-label={t(entry.label)}
-            title={t(entry.label)}
+            size="sm"
+            icon={entry.icon}
+            label={t(entry.label)}
             aria-pressed={tool === entry.tool}
             onClick={() => onTool(entry.tool)}
-          >
-            <Icon name={entry.icon} />
-          </button>
+          />
         ))}
       </div>
       <div className="tool-group" role="group" aria-label={t("markup.colorGroup")}>
@@ -67,22 +64,18 @@ export function AnnotationToolbar({ controller, scope, tool, onTool, color, onCo
         </label>
       </div>
       <div className="tool-group">
-        <button type="button" className="text-button" disabled={!controller.canUndo(scope)} onClick={() => controller.undo(scope)}>
-          <Icon name="undo" />
-          <span>{t("markup.undo")}</span>
-        </button>
-        <button type="button" className="text-button" disabled={!controller.canRedo(scope)} onClick={() => controller.redo(scope)}>
-          <Icon name="redo" />
-          <span>{t("markup.redo")}</span>
-        </button>
-        <button type="button" className="text-button" aria-pressed={!visible} onClick={() => controller.setAllVisible(!visible)}>
-          <Icon name={visible ? "eyeOff" : "eye"} />
-          <span>{visible ? t("markup.hide") : t("markup.show")}</span>
-        </button>
-        <button type="button" className="text-button" onClick={() => setSetsOpen(true)}>
-          <Icon name="layers" />
-          <span>{t("markup.sets")}</span>
-        </button>
+        <Button variant="quiet" size="sm" collapse icon="undo" title={t("markup.undo")} disabled={!controller.canUndo(scope)} onClick={() => controller.undo(scope)}>
+          {t("markup.undo")}
+        </Button>
+        <Button variant="quiet" size="sm" collapse icon="redo" title={t("markup.redo")} disabled={!controller.canRedo(scope)} onClick={() => controller.redo(scope)}>
+          {t("markup.redo")}
+        </Button>
+        <Button variant="quiet" size="sm" collapse icon={visible ? "eyeOff" : "eye"} title={visible ? t("markup.hide") : t("markup.show")} aria-pressed={!visible} onClick={() => controller.setAllVisible(!visible)}>
+          {visible ? t("markup.hide") : t("markup.show")}
+        </Button>
+        <Button variant="quiet" size="sm" icon="layers" onClick={() => setSetsOpen(true)}>
+          {t("markup.sets")}
+        </Button>
       </div>
     </div>
     {setsOpen ? <SetsDialog controller={controller} onClose={() => setSetsOpen(false)} /> : null}
@@ -101,9 +94,9 @@ function SetsDialog({ controller, onClose }: { controller: AnnotationController;
       title={t("markup.setsTitle")}
       onClose={onClose}
       footer={
-        <button type="button" className="button" onClick={() => controller.newSet(t("markup.setNumbered", listed.length + 1))}>
+        <Button onClick={() => controller.newSet(t("markup.setNumbered", listed.length + 1))}>
           {t("markup.newSet")}
-        </button>
+        </Button>
       }
     >
       <ul className="set-list">

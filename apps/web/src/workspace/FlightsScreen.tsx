@@ -1,11 +1,15 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Icon } from "../ui/Icon";
+import { Banner } from "../ui/Banner";
+import { Button } from "../ui/Button";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Field } from "../ui/Field";
+import { ListRow } from "../ui/ListRow";
+import { StatusText } from "../ui/StatusText";
 import { t, type StringKey } from "../i18n/strings";
 import { parseIcao, parseIcaoList } from "../flight/engine";
 import type { StoredFlight } from "../flight/types";
 import { AppearanceControl } from "../ui/AppearanceControl";
 import type { Appearance } from "../ui/appearance";
-import { Modal } from "../ui/Modal";
 import type { OfflineView } from "../offline/useOffline";
 import { LostBanner, OfflineReadout, UpdateBanner } from "./OfflineBits";
 import { StorageDialog } from "./StorageDialog";
@@ -70,27 +74,21 @@ export function FlightsScreen({ flights, appearance, onAppearance, onResume, onC
   };
 
   const field = (name: "departure" | "destination" | "alternates", label: StringKey, value: string, set: (v: string) => void, maxLength?: number) => (
-    <div className="field">
-      <label htmlFor={`${id}-${name}`}>{t(label)}</label>
-      <input
-        id={`${id}-${name}`}
-        ref={name === "departure" ? departureRef : undefined}
-        className="code-input"
-        value={value}
-        maxLength={maxLength}
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck={false}
-        aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
-        onChange={(e) => set(e.target.value.toUpperCase())}
-      />
-      {errors[name] ? (
-        <p className="field-error" id={`${id}-${name}-error`}>
-          {errors[name]}
-        </p>
-      ) : null}
-    </div>
+    <Field id={`${id}-${name}`} label={t(label)} error={errors[name]}>
+      {(control) => (
+        <input
+          {...control}
+          ref={name === "departure" ? departureRef : undefined}
+          className="code-input"
+          value={value}
+          maxLength={maxLength}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          onChange={(e) => set(e.target.value.toUpperCase())}
+        />
+      )}
+    </Field>
   );
 
   return (
@@ -99,10 +97,9 @@ export function FlightsScreen({ flights, appearance, onAppearance, onResume, onC
         <h1>{t("flights.title")}</h1>
         <div className="flights-head-tools">
           <OfflineReadout offline={offline} onOpen={() => setStorageOpen(true)} />
-          <button type="button" className="button" onClick={() => fileRef.current?.click()}>
-            <Icon name="upload" />
-            <span>{t("flights.importFile")}</span>
-          </button>
+          <Button icon="upload" onClick={() => fileRef.current?.click()}>
+            {t("flights.importFile")}
+          </Button>
           <AppearanceControl value={appearance} onChange={onAppearance} />
         </div>
         <input
@@ -121,38 +118,45 @@ export function FlightsScreen({ flights, appearance, onAppearance, onResume, onC
       <UpdateBanner offline={offline} />
       {offline.readiness?.lost ? <LostBanner lost={offline.readiness.lost} onDismiss={() => void offline.acknowledge()} /> : null}
       {message ? (
-        <div className="banner banner-error" role="alert">
+        <Banner
+          tone="error"
+          actions={
+            <Button size="sm" onClick={onDismissMessage}>
+              {t("common.dismiss")}
+            </Button>
+          }
+        >
           <p>{message}</p>
-          <button type="button" className="text-button" onClick={onDismissMessage}>
-            {t("common.dismiss")}
-          </button>
-        </div>
+        </Banner>
       ) : null}
       <div className="flights-body">
         <section className="flights-list" aria-label={t("flights.list")}>
           {flights.length === 0 ? (
-            <p className="list-status">{t("flights.empty")}</p>
+            <StatusText>{t("flights.empty")}</StatusText>
           ) : (
             <ul>
               {flights.map((stored) => (
-                <li key={stored.flight.flightId} className="flight-row">
-                  <div className="flight-row-main">
-                    <span className="flight-row-title">{flightTitle(stored)}</span>
-                    <span className="flight-row-meta">
-                      <span>{t(SOURCE_KEY[stored.flight.route.source])}</span>
-                      <span>{t(`phase.${stored.flight.phase}` as StringKey)}</span>
-                      <span>{t("flights.updated", dateFormat.format(new Date(stored.updatedAt)))}</span>
-                    </span>
-                  </div>
-                  <div className="flight-row-actions">
-                    <button type="button" className="button button-primary" aria-label={t("flights.resumeNamed", flightTitle(stored))} onClick={() => onResume(stored.flight.flightId)}>
-                      {t("flights.resume")}
-                    </button>
-                    <button type="button" className="button" aria-label={t("flights.deleteNamed", flightTitle(stored))} onClick={() => setPendingDelete(stored)}>
-                      {t("flights.delete")}
-                    </button>
-                  </div>
-                </li>
+                <ListRow
+                  key={stored.flight.flightId}
+                  className="flight-row"
+                  title={flightTitle(stored)}
+                  actions={
+                    <>
+                      <Button variant="primary" aria-label={t("flights.resumeNamed", flightTitle(stored))} onClick={() => onResume(stored.flight.flightId)}>
+                        {t("flights.resume")}
+                      </Button>
+                      <Button aria-label={t("flights.deleteNamed", flightTitle(stored))} onClick={() => setPendingDelete(stored)}>
+                        {t("flights.delete")}
+                      </Button>
+                    </>
+                  }
+                >
+                  <span className="meta-line list-meta">
+                    <span>{t(SOURCE_KEY[stored.flight.route.source])}</span>
+                    <span>{t(`phase.${stored.flight.phase}` as StringKey)}</span>
+                    <span>{t("flights.updated", dateFormat.format(new Date(stored.updatedAt)))}</span>
+                  </span>
+                </ListRow>
               ))}
             </ul>
           )}
@@ -162,38 +166,25 @@ export function FlightsScreen({ flights, appearance, onAppearance, onResume, onC
           {field("departure", "flights.departure", departure, setDeparture, 4)}
           {field("destination", "flights.destination", destination, setDestination, 4)}
           {field("alternates", "flights.alternates", alternates, setAlternates)}
-          <button type="submit" className="button button-primary">
+          <Button type="submit" variant="primary">
             {t("flights.create")}
-          </button>
+          </Button>
         </form>
       </div>
       {storageOpen ? (
         <StorageDialog offline={offline} library={offline.library} updateAllowed onRemove={(item) => offline.remove(item)} onClose={() => setStorageOpen(false)} />
       ) : null}
       {pendingDelete ? (
-        <Modal
+        <ConfirmDialog
           title={t("flights.deleteTitle", flightTitle(pendingDelete))}
-          onClose={() => setPendingDelete(null)}
-          footer={
-            <>
-              <button type="button" className="button" onClick={() => setPendingDelete(null)}>
-                {t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                className="button button-danger"
-                onClick={() => {
-                  onDelete(pendingDelete.flight.flightId);
-                  setPendingDelete(null);
-                }}
-              >
-                {t("flights.deleteConfirm")}
-              </button>
-            </>
-          }
-        >
-          <p>{t("flights.deleteBody")}</p>
-        </Modal>
+          body={t("flights.deleteBody")}
+          confirmLabel={t("flights.deleteConfirm")}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={() => {
+            onDelete(pendingDelete.flight.flightId);
+            setPendingDelete(null);
+          }}
+        />
       ) : null}
     </div>
   );

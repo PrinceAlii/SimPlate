@@ -96,7 +96,7 @@ function setData(map: MapLibreMap, id: string, data: FeatureCollection): void {
 }
 
 /** Room for the airport labels above the route and the zoom buttons at the right. */
-const FIT_PADDING = { top: 48, bottom: 48, left: 48, right: 56 };
+const FIT_PADDING = { top: 48, bottom: 48, left: 48, right: 72 };
 
 function fit(map: MapLibreMap, plot: RoutePlot): void {
   const b = plot.bounds;
@@ -114,6 +114,8 @@ export default function MapView({ plot, traffic, storedBasemap, retry, refit, la
   const latest = useRef({ plot, traffic, onBasemap });
   latest.current = { plot, traffic, onBasemap };
   const status = useRef({ styleLoaded: false, fallback: false, hadError: false });
+  // The route is refitted as the pane changes size, until the pilot pans or zooms.
+  const userMoved = useRef(false);
 
   activeCache = storedBasemap;
 
@@ -174,7 +176,15 @@ export default function MapView({ plot, traffic, storedBasemap, retry, refit, la
       }
     });
 
-    const observer = new ResizeObserver(() => map.resize());
+    userMoved.current = false;
+    // Only moves the pilot made carry the input event that caused them.
+    map.on("movestart", (event) => {
+      if (event.originalEvent) userMoved.current = true;
+    });
+    const observer = new ResizeObserver(() => {
+      map.resize();
+      if (!userMoved.current) fit(map, latest.current.plot);
+    });
     observer.observe(element);
     return () => {
       observer.disconnect();
@@ -223,6 +233,7 @@ export default function MapView({ plot, traffic, storedBasemap, retry, refit, la
       first.current = false;
       return;
     }
+    userMoved.current = false;
     fit(map, latest.current.plot);
   }, [key, refit]);
 

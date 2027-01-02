@@ -1,0 +1,414 @@
+/* Styles for the components in src/ui. Screen files place them and do not restyle them. */
+
+/* Button and IconButton */
+.btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn-sm {
+  min-height: var(--control-sm);
+  padding: 0 var(--space-2);
+}
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-quiet:hover:not(:disabled) {
+  border-color: var(--border);
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.1);
+}
+
+.btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+/* Selected: soft fill and an accent border. Tabs are the only thing that uses an underline. */
+.btn[aria-pressed="true"],
+.btn.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn-icon {
+  width: var(--control);
+  padding: 0;
+}
+
+.btn-icon.btn-sm {
+  width: var(--control-sm);
+}
+
+/*
+ * Collapse, defined once. A container opts its `collapse` buttons in by setting
+ * `--collapse-labels: 0` inside its own breakpoint. The label keeps its place in the accessible name.
+ */
+.btn-collapse {
+  gap: calc(var(--collapse-labels, 1) * 6px);
+  padding-inline: var(--space-2);
+}
+
+.btn-collapse .btn-label {
+  font-size: calc(var(--collapse-labels, 1) * 1em);
+}
+
+.icon {
+  flex: none;
+}
+
+/* SegmentedControl */
+.segmented {
+  display: inline-flex;
+  padding: 1px;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--control) - 4px);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.segmented-sm .segment {
+  min-height: calc(var(--control-sm) - 4px);
+  padding: 0 var(--space-2);
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.segment:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.segment input:disabled {
+  cursor: default;
+}
+
+/* Field */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field > label {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.field-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.code-input {
+  letter-spacing: 0.04em;
+}
+
+/* StatusText */
+.status-muted {
+  color: var(--text-2);
+}
+
+.status-problem {
+  color: var(--danger);
+}
+
+.field > .status-text {
+  font-size: var(--text-xs);
+}
+
+/* PaneHeader */
+.pane-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.pane-head h2 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pane-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ListRow */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.list-row + .list-row {
+  border-top: 1px solid var(--border);
+}
+
+.list-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.list-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-meta {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.list-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+/* A run of short facts separated by dots. */
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.meta-line span + span::before {
+  content: "\00b7";
+  margin: 0 6px;
+}
+
+/* Banner */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.banner-text {
+  flex: 1 1 16rem;
+}
+
+.banner-detail {
+  color: var(--text-2);
+}
+
+.banner-error {
+  border-bottom-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* EmptyState */
+.empty-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-5);
+  overflow: auto;
+  text-align: center;
+}
+
+.empty-state-cover {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-2);
+}
+
+.empty-state > .icon {
+  width: 32px;
+  height: 32px;
+  color: var(--text-2);
+}
+
+.empty-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.empty-state > p + p {
+  max-width: 44ch;
+  color: var(--text-2);
+}
+
+.empty-state > .button-row {
+  margin-top: var(--space-2);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* Section */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.section + .section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.section h3 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.section > .btn {
+  align-self: flex-start;
+}
+
+/* Readout */
+.value-pair dt {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.value-pair dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Modal, and ConfirmDialog built on it */
+.modal {
+  width: min(460px, calc(100vw - 2 * var(--space-4)));
+  max-height: 86vh;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.24);
+}
+
+.modal-wide {
+  width: min(640px, calc(100vw - 2 * var(--space-4)));
+}
+
+.modal::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal .pane-head {
+  padding-left: var(--space-4);
+}
+
+.modal .pane-head h2 {
+  font-size: var(--text-md);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}

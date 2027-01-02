@@ -1,8 +1,12 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CHOICE_KEYS, compareFlightCycles, type ChoiceKey, type CycleName, type Flight, type RevisionedChoice } from "@simplate/domain";
 import { cleanChoiceText, parseCycle, parseRunway } from "../flight/engine";
 import { t, type StringKey } from "../i18n/strings";
-import { Icon } from "../ui/Icon";
+import { Button } from "../ui/Button";
+import { Field } from "../ui/Field";
+import { Readout } from "../ui/Readout";
+import { Section } from "../ui/Section";
+import { StatusText } from "../ui/StatusText";
 import { Modal } from "../ui/Modal";
 
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -31,64 +35,42 @@ export function FlightDetailsDialog({ flight, onChoice, onRestore, onCycle, onNo
   const [exportMessage, setExportMessage] = useState<string | null>(null);
   return (
     <Modal title={t("details.title")} onClose={onClose} wide>
-      <section aria-labelledby="details-route">
-        <h3 id="details-route">{t("details.route")}</h3>
+      <Section title={t("details.route")}>
         <dl className="detail-list">
-          <div>
-            <dt>{t("details.source")}</dt>
-            <dd>{t(SOURCE_KEY[route.source])}</dd>
-          </div>
-          <div>
-            <dt>{t("flights.departure")}</dt>
-            <dd>{route.departure}</dd>
-          </div>
-          <div>
-            <dt>{t("flights.destination")}</dt>
-            <dd>{route.destination}</dd>
-          </div>
+          <Readout label={t("details.source")} value={t(SOURCE_KEY[route.source])} />
+          <Readout label={t("flights.departure")} value={route.departure} />
+          <Readout label={t("flights.destination")} value={route.destination} />
           {route.alternates && route.alternates.length > 0 ? (
-            <div>
-              <dt>{t("route.alternatesLabel")}</dt>
-              <dd>{route.alternates.join(", ")}</dd>
-            </div>
+            <Readout label={t("route.alternatesLabel")} value={route.alternates.join(", ")} />
           ) : null}
           {route.waypoints ? (
-            <div>
-              <dt>{t("details.waypoints")}</dt>
-              <dd>{route.waypoints.length}</dd>
-            </div>
+            <Readout label={t("details.waypoints")} value={route.waypoints.length} />
           ) : null}
           {route.importedAt && route.source !== "manual" ? (
-            <div>
-              <dt>{t("details.imported")}</dt>
-              <dd>{formatTime(route.importedAt)}</dd>
-            </div>
+            <Readout label={t("details.imported")} value={formatTime(route.importedAt)} />
           ) : null}
         </dl>
         <div className="detail-actions">
-          <button
-            type="button"
-            className="button"
+          <Button
+            icon="download"
             onClick={() => {
               const result = onExport();
               setExportMessage(result.ok ? null : result.message);
             }}
           >
-            <Icon name="download" />
-            <span>{t("details.exportPln")}</span>
-          </button>
-          {exportMessage ? <p className="field-error" role="status">{exportMessage}</p> : null}
+            {t("details.exportPln")}
+          </Button>
+          {exportMessage ? <StatusText tone="problem" role="status">{exportMessage}</StatusText> : null}
         </div>
-      </section>
+      </Section>
 
-      <section aria-labelledby="details-choices">
-        <h3 id="details-choices">{t("details.choices")}</h3>
+      <Section title={t("details.choices")}>
         <div className="choice-list">
           {CHOICE_KEYS.map((key) => (
             <ChoiceRow key={key} choiceKey={key} choice={flight.choices?.[key]} onSet={onChoice} onRestore={onRestore} />
           ))}
         </div>
-      </section>
+      </Section>
 
       <CyclesSection flight={flight} onCycle={onCycle} />
 
@@ -98,7 +80,6 @@ export function FlightDetailsDialog({ flight, onChoice, onRestore, onCycle, onNo
 }
 
 function ChoiceRow({ choiceKey, choice, onSet, onRestore }: { choiceKey: ChoiceKey; choice: RevisionedChoice | undefined; onSet: (key: ChoiceKey, value: string) => void; onRestore: (key: ChoiceKey, rev: number) => void }) {
-  const id = useId();
   const label = t(`choice.${choiceKey}` as StringKey);
   const [draft, setDraft] = useState(choice?.value ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -126,27 +107,25 @@ function ChoiceRow({ choiceKey, choice, onSet, onRestore }: { choiceKey: ChoiceK
   return (
     <div className="choice-row">
       <form onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor={`${id}-input`}>{label}</label>
-          <div className="choice-input">
-            <input
-              id={`${id}-input`}
-              type="text"
-              value={draft}
-              maxLength={64}
-              autoComplete="off"
-              spellCheck={false}
-              className={isRunway ? "code-input" : undefined}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${id}-error` : undefined}
-              onChange={(event) => setDraft(isRunway ? event.target.value.toUpperCase() : event.target.value)}
-            />
-            <button type="submit" className="button" aria-label={t("choice.setNamed", label)}>
-              {t("choice.set")}
-            </button>
-          </div>
-          {error ? <p className="field-error" id={`${id}-error`}>{error}</p> : null}
-        </div>
+        <Field label={label} error={error}>
+          {(control) => (
+            <div className="field-row">
+              <input
+                {...control}
+                type="text"
+                value={draft}
+                maxLength={64}
+                autoComplete="off"
+                spellCheck={false}
+                className={isRunway ? "code-input" : undefined}
+                onChange={(event) => setDraft(isRunway ? event.target.value.toUpperCase() : event.target.value)}
+              />
+              <Button type="submit" aria-label={t("choice.setNamed", label)}>
+                {t("choice.set")}
+              </Button>
+            </div>
+          )}
+        </Field>
       </form>
       {history.length > 0 ? (
         <ul className="choice-history" aria-label={t("choice.historyNamed", label)}>
@@ -155,9 +134,9 @@ function ChoiceRow({ choiceKey, choice, onSet, onRestore }: { choiceKey: ChoiceK
               <span className="choice-value">{entry.value}</span>
               <span className="choice-time">{formatTime(entry.at)}</span>
               {entry.value !== choice?.value ? (
-                <button type="button" className="text-button" aria-label={t("choice.restoreNamed", entry.value, label)} onClick={() => onRestore(choiceKey, entry.rev)}>
+                <Button size="sm" aria-label={t("choice.restoreNamed", entry.value, label)} onClick={() => onRestore(choiceKey, entry.rev)}>
                   {t("choice.restore")}
-                </button>
+                </Button>
               ) : null}
             </li>
           ))}
@@ -168,7 +147,6 @@ function ChoiceRow({ choiceKey, choice, onSet, onRestore }: { choiceKey: ChoiceK
 }
 
 function CyclesSection({ flight, onCycle }: { flight: Flight; onCycle: (name: CycleName, value: string | undefined) => void }) {
-  const id = useId();
   const comparison = compareFlightCycles(flight);
   const [errors, setErrors] = useState<Partial<Record<CycleName, string>>>({});
   const [drafts, setDrafts] = useState<Record<CycleName, string>>({
@@ -194,30 +172,27 @@ function CyclesSection({ flight, onCycle }: { flight: Flight; onCycle: (name: Cy
   const differing = comparison.pairs.filter((pair) => pair.relation === "newer" || pair.relation === "older");
   const agreeing = comparison.pairs.some((pair) => pair.relation === "same");
   return (
-    <section aria-labelledby={`${id}-cycles`}>
-      <h3 id={`${id}-cycles`}>{t("details.cycles")}</h3>
+    <Section title={t("details.cycles")}>
       <div className="cycle-fields">
         {CYCLES.map((name) => (
-          <div className="field" key={name}>
-            <label htmlFor={`${id}-${name}`}>{t(`cycle.${name}Label` as StringKey)}</label>
-            <input
-              id={`${id}-${name}`}
-              type="text"
-              inputMode="numeric"
-              className="code-input"
-              maxLength={4}
-              autoComplete="off"
-              value={drafts[name]}
-              aria-invalid={errors[name] ? true : undefined}
-              aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
-              onChange={(event) => setDrafts((d) => ({ ...d, [name]: event.target.value }))}
-              onBlur={() => commit(name)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") commit(name);
-              }}
-            />
-            {errors[name] ? <p className="field-error" id={`${id}-${name}-error`}>{errors[name]}</p> : null}
-          </div>
+          <Field key={name} label={t(`cycle.${name}Label` as StringKey)} error={errors[name]}>
+            {(control) => (
+              <input
+                {...control}
+                type="text"
+                inputMode="numeric"
+                className="code-input"
+                maxLength={4}
+                autoComplete="off"
+                value={drafts[name]}
+                onChange={(event) => setDrafts((d) => ({ ...d, [name]: event.target.value }))}
+                onBlur={() => commit(name)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") commit(name);
+                }}
+              />
+            )}
+          </Field>
         ))}
       </div>
       {differing.length > 0 ? (
@@ -229,14 +204,13 @@ function CyclesSection({ flight, onCycle }: { flight: Flight; onCycle: (name: Cy
           ))}
         </ul>
       ) : agreeing ? (
-        <p className="list-status">{t("cycle.match")}</p>
+        <StatusText>{t("cycle.match")}</StatusText>
       ) : null}
-    </section>
+    </Section>
   );
 }
 
 function NotesSection({ notes, onNotes }: { notes: string; onNotes: (notes: string) => void }) {
-  const id = useId();
   const [draft, setDraft] = useState(notes);
   const latest = useRef({ draft, notes, onNotes });
   latest.current = { draft, notes, onNotes };
@@ -253,9 +227,8 @@ function NotesSection({ notes, onNotes }: { notes: string; onNotes: (notes: stri
     [],
   );
   return (
-    <section aria-labelledby={`${id}-notes`}>
-      <h3 id={`${id}-notes`}>{t("details.notes")}</h3>
-      <textarea aria-labelledby={`${id}-notes`} rows={5} value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} />
-    </section>
+    <Section title={t("details.notes")}>
+      <textarea aria-label={t("details.notes")} rows={5} value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} />
+    </Section>
   );
 }

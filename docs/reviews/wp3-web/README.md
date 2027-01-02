@@ -4,6 +4,18 @@ Surface: `apps/web`. Platform: headless Chromium (Playwright 1.55.1, browser bui
 
 All plates are synthetic PDFs built by `apps/web/e2e/syntheticPdf.ts`. Each page says "SYNTHETIC FIXTURE - NOT FOR NAVIGATION". Flight files are the synthetic fixtures in `packages/importers/fixtures`. The screenshots are regenerated with `npm run review:screens -w @simplate/web`. No official chart was opened.
 
+## Fourth pass: visual polish and shared components
+
+Layout model, copy, accessible names and behaviour are kept. Styles are split under `apps/web/src/styles/` and repeated markup moved to `apps/web/src/ui/` (see [DESIGN_WEB.md](../../DESIGN_WEB.md)). No user-facing string was added or changed.
+
+Fixed: the plate was unreadable with panes stacked (viewer about 66 px at 800x600, now about 290), header overflow at 390 px, forced-colors CSS that had swallowed the chart slot styles, a light map in dark appearance, small map zoom buttons, four different selected treatments, standalone buttons that read as text, tall reader tool bars, the side-stripe banner, the weak missing-file state and a second "Locate PDF" on a wrong file.
+
+Inspected in headless Chromium on macOS: the screenshots in this folder, regenerated with `npm run review:screens -w @simplate/web`; the map review images in `apps/web/test-results/map-review/` (a sample); and flights, workspace, plate, mark up, calibration, details, storage, library and missing file at 1440x900, 1024x768, 800x600 and 390x844 in light and dark. No horizontal page overflow was measured in the latter set.
+
+Not verified: Firefox, Safari, Edge, Windows, a screen reader, real touch, Windows contrast themes, the dark map over a real OpenFreeMap basemap (external requests are blocked or stubbed here), and zoom or text-size settings. After an independent review: reader actions keep their labels down to a 520 px pane (the row wraps), Pin shows its pinned state, Sets keeps its label, the route refits on pane resize until the map is panned or zoomed, and forced colors keeps the ink swatches, the selected phase outline and the map zoom icons. Forced colors was rendered with Playwright emulation (light and dark at 1440x900, light at 1024x768), not with Windows contrast themes.
+
+At 390 px the mark up row scrolls sideways, and with "Charts missing" the header takes a third row.
+
 ## Third pass: offline, storage, calibration, keyboard placement
 
 Scope: requirements R9 and R11, tasks 5.3, 5.4, 4.8 (web) and the calibration-bound preview of 4.10. The second-pass sections below are kept and marked where this pass changes them.

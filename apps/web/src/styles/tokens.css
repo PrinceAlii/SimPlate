@@ -1,0 +1,78 @@
+/*
+ * Design tokens. Every colour, size and radius in the other stylesheets comes from here.
+ * Chart colours are never themed: the page canvas, its sheet and the marks on it keep their own colours.
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #eceff3;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --viewer-bg: #d3d8df;
+  --map-bg: #e9edf1;
+
+  /* Text */
+  --text: #14181e;
+  --text-2: #4a535f;
+
+  /* Lines. --border separates regions. --border-strong outlines controls and keeps 3:1. */
+  --border: #d3d8df;
+  --border-strong: #7d8796;
+
+  /* Meaning */
+  --accent: #0b5cc4;
+  --accent-text: #ffffff;
+  --accent-soft: #e2edfb;
+  --danger: #a8231c;
+  --danger-soft: #fcebea;
+  --focus: #0b5cc4;
+  --selection: #bcd6f7;
+
+  /* Type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  /* Control heights */
+  --control: 36px;
+  --control-sm: 28px;
+
+  /* The reader keeps at least this height when panes are stacked. */
+  --reader-min: 360px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1115;
+  --surface: #161a20;
+  --surface-2: #1d222a;
+  --viewer-bg: #0a0c0f;
+  --map-bg: #12161b;
+  --text: #e8ebf0;
+  --text-2: #aab2be;
+  --border: #2d343f;
+  --border-strong: #6b7787;
+  --accent: #7db2ff;
+  --accent-text: #061a36;
+  --accent-soft: #1a2b45;
+  --danger: #ff9a93;
+  --danger-soft: #33191b;
+  --focus: #9cc5ff;
+  --selection: #2c4a75;
+}

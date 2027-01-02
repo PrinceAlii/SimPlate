@@ -10,7 +10,8 @@ import { CalibrationLayer } from "../calibration/CalibrationLayer";
 import type { CalibrationInputs } from "../calibration/inputs";
 import type { CalibrationOverlay, PreviewOverlay } from "../calibration/overlay";
 import { pageCalibrationStatus } from "../calibration/status";
-import { Icon } from "../ui/Icon";
+import { Button, IconButton } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
 import { PlacementCursor } from "./PlacementCursor";
 import { cursorPercent, cursorPixel, cursorToPage, isCursorKey, moveCursor, type Cursor } from "./placement";
 import type { DeviceStore } from "../storage/deviceStore";
@@ -507,20 +508,20 @@ export function PlateViewer(props: PlateViewerProps) {
           <span className={calibrationStatus.state === "needsReview" || calibrationStatus.state === "recalibrate" ? "plate-meta is-problem" : "plate-meta"}>{statusText}</span>
         </div>
         <div className="plate-actions">
-          <button type="button" className="text-button" aria-pressed={markupOpen} disabled={!!calibration} onClick={() => {
+          <Button variant="quiet" size="sm" collapse icon="pen" aria-pressed={markupOpen} disabled={!!calibration} onClick={() => {
             setMarkupOpen((open) => !open);
             setTool("read");
           }}>
-            <Icon name="pen" />
-            <span>{t("markup.open")}</span>
-          </button>
-          <button type="button" className="text-button" onClick={props.pin.onToggle}>
-            <Icon name="pin" />
-            <span>{props.pin.label}</span>
-          </button>
-          <button
-            type="button"
-            className="text-button"
+            {t("markup.open")}
+          </Button>
+          <Button variant="quiet" size="sm" collapse icon="pin" selected={props.pin.pinned} onClick={props.pin.onToggle}>
+            {props.pin.label}
+          </Button>
+          <Button
+            variant="quiet"
+            size="sm"
+            collapse
+            icon="target"
             aria-pressed={props.calibrationOpen}
             onClick={() => {
               setMarkupOpen(false);
@@ -528,22 +529,18 @@ export function PlateViewer(props: PlateViewerProps) {
               props.onToggleCalibration();
             }}
           >
-            <Icon name="target" />
-            <span>{t("calibration.open")}</span>
-          </button>
-          <button type="button" className="text-button" onClick={props.onToggleFocus}>
-            <Icon name={props.focusMode ? "collapse" : "expand"} />
-            <span>{props.focusMode ? t("header.exitFocus") : t("header.focus")}</span>
-          </button>
+            {t("calibration.open")}
+          </Button>
+          <Button variant="quiet" size="sm" collapse icon={props.focusMode ? "collapse" : "expand"} onClick={props.onToggleFocus}>
+            {props.focusMode ? t("header.exitFocus") : t("header.focus")}
+          </Button>
         </div>
       </div>
 
       {ready ? (
       <div className="toolbar" role="toolbar" aria-label={t("reader.tools")}>
         <div className="tool-group">
-          <button type="button" className="icon-button" aria-label={t("reader.prev")} title={t("reader.prev")} disabled={!ready || !!calibration || view.page <= 1} onClick={() => goToPage(view.page - 1)}>
-            <Icon name="chevronLeft" />
-          </button>
+          <IconButton size="sm" icon="chevronLeft" label={t("reader.prev")} disabled={!ready || !!calibration || view.page <= 1} onClick={() => goToPage(view.page - 1)} />
           <label className="page-field">
             <span>{t("reader.page")}</span>
             <input
@@ -562,34 +559,24 @@ export function PlateViewer(props: PlateViewerProps) {
             />
           </label>
           <span className="page-total">{t("reader.pageOf", pageCount)}</span>
-          <button type="button" className="icon-button" aria-label={t("reader.next")} title={t("reader.next")} disabled={!ready || !!calibration || view.page >= pageCount} onClick={() => goToPage(view.page + 1)}>
-            <Icon name="chevronRight" />
-          </button>
+          <IconButton size="sm" icon="chevronRight" label={t("reader.next")} disabled={!ready || !!calibration || view.page >= pageCount} onClick={() => goToPage(view.page + 1)} />
         </div>
         <div className="tool-group">
-          <button type="button" className="icon-button" aria-label={t("reader.zoomOut")} title={t("reader.zoomOut")} disabled={!ready} onClick={() => zoomBy("out")}>
-            <Icon name="minus" />
-          </button>
+          <IconButton size="sm" icon="minus" label={t("reader.zoomOut")} disabled={!ready} onClick={() => zoomBy("out")} />
           <output className="zoom-value" aria-label={t("reader.zoomValue", zoomPercent)}>
             {t("reader.zoomValue", zoomPercent)}
           </output>
-          <button type="button" className="icon-button" aria-label={t("reader.zoomIn")} title={t("reader.zoomIn")} disabled={!ready} onClick={() => zoomBy("in")}>
-            <Icon name="plus" />
-          </button>
-          <button type="button" className="text-button" aria-pressed={view.zoom.mode === "fit-width"} disabled={!ready} onClick={() => setZoom({ mode: "fit-width" })}>
+          <IconButton size="sm" icon="plus" label={t("reader.zoomIn")} disabled={!ready} onClick={() => zoomBy("in")} />
+          <Button variant="quiet" size="sm" aria-pressed={view.zoom.mode === "fit-width"} disabled={!ready} onClick={() => setZoom({ mode: "fit-width" })}>
             {t("reader.fitWidth")}
-          </button>
-          <button type="button" className="text-button" aria-pressed={view.zoom.mode === "fit-page"} disabled={!ready} onClick={() => setZoom({ mode: "fit-page" })}>
+          </Button>
+          <Button variant="quiet" size="sm" aria-pressed={view.zoom.mode === "fit-page"} disabled={!ready} onClick={() => setZoom({ mode: "fit-page" })}>
             {t("reader.fitPage")}
-          </button>
+          </Button>
         </div>
         <div className="tool-group">
-          <button type="button" className="icon-button" aria-label={t("reader.rotateLeft")} title={t("reader.rotateLeft")} disabled={!ready} onClick={() => rotateBy("left")}>
-            <Icon name="rotateLeft" />
-          </button>
-          <button type="button" className="icon-button" aria-label={t("reader.rotateRight")} title={t("reader.rotateRight")} disabled={!ready} onClick={() => rotateBy("right")}>
-            <Icon name="rotateRight" />
-          </button>
+          <IconButton size="sm" icon="rotateLeft" label={t("reader.rotateLeft")} disabled={!ready} onClick={() => rotateBy("left")} />
+          <IconButton size="sm" icon="rotateRight" label={t("reader.rotateRight")} disabled={!ready} onClick={() => rotateBy("right")} />
         </div>
       </div>
       ) : null}
@@ -625,21 +612,21 @@ export function PlateViewer(props: PlateViewerProps) {
       >
         {load.kind === "loading" ? <p className="viewer-state">{t("reader.loading", title)}</p> : null}
         {load.kind === "missing" ? (
-          <div className="viewer-state">
-            <p>{errorMessages.asset_missing}</p>
+          <EmptyState
+            cover
+            icon="fileMissing"
+            title={errorMessages.asset_missing}
+            actions={
+              <Button variant="primary" onClick={props.onLocate}>
+                {remedyLabels.locate_pdf}
+              </Button>
+            }
+          >
             {noteCount > 0 ? <p>{t("markup.locateToView")}</p> : null}
-            <button type="button" className="button" onClick={props.onLocate}>
-              {remedyLabels.locate_pdf}
-            </button>
-          </div>
+          </EmptyState>
         ) : null}
         {load.kind === "failed" ? (
-          <div className="viewer-state">
-            <p>{t("reader.openFailed")}</p>
-            <button type="button" className="button" onClick={props.onOpenLibrary}>
-              {t("reader.openLibrary")}
-            </button>
-          </div>
+          <EmptyState cover title={t("reader.openFailed")} actions={<Button onClick={props.onOpenLibrary}>{t("reader.openLibrary")}</Button>} />
         ) : null}
         {ready && renderFailed ? <p className="viewer-state">{t("reader.renderFailed")}</p> : null}
         {ready && pageSize ? (

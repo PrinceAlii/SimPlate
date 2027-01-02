@@ -1,7 +1,8 @@
 import type { RefObject } from "react";
 import { errorMessages, remedyLabels } from "@simplate/domain";
 import { t } from "../i18n/strings";
-import { Icon } from "../ui/Icon";
+import { Button } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
 import type { OpenPlate } from "../flight/types";
 import type { DeviceStore } from "../storage/deviceStore";
 import type { LibraryItem, LibraryStore } from "../storage/libraryStore";
@@ -63,32 +64,33 @@ export function ReaderPane(props: ReaderPaneProps) {
     );
   } else if (plate) {
     body = (
-      <div className="pane-state">
-        <p>{errorMessages.asset_missing}</p>
+      <EmptyState
+        icon="fileMissing"
+        title={errorMessages.asset_missing}
+        actions={
+          plate.assetSha256 ? (
+            <Button variant="primary" onClick={() => props.onLocate(plate.assetSha256 as string)}>
+              {remedyLabels.locate_pdf}
+            </Button>
+          ) : null
+        }
+      >
         {plate.assetSha256 && props.annotations.countForAsset(plate.assetSha256) > 0 ? <p>{t("markup.locateToView")}</p> : null}
-        {plate.assetSha256 ? (
-          <button type="button" className="button" onClick={() => props.onLocate(plate.assetSha256 as string)}>
-            {remedyLabels.locate_pdf}
-          </button>
-        ) : null}
-      </div>
+      </EmptyState>
     );
   } else {
     body = (
-      <div className="pane-state">
-        <p className="pane-state-title">{t("reader.empty")}</p>
-        <div className="button-row">
-          <button type="button" className="button button-primary" onClick={props.onImport}>
-            <Icon name="upload" />
-            <span>{t("strip.import")}</span>
-          </button>
-          {props.libraryCount > 0 ? (
-            <button type="button" className="button" onClick={props.onOpenLibrary}>
-              {t("reader.openLibrary")}
-            </button>
-          ) : null}
-        </div>
-      </div>
+      <EmptyState
+        title={t("reader.empty")}
+        actions={
+          <>
+            <Button variant="primary" icon="upload" onClick={props.onImport}>
+              {t("strip.import")}
+            </Button>
+            {props.libraryCount > 0 ? <Button onClick={props.onOpenLibrary}>{t("reader.openLibrary")}</Button> : null}
+          </>
+        }
+      />
     );
   }
   return (

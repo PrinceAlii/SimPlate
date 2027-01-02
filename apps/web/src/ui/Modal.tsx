@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { t } from "../i18n/strings";
-import { Icon } from "./Icon";
+import { IconButton } from "./Button";
+import { PaneHeader } from "./PaneHeader";
 
 interface ModalProps {
   title: string;
@@ -33,12 +34,9 @@ export function Modal({ title, onClose, children, footer, wide }: ModalProps) {
         if (event.target === ref.current) onClose();
       }}
     >
-      <div className="modal-head">
-        <h2 id={titleId}>{title}</h2>
-        <button type="button" className="icon-button" aria-label={t("common.close")} title={t("common.close")} onClick={onClose}>
-          <Icon name="close" />
-        </button>
-      </div>
+      <PaneHeader title={title} titleId={titleId}>
+        <IconButton icon="close" label={t("common.close")} onClick={onClose} />
+      </PaneHeader>
       <div className="modal-body">{children}</div>
       {footer ? <div className="modal-foot">{footer}</div> : null}
     </dialog>

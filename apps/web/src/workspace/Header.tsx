@@ -1,7 +1,7 @@
 import { compareFlightCycles } from "@simplate/domain";
 import { t } from "../i18n/strings";
 import type { FlightDoc } from "../flight/types";
-import { Icon } from "../ui/Icon";
+import { Button, IconButton } from "../ui/Button";
 import { AppearanceControl } from "../ui/AppearanceControl";
 import type { Appearance } from "../ui/appearance";
 import type { OfflineView } from "../offline/useOffline";
@@ -41,13 +41,12 @@ export function Header({ flight, appearance, onAppearance, onFlights, onDetails,
 
   return (
     <header className="flight-header" data-region="header">
-      <button type="button" className="text-button" onClick={onFlights}>
-        <Icon name="back" />
-        <span>{t("header.flights")}</span>
-      </button>
+      <Button variant="quiet" icon="back" collapse onClick={onFlights}>
+        {t("header.flights")}
+      </Button>
       <div className="flight-id">
         <h1>{title}</h1>
-        <p className="flight-meta">
+        <p className="flight-meta meta-line">
           {meta.map((m, i) => (
             <span key={i}>{m}</span>
           ))}
@@ -60,13 +59,10 @@ export function Header({ flight, appearance, onAppearance, onFlights, onDetails,
           <span className="readout-label">{t("header.bridge")}</span>
           <span className="readout-value">{t("header.bridgeNotPaired")}</span>
         </p>
-        <button type="button" className="text-button" onClick={onDetails}>
-          <Icon name="info" />
-          <span>{t("header.details")}</span>
-        </button>
-        <button type="button" className="icon-button" aria-label={t("header.shortcuts")} title={t("header.shortcuts")} onClick={onShortcuts}>
-          <Icon name="keyboard" />
-        </button>
+        <Button variant="quiet" icon="info" collapse onClick={onDetails}>
+          {t("header.details")}
+        </Button>
+        <IconButton icon="keyboard" label={t("header.shortcuts")} onClick={onShortcuts} />
         <AppearanceControl value={appearance} onChange={onAppearance} />
       </div>
     </header>

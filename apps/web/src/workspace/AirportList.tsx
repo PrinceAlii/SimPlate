@@ -1,5 +1,8 @@
 import { runwayWindComponents, type MetarReport, type MetarWind, type ProviderErrorCode, type WeatherSnapshot } from "@simplate/providers";
-import { useId, useState } from "react";
+import { useState } from "react";
+import { Button } from "../ui/Button";
+import { Field } from "../ui/Field";
+import { Readout } from "../ui/Readout";
 import { t, type StringKey } from "../i18n/strings";
 import type { PlotAirport } from "../map/geo";
 import { formatAge, formatObserved, formatRunwayWind, formatWind } from "../online/format";
@@ -69,10 +72,10 @@ function StationWeather({ icao, runway, weather, runwayStore }: { icao: string; 
   return (
     <div className="weather">
       <dl className="metar-facts">
-        <Fact label={t("weather.wind")} value={report.wind ? formatWind(report.wind) : "—"} />
-        <Fact label={t("weather.temperature")} value={report.temperatureC === null ? "—" : `${Math.round(report.temperatureC)} °C`} />
-        <Fact label={t("weather.dewpoint")} value={report.dewpointC === null ? "—" : `${Math.round(report.dewpointC)} °C`} />
-        <Fact label={t("weather.qnh")} value={report.altimeterHpa === null ? "—" : `${Math.round(report.altimeterHpa)} hPa`} />
+        <Readout label={t("weather.wind")} value={report.wind ? formatWind(report.wind) : "—"} />
+        <Readout label={t("weather.temperature")} value={report.temperatureC === null ? "—" : `${Math.round(report.temperatureC)} °C`} />
+        <Readout label={t("weather.dewpoint")} value={report.dewpointC === null ? "—" : `${Math.round(report.dewpointC)} °C`} />
+        <Readout label={t("weather.qnh")} value={report.altimeterHpa === null ? "—" : `${Math.round(report.altimeterHpa)} hPa`} />
       </dl>
       <p className="metar-meta">
         <span>{t("weather.source", report.source.name)}</span>
@@ -85,15 +88,6 @@ function StationWeather({ icao, runway, weather, runwayStore }: { icao: string; 
         {report.rawText}
       </p>
       {runway !== undefined ? <RunwayWind icao={icao} runway={runway} report={report} store={runwayStore} /> : null}
-    </div>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
     </div>
   );
 }
@@ -135,9 +129,9 @@ function RunwayWind({ icao, runway, report, store }: { icao: string; runway: str
     <div className="runway-wind">
       <div className="runway-head">
         <span className="runway-name">{t("runway.wind", runway)}</span>
-        <button type="button" className="text-button" aria-label={t(entry ? "runway.editNamed" : "runway.setNamed", runway, icao)} onClick={() => setEditing(true)}>
+        <Button size="sm" aria-label={t(entry ? "runway.editNamed" : "runway.setNamed", runway, icao)} onClick={() => setEditing(true)}>
           {t(entry ? "runway.edit" : "runway.set")}
-        </button>
+        </Button>
       </div>
       {entry && wind === null ? <p>{t("runway.noWind")}</p> : null}
       {entry && wind !== null && text === null ? <p>{t("runway.variable")}</p> : null}
@@ -171,7 +165,6 @@ function RunwayForm({
   onRemove: (() => void) | undefined;
   onCancel: () => void;
 }) {
-  const id = useId();
   const [heading, setHeading] = useState(initial ? String(initial.headingDeg) : "");
   const [variation, setVariation] = useState(initial ? String(Math.abs(initial.variationDegEast)) : "");
   const [side, setSide] = useState<"east" | "west">(initial && initial.variationDegEast < 0 ? "west" : "east");
@@ -188,37 +181,26 @@ function RunwayForm({
         else setError(checked.field);
       }}
     >
-      <div className="field">
-        <label htmlFor={`${id}-heading`}>{t("runway.heading")}</label>
-        <input id={`${id}-heading`} type="text" inputMode="decimal" autoComplete="off" value={heading} aria-invalid={error === "heading"} aria-describedby={error === "heading" ? `${id}-error` : undefined} onChange={(e) => setHeading(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor={`${id}-variation`}>{t("runway.variation")}</label>
-        <div className="field-row">
-          <input id={`${id}-variation`} type="text" inputMode="decimal" autoComplete="off" value={variation} aria-invalid={error === "variation"} aria-describedby={error === "variation" ? `${id}-error` : undefined} onChange={(e) => setVariation(e.target.value)} />
-          <select aria-label={t("runway.variation")} value={side} onChange={(e) => setSide(e.target.value === "west" ? "west" : "east")}>
-            <option value="east">{t("runway.east")}</option>
-            <option value="west">{t("runway.west")}</option>
-          </select>
-        </div>
-      </div>
-      {error ? (
-        <p id={`${id}-error`} className="field-error" role="alert">
-          {t(error === "heading" ? "runway.headingInvalid" : "runway.variationInvalid")}
-        </p>
-      ) : null}
+      <Field label={t("runway.heading")} error={error === "heading" ? t("runway.headingInvalid") : null} errorRole="alert">
+        {(control) => <input {...control} type="text" inputMode="decimal" autoComplete="off" value={heading} onChange={(e) => setHeading(e.target.value)} />}
+      </Field>
+      <Field label={t("runway.variation")} error={error === "variation" ? t("runway.variationInvalid") : null} errorRole="alert">
+        {(control) => (
+          <div className="field-row">
+            <input {...control} type="text" inputMode="decimal" autoComplete="off" value={variation} onChange={(e) => setVariation(e.target.value)} />
+            <select aria-label={t("runway.variation")} value={side} onChange={(e) => setSide(e.target.value === "west" ? "west" : "east")}>
+              <option value="east">{t("runway.east")}</option>
+              <option value="west">{t("runway.west")}</option>
+            </select>
+          </div>
+        )}
+      </Field>
       <div className="button-row">
-        <button type="submit" className="button button-primary">
+        <Button type="submit" variant="primary">
           {t("runway.save")}
-        </button>
-        <button type="button" className="button" onClick={onCancel}>
-          {t("runway.cancel")}
-        </button>
-        {onRemove ? (
-          <button type="button" className="button" onClick={onRemove}>
-            {t("runway.remove")}
-          </button>
-        ) : null}
+        </Button>
+        <Button onClick={onCancel}>{t("runway.cancel")}</Button>
+        {onRemove ? <Button onClick={onRemove}>{t("runway.remove")}</Button> : null}
       </div>
     </form>
   );

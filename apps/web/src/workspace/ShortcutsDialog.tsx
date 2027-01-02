@@ -1,4 +1,5 @@
 import { t, type StringKey } from "../i18n/strings";
+import { Section } from "../ui/Section";
 import { Modal } from "../ui/Modal";
 
 const WORKSPACE: [string[], StringKey][] = [
@@ -30,8 +31,7 @@ const PLACEMENT: [string[], StringKey][] = [
 
 function Group({ title, rows }: { title: string; rows: [string[], StringKey][] }) {
   return (
-    <section>
-      <h3>{title}</h3>
+    <Section title={title}>
       <dl className="shortcut-list">
         {rows.map(([keys, label]) => (
           <div key={label}>
@@ -44,7 +44,7 @@ function Group({ title, rows }: { title: string; rows: [string[], StringKey][] }
           </div>
         ))}
       </dl>
-    </section>
+    </Section>
   );
 }
 

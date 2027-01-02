@@ -1,7 +1,11 @@
 import { useId } from "react";
 import { errorMessages } from "@simplate/domain";
 import { t, type StringKey } from "../i18n/strings";
-import { Icon } from "../ui/Icon";
+import { Button, IconButton } from "../ui/Button";
+import { Field } from "../ui/Field";
+import { PaneHeader } from "../ui/PaneHeader";
+import { Section } from "../ui/Section";
+import { StatusText } from "../ui/StatusText";
 import { formatMeters } from "./format";
 import { MINIMUM_OUTLINE_CORNERS, canRemovePoint, pointName, type Issue } from "./model";
 import { pointLabel, type EditorSession, type PreviewFeedback, type PreviewSession, type SessionPhase } from "./session";
@@ -39,9 +43,7 @@ function PointRow({ session, id }: { session: EditorSession; id: string }) {
           <span className="cal-target-state">{state}</span>
         </button>
         {canRemovePoint(session.draft, point) ? (
-          <button type="button" className="icon-button" aria-label={t("calibration.removeNamed", name.toLowerCase())} title={t("calibration.removeNamed", name.toLowerCase())} onClick={() => session.remove(id)}>
-            <Icon name="minus" />
-          </button>
+          <IconButton icon="minus" label={t("calibration.removeNamed", name.toLowerCase())} onClick={() => session.remove(id)} />
         ) : null}
       </div>
       <div className="cal-coordinates">
@@ -85,17 +87,14 @@ function EditorBody({ session, page }: { session: EditorSession; page: number })
           {t("calibration.placeHint")}
         </p>
         <h3 className="cal-page">{t("calibration.heading", page)}</h3>
-        <div className="field">
-          <label htmlFor={`${uid}-edition`}>{t("calibration.edition")}</label>
-          <input id={`${uid}-edition`} type="text" autoComplete="off" placeholder={t("calibration.editionHint")} value={draft.edition} onChange={(e) => session.setText("edition", e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor={`${uid}-class`}>{t("calibration.chartClass")}</label>
-          <input id={`${uid}-class`} type="text" autoComplete="off" placeholder={t("calibration.chartClassHint")} value={draft.chartClass} onChange={(e) => session.setText("chartClass", e.target.value)} />
-        </div>
+        <Field label={t("calibration.edition")}>
+          {(control) => <input {...control} type="text" placeholder={t("calibration.editionHint")} autoComplete="off" value={draft.edition} onChange={(e) => session.setText("edition", e.target.value)} />}
+        </Field>
+        <Field label={t("calibration.chartClass")}>
+          {(control) => <input {...control} type="text" placeholder={t("calibration.chartClassHint")} autoComplete="off" value={draft.chartClass} onChange={(e) => session.setText("chartClass", e.target.value)} />}
+        </Field>
 
-        <section aria-labelledby={`${uid}-outline`} aria-describedby={`${uid}-hint`}>
-          <h3 id={`${uid}-outline`}>{t("calibration.outline")}</h3>
+        <Section title={t("calibration.outline")} describedBy={`${uid}-hint`}>
           <button
             type="button"
             className={outlineSelected ? "cal-target is-selected" : "cal-target"}
@@ -107,58 +106,51 @@ function EditorBody({ session, page }: { session: EditorSession; page: number })
             <span className="cal-target-state">{cornerText}</span>
           </button>
           <div className="cal-actions">
-            <button type="button" className="button" disabled={corners === 0} onClick={session.undoCorner}>
+            <Button size="sm" disabled={corners === 0} onClick={session.undoCorner}>
               {t("calibration.undoCorner")}
-            </button>
-            <button type="button" className="button" disabled={corners === 0} onClick={session.clearOutline}>
+            </Button>
+            <Button size="sm" disabled={corners === 0} onClick={session.clearOutline}>
               {t("calibration.clearOutline")}
-            </button>
+            </Button>
           </div>
           <label className="cal-check">
             <input type="checkbox" checked={draft.outlineApproved} disabled={corners < MINIMUM_OUTLINE_CORNERS} onChange={(e) => session.approve(e.target.checked)} />
             <span>{t("calibration.approveOutline")}</span>
           </label>
-        </section>
+        </Section>
 
-        <section aria-labelledby={`${uid}-refs`} aria-describedby={`${uid}-hint`}>
-          <h3 id={`${uid}-refs`}>{t("calibration.referencePoints")}</h3>
-          <p className="list-status">{t("calibration.coordinateHint")}</p>
+        <Section title={t("calibration.referencePoints")} describedBy={`${uid}-hint`}>
+          <StatusText>{t("calibration.coordinateHint")}</StatusText>
           <ul className="cal-points">
             {refs.map((p) => (
               <PointRow key={p.id} session={session} id={p.id} />
             ))}
           </ul>
-          <button type="button" className="button" onClick={() => session.add("reference")}>
-            <Icon name="plus" />
-            <span>{t("calibration.addReference")}</span>
-          </button>
-        </section>
+          <Button icon="plus" onClick={() => session.add("reference")}>
+            {t("calibration.addReference")}
+          </Button>
+        </Section>
 
-        <section aria-labelledby={`${uid}-checks`} aria-describedby={`${uid}-hint`}>
-          <h3 id={`${uid}-checks`}>{t("calibration.checkPoints")}</h3>
+        <Section title={t("calibration.checkPoints")} describedBy={`${uid}-hint`}>
           <ul className="cal-points">
             {checks.map((p) => (
               <PointRow key={p.id} session={session} id={p.id} />
             ))}
           </ul>
-          <button type="button" className="button" onClick={() => session.add("check")}>
-            <Icon name="plus" />
-            <span>{t("calibration.addCheck")}</span>
-          </button>
-        </section>
+          <Button icon="plus" onClick={() => session.add("check")}>
+            {t("calibration.addCheck")}
+          </Button>
+        </Section>
 
-        <section aria-labelledby={`${uid}-limits`}>
-          <h3 id={`${uid}-limits`}>{t("calibration.limits")}</h3>
-          <div className="field">
-            <label htmlFor={`${uid}-max`}>{t("calibration.maximumError")}</label>
-            <input id={`${uid}-max`} type="text" inputMode="decimal" autoComplete="off" value={draft.maximumErrorText} onChange={(e) => session.setText("maximumErrorText", e.target.value)} />
-          </div>
-          <div className="field">
-            <label htmlFor={`${uid}-spread`}>{t("calibration.minimumSpread")}</label>
-            <input id={`${uid}-spread`} type="text" inputMode="decimal" autoComplete="off" value={draft.minimumSpreadText} onChange={(e) => session.setText("minimumSpreadText", e.target.value)} />
-          </div>
-          <p className="list-status">{t("calibration.disclosure")}</p>
-        </section>
+        <Section title={t("calibration.limits")}>
+          <Field label={t("calibration.maximumError")}>
+          {(control) => <input {...control} type="text" inputMode="decimal" autoComplete="off" value={draft.maximumErrorText} onChange={(e) => session.setText("maximumErrorText", e.target.value)} />}
+        </Field>
+          <Field label={t("calibration.minimumSpread")}>
+          {(control) => <input {...control} type="text" inputMode="decimal" autoComplete="off" value={draft.minimumSpreadText} onChange={(e) => session.setText("minimumSpreadText", e.target.value)} />}
+        </Field>
+          <StatusText>{t("calibration.disclosure")}</StatusText>
+        </Section>
       </div>
 
       <div className="cal-result">
@@ -175,9 +167,9 @@ function EditorBody({ session, page }: { session: EditorSession; page: number })
           </p>
         ) : null}
         {session.saved ? <p className="cal-message" role="status">{t("calibration.saved")}</p> : null}
-        <button type="button" className="button button-primary" disabled={evaluation.state !== "ready" || session.saving} onClick={() => void session.save()}>
+        <Button variant="primary" disabled={evaluation.state !== "ready" || session.saving} onClick={() => void session.save()}>
           {session.saving ? t("calibration.saving") : t("calibration.save")}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -193,7 +185,6 @@ const FEEDBACK: Record<PreviewFeedback, (page: number) => string> = {
 };
 
 function PreviewBody({ session, page }: { session: PreviewSession; page: number }) {
-  const uid = useId();
   const { candidates } = session;
   const status = session.shown
     ? { text: t("preview.shown", `${session.shown.latitude.toFixed(5)}, ${session.shown.longitude.toFixed(5)}`, session.shown.calibration.edition), problem: false }
@@ -204,11 +195,11 @@ function PreviewBody({ session, page }: { session: PreviewSession; page: number 
         : null;
   return (
     <div className="cal-scroll">
-      <p className="list-status">{t("preview.notAircraft")}</p>
+      <StatusText>{t("preview.notAircraft")}</StatusText>
       {candidates.length > 1 ? (
-        <div className="field">
-          <label htmlFor={`${uid}-cal`}>{t("preview.calibration")}</label>
-          <select id={`${uid}-cal`} value={session.selectedId ?? ""} onChange={(e) => session.setSelectedId(e.target.value === "" ? null : e.target.value)}>
+        <Field label={t("preview.calibration")}>
+          {(control) => (
+          <select {...control} value={session.selectedId ?? ""} onChange={(e) => session.setSelectedId(e.target.value === "" ? null : e.target.value)}>
             <option value="">{t("preview.choose")}</option>
             {candidates.map((c) => (
               <option key={c.id} value={c.id}>
@@ -216,19 +207,18 @@ function PreviewBody({ session, page }: { session: PreviewSession; page: number 
               </option>
             ))}
           </select>
-        </div>
+          )}
+        </Field>
       ) : null}
-      <div className="field">
-        <label htmlFor={`${uid}-lat`}>{t("calibration.latitude")}</label>
-        <input id={`${uid}-lat`} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={session.latitude} onChange={(e) => session.setLatitude(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor={`${uid}-lon`}>{t("calibration.longitude")}</label>
-        <input id={`${uid}-lon`} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={session.longitude} onChange={(e) => session.setLongitude(e.target.value)} />
-      </div>
-      <button type="button" className="button button-primary" disabled={session.checking || candidates.length === 0} onClick={() => void session.show()}>
+      <Field label={t("calibration.latitude")}>
+        {(control) => <input {...control} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={session.latitude} onChange={(e) => session.setLatitude(e.target.value)} />}
+      </Field>
+      <Field label={t("calibration.longitude")}>
+        {(control) => <input {...control} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={session.longitude} onChange={(e) => session.setLongitude(e.target.value)} />}
+      </Field>
+      <Button variant="primary" disabled={session.checking || candidates.length === 0} onClick={() => void session.show()}>
         {session.checking ? t("preview.checking") : t("preview.show")}
-      </button>
+      </Button>
       {status ? (
         <p className={status.problem ? "cal-message is-problem" : "cal-message"} role="status">
           {status.text}
@@ -253,24 +243,21 @@ export function CalibrationPanel({ mode, onMode, page, editor, preview, onClose 
   const phase = session.phase;
   return (
     <aside className="side-panel" data-region="panel" tabIndex={-1} aria-label={t("calibration.title")}>
-      <div className="pane-head">
-        <h2>{t("calibration.title")}</h2>
-        <button type="button" className="icon-button" aria-label={t("common.close")} title={t("common.close")} onClick={onClose}>
-          <Icon name="close" />
-        </button>
-      </div>
+      <PaneHeader title={t("calibration.title")}>
+        <IconButton size="sm" icon="close" label={t("common.close")} onClick={onClose} />
+      </PaneHeader>
       <div className="cal-modes" role="group" aria-label={t("calibration.modes")}>
-        <button type="button" className="text-button" aria-pressed={mode === "calibrate"} onClick={() => onMode("calibrate")}>
+        <Button variant="quiet" size="sm" aria-pressed={mode === "calibrate"} onClick={() => onMode("calibrate")}>
           {t("calibration.tab.calibrate")}
-        </button>
-        <button type="button" className="text-button" aria-pressed={mode === "preview"} onClick={() => onMode("preview")}>
+        </Button>
+        <Button variant="quiet" size="sm" aria-pressed={mode === "preview"} onClick={() => onMode("preview")}>
           {t("calibration.tab.preview")}
-        </button>
+        </Button>
       </div>
       {phase.kind === "loading" || phase.kind === "closed" ? (
-        <p className="list-status cal-state" role="status">
+        <StatusText className="cal-state" role="status">
           {t("calibration.checking")}
-        </p>
+        </StatusText>
       ) : phase.kind === "unavailable" ? (
         <div className="cal-state" role="alert">
           <p>{unavailableText(phase)}</p>

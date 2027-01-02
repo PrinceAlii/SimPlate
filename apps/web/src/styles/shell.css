@@ -1,0 +1,442 @@
+/* The workspace frame: header, phase tabs, panes and the chart strip. */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -48px;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+.workspace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+
+/* Header */
+.flight-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: 6px var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.flight-id {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.flight-id h1 {
+  overflow: hidden;
+  font-size: var(--text-md);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flight-meta {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.flight-meta .cycle-flag {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.readout-label {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.readout-value {
+  font-weight: 600;
+}
+
+.readout-button {
+  padding: 2px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.readout-button:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+.readout-values {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.readout-extra {
+  font-weight: 600;
+}
+
+.readout-extra::before {
+  content: "\00b7";
+  margin-right: var(--space-2);
+  color: var(--text-2);
+}
+
+.readout-value.is-problem,
+.readout-extra.is-problem {
+  color: var(--danger);
+}
+
+/* Phase tabs */
+.phase-strip {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow-x: auto;
+}
+
+.phase-list {
+  display: flex;
+  min-width: max-content;
+}
+
+.phase {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  padding: 0 var(--space-4);
+  border-bottom: 3px solid transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.phase input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.phase:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.phase.is-selected {
+  border-bottom-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.phase:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Panes */
+.panes {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 10px var(--map-fraction);
+  padding: var(--space-2);
+}
+
+.panes.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panes.is-single.has-rail {
+  grid-template-columns: minmax(0, 1fr) 40px;
+  gap: var(--space-2);
+}
+
+.panes.has-panel {
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 32vw, 420px);
+  gap: var(--space-2);
+}
+
+.reader-pane,
+.map-pane,
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.splitter {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.splitter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 48px;
+  margin-top: -24px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after {
+  background: var(--accent);
+}
+
+.map-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  writing-mode: vertical-rl;
+}
+
+.map-tab:hover {
+  background: var(--surface-2);
+}
+
+/* Chart strip */
+.chart-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.chart-list {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  /* Room for focus rings inside the scroller. */
+  padding: var(--space-1);
+  overflow-x: auto;
+}
+
+.chart-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.strip-status {
+  color: var(--text-2);
+}
+
+.chart-item,
+.chart-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.chart-item {
+  max-width: 20rem;
+  padding: 0 var(--space-3);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chart-item:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.chart-item[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.chart-slot {
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-style: dashed;
+}
+
+.chart-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-slot .chart-name {
+  max-width: 14rem;
+  font-weight: 600;
+}
+
+.chart-note {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.chart-slot .chart-note {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boot-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 100%;
+  color: var(--text-2);
+}
+
+/* Narrow windows: one column, the map under the reader. */
+@media (max-width: 860px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(240px, 40%);
+    gap: var(--space-2);
+  }
+
+  /*
+   * With a plate open the reader takes the whole area, at least --reader-min. The map starts below
+   * it, its title row in view, and the panes scroll to it.
+   */
+  .panes.has-plate {
+    grid-template-rows: max(var(--reader-min), calc(100% - 52px)) minmax(320px, 80%);
+    overflow-y: auto;
+  }
+
+  .splitter {
+    display: none;
+  }
+
+  /* A short map row scrolls as a whole, so the map keeps its height. */
+  .map-pane {
+    overflow-y: auto;
+  }
+
+  .map-data {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .panes.is-single {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .panes.is-single.has-rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--control);
+  }
+
+  .panes.is-single.has-panel {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 32vw, 420px);
+  }
+
+  .map-tab {
+    writing-mode: horizontal-tb;
+    flex-direction: row;
+  }
+}
+
+/* Phone width: labelled tools show their icon alone, and calibration stacks under the plate. */
+@media (max-width: 600px) {
+  .flight-header {
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .flight-header,
+  .chart-strip {
+    --collapse-labels: 0;
+  }
+
+  .flight-id {
+    flex-basis: 10rem;
+  }
+
+  .header-tools {
+    width: 100%;
+    column-gap: var(--space-1);
+  }
+
+  .header-tools .segmented {
+    margin-left: auto;
+  }
+
+  .header-tools .segment {
+    padding: 0 6px;
+    font-size: var(--text-xs);
+  }
+
+  .phase {
+    padding: 0 var(--space-3);
+  }
+
+  .chart-strip {
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .panes.is-single.has-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max(var(--reader-min), 60%) minmax(320px, 1fr);
+    overflow-y: auto;
+  }
+}

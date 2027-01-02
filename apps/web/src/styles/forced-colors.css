@@ -1,0 +1,37 @@
+/* Windows high contrast drops fills, so selection is drawn with an outline. */
+@media (forced-colors: active) {
+  .phase.is-selected,
+  .segment.is-selected,
+  .btn[aria-pressed="true"],
+  .chart-item[aria-current="true"],
+  .cal-target.is-selected,
+  .swatch[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+
+  .btn.is-selected {
+    outline: 2px solid Highlight;
+  }
+
+  /* The phase strip scrolls, which clips an outline drawn outside the tab. */
+  .phase.is-selected {
+    outline-offset: -2px;
+  }
+
+  /* The map engine picks icons for the system colours, so the dark appearance must not invert them. */
+  :root[data-theme="dark"] .map-stage .maplibregl-ctrl-icon {
+    filter: none;
+  }
+
+  /* An ink swatch is its colour, so it keeps it. */
+  .swatch {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+
+  .swatch[aria-pressed="true"] {
+    border-color: Canvas;
+    box-shadow: none;
+    outline-offset: 2px;
+  }
+}
