@@ -84,6 +84,8 @@ enum FlightText {
     // MARK: Header and phases
 
     static let details = "Details"
+    static let more = "More"
+    static let deleteShort = "Delete"
     static let library = "Library"
     static let appearance = "Appearance"
     static let system = "System"
@@ -249,7 +251,7 @@ enum FlightText {
             cancel, done, dismiss, deleteFlight, loadingFlights, airportInvalid, alternatesInvalid, deleteBody,
             unreadableFlights, saveFailed, importFailed, importTooLarge, importEmpty, importNoDeparture,
             importNoDestination, importTooMany, importBlocked, importUnreadable, importNoCycle,
-            details, library, appearance, system, light, dark, cycleMismatch, cyclesMatch,
+            details, more, deleteShort, library, appearance, system, light, dark, cycleMismatch, cyclesMatch,
             flightPhase, charts, importPDF, noPlateLinked, notOnThisDevice, usePlate, find, importShort, noPlateOpen,
             openFromLibrary, searchLibrary, noImportedPDFs, noPDFsMatch, suggestedMatch, locatePDF, notesSavedLocate,
             flightDetails, route, source, waypoints, imported, alternatesLabel, runwaysAndProcedures, cycles, notes,

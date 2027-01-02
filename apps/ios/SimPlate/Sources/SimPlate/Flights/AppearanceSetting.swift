@@ -39,11 +39,40 @@ struct AppearanceMenu: View {
                 }
             }
         } label: {
-            Image(systemName: "circle.lefthalf.filled")
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            IconLabel(systemImage: "circle.lefthalf.filled")
         }
         .accessibilityLabel(FlightText.appearance)
         .accessibilityValue(appearance.name)
+    }
+}
+
+/// The phone and iPad overflow menu: importing, when the screen offers it, and appearance.
+struct MoreMenu: View {
+    var onImport: (() -> Void)? = nil
+    @AppStorage(AppearanceSetting.storageKey) private var appearance = AppearanceSetting.system
+
+    var body: some View {
+        Menu {
+            if let onImport {
+                Button(action: onImport) {
+                    Label(FlightText.importPDF, systemImage: "plus")
+                }
+            }
+            // A submenu, because a menu drops the title of choices listed inline.
+            appearancePicker.pickerStyle(.menu)
+        } label: {
+            IconLabel(systemImage: "ellipsis.circle")
+        }
+        .accessibilityLabel(FlightText.more)
+    }
+
+    private var appearancePicker: some View {
+        Picker(selection: $appearance) {
+            ForEach(AppearanceSetting.allCases) { setting in
+                Text(setting.name).tag(setting)
+            }
+        } label: {
+            Label(FlightText.appearance, systemImage: "circle.lefthalf.filled")
+        }
     }
 }

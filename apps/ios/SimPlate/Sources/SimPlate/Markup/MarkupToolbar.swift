@@ -76,31 +76,12 @@ struct MarkupToolbar: View {
 
     private func toolButton(_ candidate: AnnotationTool, icon: String) -> some View {
         let selected = tool == candidate
-        return Button {
-            tool = candidate
-        } label: {
-            Image(systemName: icon)
-                .font(.body.weight(selected ? .semibold : .regular))
-                .frame(minWidth: 44, minHeight: 44)
-                .background {
-                    if selected {
-                        RoundedRectangle(cornerRadius: 7).fill(Color.accentColor.opacity(0.16)).padding(3)
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel(FlightText.tool(candidate))
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
-        .help(FlightText.tool(candidate))
+        return IconButton(FlightText.tool(candidate), systemImage: icon, selected: selected) { tool = candidate }
     }
 
     private func button(_ label: String, icon: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-        }
-        .disabled(!enabled)
-        .accessibilityLabel(label)
-        .help(label)
+        IconButton(label, systemImage: icon, action: action)
+            .disabled(!enabled)
     }
 
     private var colorMenu: some View {
@@ -131,7 +112,7 @@ struct MarkupToolbar: View {
                 }
             }
         } label: {
-            Image(systemName: "lineweight").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            IconLabel(systemImage: "lineweight")
         }
         .disabled(!usesWidth)
         .accessibilityLabel(FlightText.width)
@@ -161,7 +142,7 @@ struct MarkupSetsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        SheetScaffold(FlightText.annotationSets, closeTitle: FlightText.done, onClose: onClose) {
             List {
                 ForEach(Array(listed.enumerated()), id: \.element.id) { index, set in
                     SetRow(
@@ -170,16 +151,11 @@ struct MarkupSetsView: View {
                 }
             }
             .listStyle(.plain)
-            .navigationTitle(FlightText.annotationSets)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(FlightText.newSet) {
                         annotations.newSet(named: FlightText.setNumbered(listed.count + 1))
                     }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(FlightText.done, action: onClose)
                 }
             }
         }
@@ -214,11 +190,7 @@ struct MarkupSetsView: View {
                         .font(.subheadline.weight(annotations.activeSetID == set.id ? .semibold : .regular))
                         .frame(minHeight: 44)
                         .padding(.horizontal, 8)
-                        .background {
-                            if annotations.activeSetID == set.id {
-                                RoundedRectangle(cornerRadius: 7).fill(Color.accentColor.opacity(0.16))
-                            }
-                        }
+                        .selectionBackground(annotations.activeSetID == set.id)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(annotations.activeSetID == set.id ? [.isSelected] : [])

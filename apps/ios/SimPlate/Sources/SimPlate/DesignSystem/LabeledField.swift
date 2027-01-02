@@ -23,11 +23,11 @@ struct LabeledField<Field: View>: View {
                 .textFieldStyle(.roundedBorder)
                 .frame(minHeight: DesignMetrics.minTapTarget)
             if let problem {
-                Label(problem, systemImage: "exclamationmark.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
+                ProblemText(problem)
             }
         }
+        // The row separator starts at the row's edge, not at the text of the problem.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
 }
 

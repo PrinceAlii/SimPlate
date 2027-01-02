@@ -153,8 +153,7 @@ struct ChartReaderView: View {
         }
         .sheet(isPresented: $setsPresented) {
             MarkupSetsView(annotations: annotations) { setsPresented = false }
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .browseSheet()
         }
         .alert(
             FlightText.annotationText,
@@ -243,7 +242,7 @@ struct ChartReaderView: View {
 
     private var tabletViewControls: some View {
         HStack(spacing: 0) {
-            iconButton("Fit page", icon: "viewfinder") { fitRequest += 1 }
+            IconButton("Fit page", systemImage: "viewfinder") { fitRequest += 1 }
             markupButton
             Menu {
                 Button {
@@ -262,9 +261,7 @@ struct ChartReaderView: View {
                     }
                 }
             } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                IconLabel(systemImage: "ellipsis")
             }
             .accessibilityLabel("Page options")
             .help("Page options")
@@ -274,12 +271,12 @@ struct ChartReaderView: View {
     private func controls(pageCount: Int) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 2) {
-                pageControls(pageCount: pageCount)
+                pageControls(pageCount: pageCount, showsNavigation: pageCount > 1)
                 Spacer(minLength: 0)
                 viewControls
             }
             VStack(spacing: 0) {
-                pageControls(pageCount: pageCount)
+                pageControls(pageCount: pageCount, showsNavigation: pageCount > 1)
                 viewControls
             }
             .frame(maxWidth: .infinity)
@@ -289,18 +286,20 @@ struct ChartReaderView: View {
         .background(.bar)
     }
 
-    private func pageControls(pageCount: Int, showsNavigation: Bool = true) -> some View {
+    /// A single page has nowhere to turn to, so its arrows are left out.
+    private func pageControls(pageCount: Int, showsNavigation: Bool) -> some View {
         HStack(spacing: 0) {
             if showsNavigation {
-                iconButton("Previous page", icon: "chevron.left") { pageIndex -= 1 }
+                IconButton("Previous page", systemImage: "chevron.left") { pageIndex -= 1 }
                     .disabled(pageIndex == 0)
             }
             Text("\(pageIndex + 1) of \(pageCount)")
                 .font(.subheadline.monospacedDigit())
                 .fixedSize()
+                .padding(.horizontal, showsNavigation ? 0 : 12)
                 .accessibilityLabel("Page \(pageIndex + 1) of \(pageCount)")
             if showsNavigation {
-                iconButton("Next page", icon: "chevron.right") { pageIndex += 1 }
+                IconButton("Next page", systemImage: "chevron.right") { pageIndex += 1 }
                     .disabled(pageIndex + 1 >= pageCount)
             }
         }
@@ -308,11 +307,11 @@ struct ChartReaderView: View {
 
     private var viewControls: some View {
         HStack(spacing: 0) {
-            iconButton("Fit page", icon: "arrow.up.left.and.arrow.down.right") { fitRequest += 1 }
-            iconButton("Rotate page right", icon: "rotate.right") { rotateRequest += 1 }
-            iconButton(
+            IconButton("Fit page", systemImage: "arrow.up.left.and.arrow.down.right") { fitRequest += 1 }
+            IconButton("Rotate page right", systemImage: "rotate.right") { rotateRequest += 1 }
+            IconButton(
                 notesVisible ? FlightText.hideAnnotations : FlightText.showAnnotations,
-                icon: notesVisible ? "eye" : "eye.slash",
+                systemImage: notesVisible ? "eye" : "eye.slash",
                 action: toggleNotes)
             markupButton
             if onCalibratePage != nil || onCoordinatePreview != nil {
@@ -336,16 +335,14 @@ struct ChartReaderView: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            IconLabel(systemImage: "ellipsis")
         }
         .accessibilityLabel("Page options")
         .help("Page options")
     }
 
     private var markupButton: some View {
-        iconButton(FlightText.markup, icon: "pencil.tip", selected: markup) {
+        IconButton(FlightText.markup, systemImage: "pencil.tip", selected: markup) {
             markup.toggle()
             if markup { annotations.setAllVisible(true) }
         }
@@ -367,26 +364,5 @@ struct ChartReaderView: View {
         .background {
             if header != nil { headerBackground } else { Rectangle().fill(.bar) }
         }
-    }
-
-    private func iconButton(_ label: String, icon: String, selected: Bool = false, action: @escaping () -> Void)
-        -> some View
-    {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.body.weight(selected ? .semibold : .regular))
-                .frame(minWidth: 44, minHeight: 44)
-                .background {
-                    if selected {
-                        RoundedRectangle(cornerRadius: 7)
-                            .fill(Color.accentColor.opacity(0.16))
-                            .padding(3)
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
-        .help(label)
     }
 }

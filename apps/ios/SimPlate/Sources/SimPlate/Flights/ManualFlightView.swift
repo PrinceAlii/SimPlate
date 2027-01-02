@@ -18,7 +18,9 @@ struct ManualFlightView: View {
     private enum Field { case departure, destination, alternates }
 
     var body: some View {
-        NavigationStack {
+        SheetScaffold(
+            FlightText.newFlight, closeTitle: FlightText.cancel, closePlacement: .topBarLeading, onClose: onClose
+        ) {
             Form {
                 field(FlightText.departure, text: $departure, error: departureError, id: .departure, prompt: "YSSY")
                 field(
@@ -28,12 +30,7 @@ struct ManualFlightView: View {
                     FlightText.alternates, text: $alternates, error: alternatesError, id: .alternates,
                     prompt: "YMAV, YSCB")
             }
-            .navigationTitle(FlightText.newFlight)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(FlightText.cancel, action: onClose)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(FlightText.createFlight) { Task { await create() } }
                         .disabled(isCreating)
@@ -46,28 +43,16 @@ struct ManualFlightView: View {
     private func field(
         _ label: String, text: Binding<String>, error: String?, id: Field, prompt: String
     ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+        LabeledField(label, problem: error) {
             TextField(prompt, text: text)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .keyboardType(.asciiCapable)
-                .textFieldStyle(.roundedBorder)
-                .frame(minHeight: 44)
                 .focused($focus, equals: id)
                 .submitLabel(id == .alternates ? .done : .next)
                 .onSubmit { focus = id == .departure ? .destination : id == .destination ? .alternates : nil }
                 .accessibilityLabel(label)
                 .onChange(of: text.wrappedValue) { _, _ in clearErrors() }
-            if let error {
-                Label(error, systemImage: "exclamationmark.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 

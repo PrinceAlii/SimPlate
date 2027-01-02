@@ -8,7 +8,7 @@ struct FlightDetailsView: View {
     let onClose: () -> Void
 
     var body: some View {
-        NavigationStack {
+        SheetScaffold(FlightText.flightDetails, closeTitle: FlightText.done, onClose: onClose) {
             if let flight = flights.flight {
                 Form {
                     routeSection(flight)
@@ -21,43 +21,29 @@ struct FlightDetailsView: View {
                     CyclesSection(flights: flights, flight: flight)
                     NotesSection(flights: flights, notes: flight.notes ?? "")
                 }
-                .navigationTitle(FlightText.flightDetails)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(FlightText.done, action: onClose)
-                    }
-                }
             }
         }
     }
 
     private func routeSection(_ flight: Flight) -> some View {
         Section(FlightText.route) {
-            row(FlightText.source, FlightText.routeSource(flight.route.source))
-            row(FlightText.departure, flight.route.departure)
-            row(FlightText.destination, flight.route.destination)
+            InfoRow(FlightText.source, FlightText.routeSource(flight.route.source))
+            InfoRow(FlightText.departure, flight.route.departure)
+            InfoRow(FlightText.destination, flight.route.destination)
             if let alternates = flight.route.alternates, !alternates.isEmpty {
-                row(FlightText.alternatesLabel, alternates.joined(separator: ", "))
+                InfoRow(FlightText.alternatesLabel, alternates.joined(separator: ", "))
             }
             if let waypoints = flight.route.waypoints {
-                row(FlightText.waypoints, waypoints.count.formatted())
+                InfoRow(FlightText.waypoints, waypoints.count.formatted())
             }
             if flight.route.source != .manual, let imported = flight.route.importedAt,
                 let date = InstantParser.epochMilliseconds(imported).map({
                     Date(timeIntervalSince1970: Double($0) / 1000)
                 })
             {
-                row(FlightText.imported, date.formatted(date: .abbreviated, time: .shortened))
+                InfoRow(FlightText.imported, date.formatted(date: .abbreviated, time: .shortened))
             }
         }
-    }
-
-    private func row(_ label: String, _ value: String) -> some View {
-        LabeledContent(label) {
-            Text(value).multilineTextAlignment(.trailing)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private struct ChoiceRow: View {
@@ -66,6 +52,7 @@ struct FlightDetailsView: View {
         let choice: RevisionedChoice?
         @State private var draft = ""
         @State private var error: String?
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
         private var label: String { FlightText.choiceLabel(key) }
         private var isRunway: Bool { key == .departureRunway || key == .arrivalRunway }
@@ -75,64 +62,61 @@ struct FlightDetailsView: View {
         }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(label)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                HStack(spacing: 8) {
-                    TextField("", text: $draft)
-                        .textFieldStyle(.roundedBorder)
-                        .textInputAutocapitalization(isRunway ? .characters : .never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                        .onSubmit(submit)
-                        .frame(minHeight: 44)
-                        .accessibilityLabel(label)
-                    Button(FlightText.set, action: submit)
-                        .buttonStyle(.bordered)
-                        .frame(minHeight: 44)
-                        .accessibilityLabel(FlightText.setChoice(label))
-                }
-                if let error {
-                    Label(error, systemImage: "exclamationmark.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: DesignMetrics.fieldSpacing) {
+                LabeledField(label, problem: error) {
+                    HStack(spacing: 8) {
+                        TextField("", text: $draft)
+                            .textInputAutocapitalization(isRunway ? .characters : .never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .onSubmit(submit)
+                            .accessibilityLabel(label)
+                        ActionButton(FlightText.set, action: submit)
+                            .accessibilityLabel(FlightText.setChoice(label))
+                    }
                 }
                 if !history.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(history, id: \.rev) { entry in
-                            HStack(spacing: 8) {
-                                Text(entry.value).font(.subheadline.weight(.medium))
-                                if let date = InstantParser.epochMilliseconds(entry.at).map({
-                                    Date(timeIntervalSince1970: Double($0) / 1000)
-                                }) {
-                                    Text(date.formatted(date: .abbreviated, time: .shortened))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer(minLength: 0)
-                                if entry.value != choice?.value {
-                                    Button(FlightText.restore) { flights.restoreChoice(key, fromRev: entry.rev) }
-                                        .buttonStyle(.bordered)
-                                        .frame(minHeight: 44)
-                                        .accessibilityLabel(FlightText.restoreChoice(entry.value, for: label))
-                                }
-                            }
-                            .frame(minHeight: 44)
+                            historyRow(entry)
                         }
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(FlightText.earlierValues(label))
                 }
             }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             .onAppear { draft = choice?.value ?? "" }
             // A restore, or a change from another place, updates the value shown in the field.
             .onChange(of: choice?.rev) { _, _ in
                 draft = choice?.value ?? ""
                 error = nil
             }
+        }
+
+        /// An earlier value, when it was set, and Restore. Large text puts Restore on its own line, so its word
+        /// is never broken.
+        private func historyRow(_ entry: ChoiceHistoryEntry) -> some View {
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+            let date = InstantParser.epochMilliseconds(entry.at).map {
+                Date(timeIntervalSince1970: Double($0) / 1000)
+            }
+            return layout {
+                Text(entry.value).font(.subheadline.weight(.medium))
+                if let date {
+                    Text(date.formatted(date: .abbreviated, time: .shortened))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if entry.value != choice?.value {
+                    ActionButton(FlightText.restore) { flights.restoreChoice(key, fromRev: entry.rev) }
+                        .accessibilityLabel(FlightText.restoreChoice(entry.value, for: label))
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: DesignMetrics.minTapTarget, alignment: .leading)
         }
 
         private func submit() {
@@ -155,27 +139,16 @@ struct FlightDetailsView: View {
             let comparison = flight.compareCycles()
             Section(FlightText.cycles) {
                 ForEach(CycleName.allCases, id: \.self) { name in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(FlightText.cycleLabel(name))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
+                    LabeledField(FlightText.cycleLabel(name), problem: errors[name]) {
                         TextField("2613", text: binding(name))
-                            .textFieldStyle(.roundedBorder)
                             .keyboardType(.numberPad)
                             .autocorrectionDisabled()
-                            .frame(minHeight: 44)
                             .accessibilityLabel(FlightText.cycleLabel(name))
                             .onSubmit { commit(name) }
                             .onChange(of: drafts[name] ?? "") { _, new in
                                 // Commit as soon as a whole cycle is typed, and when the field is emptied.
                                 if new.count == 4 || new.isEmpty { commit(name) }
                             }
-                        if let message = errors[name] {
-                            Label(message, systemImage: "exclamationmark.circle")
-                                .font(.footnote)
-                                .foregroundStyle(.red)
-                        }
                     }
                 }
                 let statements = comparison.pairs.compactMap(FlightText.cycleStatement)
@@ -184,6 +157,7 @@ struct FlightDetailsView: View {
                         ForEach(statements, id: \.self) { statement in
                             Label(statement, systemImage: "exclamationmark.triangle")
                                 .font(.subheadline)
+                                .foregroundStyle(Color.caution)
                         }
                     }
                     .accessibilityElement(children: .combine)

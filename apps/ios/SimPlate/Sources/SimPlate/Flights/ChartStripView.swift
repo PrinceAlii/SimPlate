@@ -16,6 +16,7 @@ struct ChartStripView: View {
     let onSlotRequest: (SlotRequest) -> Void
     let onLibrary: () -> Void
     @State private var actionSlot: SlotSelection?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private struct SlotSelection: Identifiable {
         let slot: ChartSlot
@@ -60,7 +61,7 @@ struct ChartStripView: View {
 
     var body: some View {
         stripContent
-            .padding(.horizontal, 12)
+            .padding(.horizontal, DesignMetrics.edgeInset)
             .padding(.vertical, 4)
             .background(Color(uiColor: .secondarySystemGroupedBackground))
             .sheet(item: $actionSlot) { selection in
@@ -68,7 +69,6 @@ struct ChartStripView: View {
                     actionSlot = nil
                     if let request { onSlotRequest(request) }
                 }
-                .presentationDetents([.height(320), .medium])
                 .presentationDragIndicator(.visible)
             }
     }
@@ -82,6 +82,12 @@ struct ChartStripView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 libraryButton(labelled: true)
+            }
+        } else if compact && dynamicTypeSize.isAccessibilitySize {
+            HStack(alignment: .bottom, spacing: 8) {
+                stackedTabs
+                libraryButton(labelled: false)
+                    .padding(.vertical, 6)
             }
         } else if compact {
             // A tab is never cut in half beside the Library button. The strip uses the first layout that shows every tab
@@ -120,6 +126,39 @@ struct ChartStripView: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
+    /// Large text gives each tab a full line, so no name is cut off beside the next tab. Past two tabs the
+    /// stack scrolls, starting at the open plate.
+    @ViewBuilder
+    private var stackedTabs: some View {
+        let stack = VStack(alignment: .leading, spacing: 6) {
+            ForEach(items) { item in
+                view(for: item).id(item.id)
+            }
+        }
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if items.count > 2 {
+            ScrollViewReader { proxy in
+                ScrollView { stack }
+                    .frame(height: 150)
+                    .onAppear {
+                        if let open = items.first(where: isOpen) { proxy.scrollTo(open.id) }
+                    }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(FlightText.charts)
+        } else {
+            stack
+        }
+    }
+
+    private func isOpen(_ item: Item) -> Bool {
+        switch item {
+        case .plate(_, let chart), .openPlate(let chart): flights.openChart?.flightChartID == chart.flightChartID
+        case .slot: false
+        }
+    }
+
     private var scrollingTabs: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
@@ -148,20 +187,8 @@ struct ChartStripView: View {
     }
 
     private func libraryButton(labelled: Bool) -> some View {
-        Button(action: onLibrary) {
-            Group {
-                if labelled {
-                    Label(FlightText.library, systemImage: "books.vertical")
-                } else {
-                    Label(FlightText.library, systemImage: "books.vertical").labelStyle(.iconOnly)
-                }
-            }
-            .frame(minWidth: labelled ? nil : 24, minHeight: 44)
-            .padding(.horizontal, labelled ? 8 : 0)
-        }
-        .buttonStyle(.bordered)
-        .fixedSize()
-        .accessibilityLabel(FlightText.library)
+        ActionButton(FlightText.library, systemImage: "books.vertical", iconOnly: !labelled, action: onLibrary)
+            .fixedSize()
     }
 
     @ViewBuilder
@@ -185,20 +212,18 @@ struct ChartStripView: View {
                 Text(title)
                     .font(.subheadline.weight(isOpen ? .semibold : .regular))
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 if plate.displayName != title {
                     Text(plate.displayName)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 }
             }
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .background {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(isOpen ? Color.accentColor.opacity(0.16) : Color(uiColor: .secondarySystemBackground))
-            }
+            .selectionBackground(isOpen, unselected: Color(uiColor: .secondarySystemBackground))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOpen ? [.isSelected] : [])
@@ -226,9 +251,12 @@ struct ChartStripView: View {
                 slotText(slot)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color(uiColor: .secondarySystemBackground)))
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignMetrics.cornerRadius).fill(
+                            Color(uiColor: .secondarySystemBackground))
+                    )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8).strokeBorder(
+                        RoundedRectangle(cornerRadius: DesignMetrics.cornerRadius).strokeBorder(
                             Color.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             }
             .buttonStyle(.plain)
@@ -240,26 +268,24 @@ struct ChartStripView: View {
                     .padding(.leading, 12)
                     .accessibilityElement(children: .combine)
                 if let suggestion {
-                    Button(FlightText.usePlate) {
+                    ActionButton(FlightText.usePlate, emphasis: .primary) {
                         Task { await flights.confirmSuggestion(for: ref) }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .frame(minHeight: 44)
                     .accessibilityLabel(FlightText.use(suggestion.displayName, for: slot.slotLabel))
                 }
-                Button(FlightText.find) { onSlotRequest(.find(ref)) }
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: 44)
+                ActionButton(FlightText.find) { onSlotRequest(.find(ref)) }
                     .accessibilityLabel(FlightText.findPlate(for: slot.slotLabel))
-                Button(FlightText.importShort) { onSlotRequest(.importPlate(ref)) }
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: 44)
+                ActionButton(FlightText.importShort) { onSlotRequest(.importPlate(ref)) }
                     .accessibilityLabel(FlightText.importPlate(for: slot.slotLabel))
             }
             .padding(.trailing, 6)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(uiColor: .secondarySystemBackground)))
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: DesignMetrics.cornerRadius).fill(
+                    Color(uiColor: .secondarySystemBackground))
+            )
             .overlay(
-                RoundedRectangle(cornerRadius: 8).strokeBorder(
+                RoundedRectangle(cornerRadius: DesignMetrics.cornerRadius).strokeBorder(
                     Color.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
         }
     }
@@ -278,53 +304,70 @@ struct ChartStripView: View {
     }
 }
 
-/// The actions for a slot on a narrow screen, where the strip shows only its label and state.
+/// The actions for a slot on a narrow screen, where the strip shows only its label and state. The sheet is as
+/// tall as its actions.
 struct SlotActionsSheet: View {
     @ObservedObject var flights: FlightWorkspaceModel
     let slot: ChartSlot
     let onFinish: (SlotRequest?) -> Void
+    @State private var actionsHeight: CGFloat = 132
+
+    /// The sheet's title bar and grabber, above the actions.
+    private static let barHeight: CGFloat = 76
 
     var body: some View {
         let ref = PinRef(phase: slot.phase, slotLabel: slot.slotLabel)
         let suggestion = slot.state == .suggested ? flights.suggestedChart(slot) : nil
-        NavigationStack {
-            List {
-                if let suggestion {
-                    Button {
-                        Task {
-                            await flights.confirmSuggestion(for: ref)
-                            onFinish(nil)
+        SheetScaffold(slot.slotLabel, closeTitle: FlightText.cancel, onClose: { onFinish(nil) }) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    if let suggestion {
+                        row(accessibilityLabel: FlightText.use(suggestion.displayName, for: slot.slotLabel)) {
+                            Task {
+                                await flights.confirmSuggestion(for: ref)
+                                onFinish(nil)
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(FlightText.usePlate)
+                                Text(suggestion.displayName).font(.caption).foregroundStyle(.secondary)
+                            }
                         }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(FlightText.usePlate)
-                            Text(suggestion.displayName).font(.caption).foregroundStyle(.secondary)
-                        }
-                        .frame(minHeight: 44, alignment: .leading)
+                        Divider()
                     }
-                    .accessibilityLabel(FlightText.use(suggestion.displayName, for: slot.slotLabel))
+                    row(accessibilityLabel: FlightText.findPlate(for: slot.slotLabel)) {
+                        onFinish(.find(ref))
+                    } label: {
+                        Label(FlightText.find, systemImage: "magnifyingglass")
+                    }
+                    Divider()
+                    row(accessibilityLabel: FlightText.importPlate(for: slot.slotLabel)) {
+                        onFinish(.importPlate(ref))
+                    } label: {
+                        Label(FlightText.importShort, systemImage: "square.and.arrow.down")
+                    }
                 }
-                Button {
-                    onFinish(.find(ref))
-                } label: {
-                    Label(FlightText.find, systemImage: "magnifyingglass").frame(minHeight: 44)
-                }
-                .accessibilityLabel(FlightText.findPlate(for: slot.slotLabel))
-                Button {
-                    onFinish(.importPlate(ref))
-                } label: {
-                    Label(FlightText.importShort, systemImage: "square.and.arrow.down").frame(minHeight: 44)
-                }
-                .accessibilityLabel(FlightText.importPlate(for: slot.slotLabel))
-            }
-            .listStyle(.plain)
-            .navigationTitle(slot.slotLabel)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(FlightText.cancel) { onFinish(nil) }
+                .padding(.horizontal, DesignMetrics.edgeInset)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    actionsHeight = $0
                 }
             }
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .presentationDetents([.height(actionsHeight + Self.barHeight)])
+    }
+
+    private func row(
+        accessibilityLabel: String, action: @escaping () -> Void, @ViewBuilder label: () -> some View
+    ) -> some View {
+        Button(action: action) {
+            label()
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(accessibilityLabel)
     }
 }

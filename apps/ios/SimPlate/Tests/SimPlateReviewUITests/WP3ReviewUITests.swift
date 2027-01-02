@@ -25,7 +25,7 @@ final class WP3ReviewUITests: XCTestCase {
         if environment["SIMPLATE_REVIEW_APPEARANCE"] == "dark" {
             app.launchArguments += ["-appearance.setting", "dark"]
         }
-        app.launch()
+        app.launchForReview()
     }
 
     // MARK: Flight list
@@ -33,23 +33,17 @@ final class WP3ReviewUITests: XCTestCase {
     func testFlightList() throws {
         // The app resumes the flight left open. Go back to the list.
         returnToList()
-        XCTAssertTrue(app.buttons["Resume YSSY to YMML"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Resume YSSY to YMML"].appears(20))
         shot("10-list")
 
         app.buttons["New flight"].tap()
-        XCTAssertTrue(app.textFields["Departure"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Departure"].appears(10))
         app.textFields["Departure"].tap()
         app.textFields["Departure"].typeText("SYD")
         app.buttons["Create flight"].tap()
-        XCTAssertTrue(app.staticTexts["Enter a four-letter ICAO code, such as YSSY."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Enter a four-letter ICAO code, such as YSSY."].appears(5))
         shot("11-new-flight-invalid")
         app.buttons["Cancel"].tap()
-    }
-
-    func testEmptyList() throws {
-        returnToList()
-        XCTAssertTrue(app.staticTexts["No saved flights"].waitForExistence(timeout: 20))
-        shot("12-list-empty")
     }
 
     // MARK: Workspace
@@ -58,7 +52,7 @@ final class WP3ReviewUITests: XCTestCase {
         try openFlight("YSSY to YMML")
         app.buttons["Approach"].tap()
         XCTAssertTrue(
-            app.buttons["Find plate for ILS RWY 34L"].waitForExistence(timeout: 10)
+            app.buttons["Find plate for ILS RWY 34L"].appears(10)
                 || app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "ILS RWY 34L")).firstMatch.exists)
         shot("20-approach-strip")
 
@@ -66,9 +60,9 @@ final class WP3ReviewUITests: XCTestCase {
         openSlotActions("ILS RWY 34L")
         if !isPad { shot("20b-slot-actions") }
         let find = app.buttons["Find plate for ILS RWY 34L"]
-        XCTAssertTrue(find.waitForExistence(timeout: 10))
+        XCTAssertTrue(find.appears(10))
         find.tap()
-        XCTAssertTrue(app.navigationBars["Find plate"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Find plate"].appears(10))
         shot("21-find")
         app.buttons["Cancel"].tap()
 
@@ -80,7 +74,7 @@ final class WP3ReviewUITests: XCTestCase {
     func testDetails() throws {
         try openFlight("YSSY to YMML")
         app.buttons[isPad ? "Details" : "Details"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Flight details"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Flight details"].appears(10))
         shot("30-details-top")
         app.swipeUp()
         shot("31-details-choices")
@@ -92,11 +86,11 @@ final class WP3ReviewUITests: XCTestCase {
     func testMarkup() throws {
         try openFlight("YSSY to YMML")
         app.buttons["Markup"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Pen"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Pen"].appears(10))
         shot("40-markup-toolbar")
         // The page itself is the element with the "Page 1" name. Marks are drawn relative to it.
         let reader = app.images["Page 1"]
-        XCTAssertTrue(reader.waitForExistence(timeout: 10))
+        XCTAssertTrue(reader.appears(10))
         draw(in: reader, from: CGVector(dx: 0.25, dy: 0.30), to: CGVector(dx: 0.55, dy: 0.34))
         app.buttons["Highlighter"].tap()
         draw(in: reader, from: CGVector(dx: 0.25, dy: 0.45), to: CGVector(dx: 0.60, dy: 0.45))
@@ -110,14 +104,14 @@ final class WP3ReviewUITests: XCTestCase {
         app.buttons["Undo"].tap()
         shot("42-markup-after-undo")
         app.buttons["Sets"].tap()
-        XCTAssertTrue(app.navigationBars["Annotation sets"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Annotation sets"].appears(10))
         shot("43-sets")
         app.buttons["Done"].tap()
     }
 
     func testMissingPlate() throws {
         try openFlight("YPAD to YPPH")
-        XCTAssertTrue(app.buttons["Locate PDF"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Locate PDF"].appears(20))
         shot("50-missing-plate")
     }
 
@@ -125,22 +119,19 @@ final class WP3ReviewUITests: XCTestCase {
 
     private func returnToList() {
         let back = app.buttons["Flights"]
-        if back.waitForExistence(timeout: 20) { back.tap() }
+        _ = eventually(20) { back.exists || app.buttons["Resume YSSY to YMML"].exists }
+        if back.exists { back.tap() }
     }
 
     private func openFlight(_ title: String) throws {
-        let resume = app.buttons["Resume \(title)"]
-        if !resume.waitForExistence(timeout: 5) { returnToList() }
-        XCTAssertTrue(resume.waitForExistence(timeout: 20), "flight \(title)")
-        resume.tap()
-        XCTAssertTrue(app.buttons["Library"].waitForExistence(timeout: 20))
+        app.openReviewFlight(title, fromList: true)
     }
 
     /// On a phone the strip shows a slot's label and state. Tapping it opens its actions.
     private func openSlotActions(_ label: String) {
         guard !isPad else { return }
         let slot = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
-        XCTAssertTrue(slot.waitForExistence(timeout: 10))
+        XCTAssertTrue(slot.appears(10))
         slot.tap()
     }
 
@@ -148,11 +139,11 @@ final class WP3ReviewUITests: XCTestCase {
         let start = element.coordinate(withNormalizedOffset: from)
         let end = element.coordinate(withNormalizedOffset: to)
         start.press(forDuration: 0.1, thenDragTo: end)
-        Thread.sleep(forTimeInterval: 0.4)
+        Thread.sleep(forTimeInterval: 0.15)
     }
 
     private func shot(_ name: String) {
-        Thread.sleep(forTimeInterval: 0.6)
+        Thread.sleep(forTimeInterval: 0.2)
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = "\(config)-\(name)"

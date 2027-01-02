@@ -38,6 +38,7 @@ struct TelemetryStripView: View {
     var body: some View {
         let telemetry = bridge.telemetry
         let readout = bridge.readout
+        let hasReadings = bridge.isPaired && bridge.issue == nil && telemetry.position != nil
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 10) {
                 if showsState {
@@ -55,7 +56,7 @@ struct TelemetryStripView: View {
                     .accessibilityIdentifier("bridge-readout")
                     Spacer(minLength: 0)
                 }
-                if bridge.isPaired, bridge.issue == nil, let position = telemetry.position {
+                if hasReadings, let position = telemetry.position {
                     ViewThatFits(in: .horizontal) {
                         values(position, telemetry, count: 5)
                         values(position, telemetry, count: 3)
@@ -77,8 +78,10 @@ struct TelemetryStripView: View {
             }
         }
         .font(.subheadline)
-        .padding(.horizontal, 12)
-        .padding(.bottom, plateNote(telemetry) == nil ? 0 : 6)
+        .padding(.horizontal, DesignMetrics.edgeInset)
+        // Readings and the plate note stand clear of the strips around them. The state button alone does not
+        // need the room, and an empty strip takes none.
+        .padding(.vertical, hasReadings || plateNote(telemetry) != nil ? 6 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemGroupedBackground))
         .accessibilityElement(children: .contain)
@@ -135,21 +138,25 @@ struct BridgeDetailsSection: View {
             StatusRow(readout: readout)
             if bridge.isPaired, bridge.issue == nil {
                 if let snapshot = telemetry.snapshot, telemetry.display != nil {
-                    row(BridgeText.simulator, BridgeText.simulatorName(snapshot.simulator))
+                    InfoRow(BridgeText.simulator, BridgeText.simulatorName(snapshot.simulator))
                 }
                 if let position = telemetry.position {
-                    row(
+                    InfoRow(
                         BridgeText.position,
                         "\(BridgeText.latitude(position.lat)), \(BridgeText.longitude(position.lon))")
-                    if let altitude = position.altitudeFtMsl { row(BridgeText.altitude, BridgeText.altitude(altitude)) }
-                    if let heading = position.headingDegTrue { row(BridgeText.heading, BridgeText.bearing(heading)) }
-                    if let track = position.trackDegTrue { row(BridgeText.track, BridgeText.bearing(track)) }
-                    if let speed = position.groundSpeedKt { row(BridgeText.groundSpeed, BridgeText.speed(speed)) }
+                    if let altitude = position.altitudeFtMsl {
+                        InfoRow(BridgeText.altitude, BridgeText.altitude(altitude))
+                    }
+                    if let heading = position.headingDegTrue {
+                        InfoRow(BridgeText.heading, BridgeText.bearing(heading))
+                    }
+                    if let track = position.trackDegTrue { InfoRow(BridgeText.track, BridgeText.bearing(track)) }
+                    if let speed = position.groundSpeedKt { InfoRow(BridgeText.groundSpeed, BridgeText.speed(speed)) }
                     if let vertical = position.verticalSpeedFpm {
-                        row(BridgeText.verticalSpeed, BridgeText.verticalSpeed(vertical))
+                        InfoRow(BridgeText.verticalSpeed, BridgeText.verticalSpeed(vertical))
                     }
                     if let seconds = telemetry.reading?.ageSeconds, telemetry.display != .live {
-                        row(BridgeText.positionAge, BridgeText.age(seconds: seconds))
+                        InfoRow(BridgeText.positionAge, BridgeText.age(seconds: seconds))
                     }
                 }
             }
@@ -160,10 +167,5 @@ struct BridgeDetailsSection: View {
             }
             .frame(minHeight: DesignMetrics.minTapTarget)
         }
-    }
-
-    private func row(_ label: String, _ value: String) -> some View {
-        LabeledContent(label) { Text(value).monospacedDigit().multilineTextAlignment(.trailing) }
-            .accessibilityElement(children: .combine)
     }
 }

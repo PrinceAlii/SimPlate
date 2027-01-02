@@ -24,7 +24,10 @@ struct ChartProcedureAssociationEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        SheetScaffold(
+            isEditing ? "Edit procedure link" : "Link procedure", closeTitle: "Cancel",
+            closePlacement: .topBarLeading, closeDisabled: isSaving, onClose: onClose
+        ) {
             Form {
                 Section {
                     Text(chart.displayName)
@@ -32,30 +35,20 @@ struct ChartProcedureAssociationEditor: View {
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Airport ICAO")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
+                    LabeledField("Airport ICAO") {
                         TextField("", text: $airportICAO)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .keyboardType(.asciiCapable)
-                            .textFieldStyle(.roundedBorder)
                             .accessibilityLabel("Airport ICAO")
                             .accessibilityIdentifier("procedure-airport-icao")
                             .onChange(of: airportICAO) { _, _ in errorMessage = nil }
                     }
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Procedure label")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
+                    LabeledField("Procedure label") {
                         TextField("", text: $procedureLabel)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .textFieldStyle(.roundedBorder)
                             .accessibilityLabel("Procedure label")
                             .accessibilityIdentifier("procedure-label")
                             .onChange(of: procedureLabel) { _, _ in errorMessage = nil }
@@ -64,10 +57,7 @@ struct ChartProcedureAssociationEditor: View {
 
                 if let errorMessage {
                     Section {
-                        Label(errorMessage, systemImage: "exclamationmark.circle")
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                            .fixedSize(horizontal: false, vertical: true)
+                        ProblemText(errorMessage)
                     }
                 }
 
@@ -80,13 +70,7 @@ struct ChartProcedureAssociationEditor: View {
                     }
                 }
             }
-            .navigationTitle(isEditing ? "Edit procedure link" : "Link procedure")
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel", action: onClose)
-                        .disabled(isSaving)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Save") {
                         Task { await saveAssociation() }

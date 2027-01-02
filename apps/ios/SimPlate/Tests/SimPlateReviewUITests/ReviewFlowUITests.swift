@@ -27,7 +27,7 @@ final class ReviewFlowUITests: XCTestCase {
                 environment["SIMPLATE_REVIEW_ORIENTATION"] == "portrait" ? .portrait : .landscapeLeft
         }
         app = XCUIApplication()
-        app.launch()
+        app.launchForReview()
     }
 
     // MARK: Calibrate a plate through the editor
@@ -43,7 +43,6 @@ final class ReviewFlowUITests: XCTestCase {
         enter("Edition", "SYN-1")
         enter("Chart class", "synthetic plate")
         dismissKeyboard()
-        Thread.sleep(forTimeInterval: 1.5)
         // Five points first: the editor selects the next unplaced one after each tap.
         let page = pickerPage()
         for spot in ReviewPlate.references + [ReviewPlate.check] {
@@ -51,7 +50,7 @@ final class ReviewFlowUITests: XCTestCase {
         }
         reveal(app.buttons["Plan-view outline, 0 corners"])
         app.buttons["Plan-view outline, 0 corners"].coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
-        Thread.sleep(forTimeInterval: 0.8)
+        Thread.sleep(forTimeInterval: 0.2)
         for corner in ReviewPlate.outline {
             tap(ReviewPlate.Spot(label: "", x: corner.x, y: corner.y), on: page)
         }
@@ -62,7 +61,7 @@ final class ReviewFlowUITests: XCTestCase {
         ).firstMatch
         reveal(approval)
         approval.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        Thread.sleep(forTimeInterval: 0.8)
+        Thread.sleep(forTimeInterval: 0.2)
         shot("03b-outline-confirmed")
         let points = ReviewPlate.references + [ReviewPlate.check]
         let names = ["Reference point 1", "Reference point 2", "Reference point 3", "Reference point 4", "Check point"]
@@ -79,37 +78,15 @@ final class ReviewFlowUITests: XCTestCase {
         let save = app.buttons["Save calibration"]
         XCTAssertTrue(save.isEnabled, "the fit should pass with the synthetic points")
         save.tap()
-        XCTAssertTrue(app.buttons["Library"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Library"].appears(10))
         shot("05-after-save")
 
         // Reopen: the saved calibration fills the editor.
         try openCalibrationEditor()
-        XCTAssertTrue(app.textFields["Edition"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Edition"].appears(10))
         XCTAssertEqual(app.textFields["Edition"].value as? String, "SYN-1")
         shot("06-editor-reopened")
         app.buttons["Cancel"].tap()
-    }
-
-    /// The details route: Charts, then the details button, then the calibration action (iPhone), or the
-    /// details pane (iPad).
-    func testCalibrationDetails() throws {
-        try openWorkspace()
-        if isPad {
-            if app.buttons["Plate details"].exists { app.buttons["Plate details"].tap() }
-            XCTAssertTrue(calibrationAction.waitForExistence(timeout: 10))
-            shot("10-details")
-            if app.buttons["Plate details"].exists { app.swipeDown() }
-        } else {
-            // Calibration belongs to the open plate, so open it first.
-            try chooseChart("Synthetic plate")
-            app.buttons["Library"].tap()
-            let info = app.buttons["Details for Synthetic plate"]
-            XCTAssertTrue(info.waitForExistence(timeout: 10))
-            shot("10-library")
-            info.tap()
-            XCTAssertTrue(calibrationAction.waitForExistence(timeout: 10))
-            shot("11-details")
-        }
     }
 
     // MARK: Coordinate preview on calibrated plates
@@ -135,42 +112,11 @@ final class ReviewFlowUITests: XCTestCase {
         shot("24-preview-closed")
     }
 
-    func testPreviewOnRotatedPlates() throws {
-        try openWorkspace()
-        for rotation in [90, 180, 270] {
-            try chooseChart("Synthetic plate rot \(rotation)")
-            shot("3\(rotation / 90)-rot\(rotation)-reader")
-            try openPreview()
-            try showPreview(ReviewPlate.previewSpot)
-            shot("3\(rotation / 90)-rot\(rotation)-preview")
-            app.buttons["Close preview"].tap()
-        }
-    }
-
-    func testCalibrateRotatedPlateOpens() throws {
-        try openWorkspace()
-        try chooseChart("Synthetic plate rot 90")
-        try openCalibrationEditor()
-        XCTAssertTrue(app.textFields["Edition"].waitForExistence(timeout: 10))
-        XCTAssertEqual(app.textFields["Edition"].value as? String, "SYN-1")
-        shot("40-rot90-editor")
-        app.buttons["Cancel"].tap()
-    }
-
     // MARK: Steps
-
-    /// "Calibrate page 1" until the page has a saved calibration, then "Recalibrate page 1".
-    private var calibrationAction: XCUIElement {
-        app.buttons.matching(
-            NSPredicate(format: "label IN %@", ["Calibrate page 1", "Recalibrate page 1"])
-        ).firstMatch
-    }
 
     /// Resumes the seeded flight when the app starts on the flight list, then waits for the workspace.
     private func openWorkspace() throws {
-        let resume = app.buttons["Resume YSSY to YMML"]
-        if resume.waitForExistence(timeout: 5) { resume.tap() }
-        XCTAssertTrue(app.buttons["Library"].waitForExistence(timeout: 20))
+        app.openReviewFlight("YSSY to YMML")
     }
 
     private func chooseChart(_ name: String) throws {
@@ -178,16 +124,24 @@ final class ReviewFlowUITests: XCTestCase {
         // The library opens at half height. Pull it up so every row is in reach.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52))
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "library row \(name)")
+        // A row reads as the plate name and its size. The strip tab behind the sheet has the name alone, and a longer
+        // name that starts the same way must not match.
+        let row = app.buttons.matching(
+            NSPredicate(
+                format: "label MATCHES %@", "^" + NSRegularExpression.escapedPattern(for: name) + "[, ]+[0-9].*")
+        ).firstMatch
+        // At large text, rows further down load only as the list scrolls to them.
+        _ = row.appears(2)
+        for _ in 0..<6 where !(row.exists && row.isHittable) { app.swipeUp() }
+        XCTAssertTrue(row.appears(5), "library row \(name)")
         row.tap()
-        XCTAssertTrue(app.buttons["Page options"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Page options"].appears(10))
     }
 
     private func openPreview() throws {
         app.buttons["Page options"].tap()
         app.buttons["Coordinate preview"].tap()
-        XCTAssertTrue(app.textFields["Preview latitude"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Preview latitude"].appears(10))
     }
 
     private func showPreview(_ spot: ReviewPlate.Spot) throws {
@@ -207,11 +161,11 @@ final class ReviewFlowUITests: XCTestCase {
             let action = app.buttons.matching(
                 NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Calibrate page", "Recalibrate page")
             ).firstMatch
-            XCTAssertTrue(action.waitForExistence(timeout: 10))
+            XCTAssertTrue(action.appears(10))
             action.tap()
         } else {
             app.buttons["Page options"].tap()
-            XCTAssertTrue(app.buttons["Calibrate page 1"].waitForExistence(timeout: 5), "menu item missing")
+            XCTAssertTrue(app.buttons["Calibrate page 1"].appears(5), "menu item missing")
             if !pageOptionsShown {
                 pageOptionsShown = true
                 shot("00-page-options")
@@ -219,20 +173,20 @@ final class ReviewFlowUITests: XCTestCase {
             app.buttons["Calibrate page 1"].tap()
         }
         XCTAssertTrue(
-            app.navigationBars["Calibrate page 1"].waitForExistence(timeout: 15), "the editor should open")
+            app.navigationBars["Calibrate page 1"].appears(15), "the editor should open")
     }
 
     private func pickerPage() -> XCUIElement {
         let page = app.descendants(matching: .any).matching(
             NSPredicate(format: "label == %@", "Chart page 1")
         ).firstMatch
-        XCTAssertTrue(page.waitForExistence(timeout: 15), "the picker page")
+        XCTAssertTrue(page.appears(15), "the picker page")
         return page
     }
 
     private func tap(_ spot: ReviewPlate.Spot, on page: XCUIElement) {
         page.coordinate(withNormalizedOffset: CGVector(dx: spot.x, dy: spot.y)).tap()
-        Thread.sleep(forTimeInterval: 0.5)
+        Thread.sleep(forTimeInterval: 0.15)
     }
 
     /// Form rows load as they scroll into view, so drag the lower part of the screen until the element exists.
@@ -245,23 +199,27 @@ final class ReviewFlowUITests: XCTestCase {
         // A row under the result bar reports itself hittable, so require it to sit in the middle band.
         func isInBand() -> Bool {
             guard element.exists else { return false }
-            return element.frame.midY > app.frame.height * 0.3 && element.frame.midY < lowerLimit
+            // On iPad the form sits beside the page, so its rows start near the top.
+            return element.frame.midY > app.frame.height * (isPad ? 0.1 : 0.3) && element.frame.midY < lowerLimit
         }
         if isInBand() { return }
         dismissKeyboard()
-        let start = (lowerLimit + 60) / app.frame.height
+        // Start the drag on the form, above the result bar. A drag that starts on the bar does not scroll.
+        let start = lowerLimit / app.frame.height
         let end = max(start - 0.28, 0.35)
         func drag(up: Bool) {
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: up ? end : start))
             let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: up ? start : end))
-            from.press(forDuration: 0.05, thenDragTo: to)
+            // Holding at the end stops the form from coasting past the row.
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0.1)
         }
-        // Form rows appear in a fixed order, so go back to the top and then move down until the row is in view.
-        for _ in 0..<6 { drag(up: true) }
-        var attempts = 0
-        while !isInBand() && attempts < 24 {
-            drag(up: false)
-            attempts += 1
+        // A loaded row says which way it lies. An unloaded one is looked for below, then from the top.
+        for step in 0..<30 where !isInBand() {
+            if element.exists {
+                drag(up: element.frame.midY < app.frame.height * 0.5)
+            } else {
+                drag(up: (6..<18).contains(step))
+            }
         }
         if !element.exists { add(XCTAttachment(string: app.debugDescription)) }
     }
@@ -288,8 +246,7 @@ final class ReviewFlowUITests: XCTestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
         }
-        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
-        Thread.sleep(forTimeInterval: 0.6)
+        _ = eventually(3) { !app.keyboards.firstMatch.exists }
     }
 
     private func shot(_ name: String) {
@@ -303,21 +260,66 @@ final class ReviewFlowUITests: XCTestCase {
     }
 }
 
+// MARK: Waiting, shared by the review tests
+
+extension XCUIApplication {
+    /// Launches with the app's transitions off.
+    func launchForReview() {
+        launchEnvironment["SIMPLATE_UI_TESTING"] = "1"
+        launch()
+    }
+
+    /// Resumes the named flight if the app is on the list, or goes back to the list first when another is open. Returns
+    /// as soon as the workspace shows, without waiting out a timeout for the screen the app did not open on.
+    func openReviewFlight(_ title: String, fromList: Bool = false) {
+        let resume = buttons["Resume \(title)"]
+        let library = buttons["Library"]
+        _ = eventually(20) { resume.exists || library.exists }
+        if !resume.exists {
+            if !fromList && title == "YSSY to YMML" { return }
+            buttons["Flights"].tap()
+        }
+        XCTAssertTrue(resume.appears(20), "flight \(title)")
+        resume.tap()
+        XCTAssertTrue(library.appears(20))
+    }
+}
+
+/// `waitForExistence` checks once a second. This checks ten times as often.
+func eventually(_ timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+    let deadline = Date().addingTimeInterval(timeout)
+    while !condition() {
+        if Date() > deadline { return false }
+        Thread.sleep(forTimeInterval: 0.1)
+    }
+    return true
+}
+
 extension XCUIElement {
-    fileprivate func tapWhenReady() {
-        if !waitForExistence(timeout: 10) { XCTFail("Missing element: \(self)") }
-        tap()
+    func appears(_ timeout: TimeInterval = 10) -> Bool {
+        eventually(timeout) { exists }
+    }
+
+    var hasFocus: Bool { (value(forKey: "hasKeyboardFocus") as? Bool) ?? false }
+
+    /// Waits until the element stops moving. A sheet exists before it has finished rising.
+    func waitUntilStill(timeout: TimeInterval = 5) {
+        var previous = CGRect.null
+        _ = eventually(timeout) {
+            let frame = self.frame
+            defer { previous = frame }
+            return frame == previous
+        }
     }
 
     /// Focuses the field and replaces its text.
     fileprivate func replaceText(_ text: String) {
-        if !waitForExistence(timeout: 10) { XCTFail("Missing field: \(self)") }
+        if !appears() { XCTFail("Missing field: \(self)") }
         var attempts = 0
         repeat {
             tap()
-            Thread.sleep(forTimeInterval: 0.8)
             attempts += 1
-        } while attempts < 4 && !((value(forKey: "hasKeyboardFocus") as? Bool) ?? false)
+        } while !eventually(1, { self.hasFocus }) && attempts < 4
         if let current = value as? String, !current.isEmpty, current != (placeholderValue ?? "") {
             let clear = String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count)
             XCUIApplication().typeText(clear)

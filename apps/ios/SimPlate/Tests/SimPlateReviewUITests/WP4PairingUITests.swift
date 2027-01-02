@@ -44,45 +44,49 @@ final class WP4PairingUITests: XCTestCase {
                 app.launchEnvironment["SIMPLATE_TEST_INVITE"] = invite
             }
         }
-        app.launch()
+        app.launchForReview()
     }
 
     // MARK: Screens that need no host
 
     func testPairingScreens() throws {
         try openFlight("YSSY to YMML")
-        XCTAssertTrue(bridgeReadout.waitForExistence(timeout: 20))
+        XCTAssertTrue(bridgeReadout.appears(20))
         XCTAssertTrue(bridgeReadout.label.contains("Not paired"), bridgeReadout.label)
         shot("01-workspace-not-paired")
 
         openBridgeSheet()
-        XCTAssertTrue(app.buttons["bridge-scan"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["bridge-scan"].appears(10))
         shot("02-sheet-not-paired")
 
         app.buttons["bridge-scan"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["scanner-unavailable"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["scanner-unavailable"].appears(10))
         shot("03-scanner-no-camera")
         app.navigationBars["Scan QR code"].buttons["SimBridge"].tap()
 
         app.buttons["bridge-manual"].tap()
-        XCTAssertTrue(app.textFields["manual-address"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["manual-address"].appears(10))
         shot("04-manual-empty")
 
-        app.buttons["manual-pair"].tap()
+        tapWhenStill(app.buttons["manual-pair"])
         XCTAssertTrue(
-            app.staticTexts["Enter the computer’s address, such as 192.168.1.20."].waitForExistence(timeout: 5))
+            app.staticTexts["Enter the computer’s address, such as 192.168.1.20."].appears(5))
         shot("05-manual-address-invalid")
 
         type("127.0.0.1:9", into: "manual-address")
-        app.buttons["manual-pair"].tap()
-        XCTAssertTrue(app.staticTexts["Enter the 8-character code shown in SimBridge."].waitForExistence(timeout: 5))
+        // On iPad the sheet moves up with the keyboard.
+        tapWhenStill(app.buttons["manual-pair"])
+        XCTAssertTrue(app.staticTexts["Enter the 8-character code shown in SimBridge."].appears(5))
         shot("06-manual-code-invalid")
 
         // A closed port: the request fails at once and the screen says so and what to check.
         type("abcd-2345", into: "manual-code")
-        app.buttons["manual-pair"].tap()
-        XCTAssertTrue(app.staticTexts["pairing-error"].waitForExistence(timeout: 30))
+        tapWhenStill(app.buttons["manual-pair"])
+        XCTAssertTrue(app.staticTexts["pairing-error"].appears(30))
         XCTAssertTrue(app.staticTexts["SimPlate cannot reach SimBridge."].exists)
+        // The entry screen stays, with what was typed, so the pilot can correct it and try again.
+        XCTAssertEqual(app.textFields["manual-address"].value as? String, "127.0.0.1:9")
+        XCTAssertEqual((app.textFields["manual-code"].value as? String)?.lowercased(), "abcd-2345")
         shot("07-pairing-unreachable")
     }
 
@@ -259,20 +263,20 @@ final class WP4PairingUITests: XCTestCase {
     }
 
     private func openFlight(_ title: String) throws {
-        let resume = app.buttons["Resume \(title)"]
-        if !resume.waitForExistence(timeout: 5) {
-            let back = app.buttons["Flights"]
-            if back.waitForExistence(timeout: 20) { back.tap() }
-        }
-        if resume.waitForExistence(timeout: 20) { resume.tap() }
-        XCTAssertTrue(app.buttons["Library"].waitForExistence(timeout: 20))
+        app.openReviewFlight(title, fromList: true)
     }
 
     private func openBridgeSheet() {
-        XCTAssertTrue(bridgeReadout.waitForExistence(timeout: 20))
+        XCTAssertTrue(bridgeReadout.appears(20))
         bridgeReadout.tap()
-        if !app.navigationBars["SimBridge"].waitForExistence(timeout: 10) { shot("debug-no-sheet") }
+        if !app.navigationBars["SimBridge"].appears(10) { shot("debug-no-sheet") }
         XCTAssertTrue(app.navigationBars["SimBridge"].exists)
+        app.navigationBars["SimBridge"].waitUntilStill()
+    }
+
+    private func tapWhenStill(_ element: XCUIElement) {
+        element.waitUntilStill()
+        element.tap()
     }
 
     private func openLibraryPlate(_ name: String) throws {
@@ -291,7 +295,7 @@ final class WP4PairingUITests: XCTestCase {
 
     private func type(_ text: String, into identifier: String) {
         let field = app.textFields[identifier]
-        XCTAssertTrue(field.waitForExistence(timeout: 10), identifier)
+        XCTAssertTrue(field.appears(10), identifier)
         field.tap()
         field.typeText(text)
     }
@@ -334,7 +338,7 @@ final class WP4PairingUITests: XCTestCase {
     }
 
     private func shot(_ name: String) {
-        Thread.sleep(forTimeInterval: 0.6)
+        Thread.sleep(forTimeInterval: 0.2)
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = "\(config)-\(name)"

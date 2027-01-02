@@ -58,8 +58,7 @@ struct FlightListView: View {
         }
         .sheet(isPresented: $isNewFlightPresented) {
             ManualFlightView(flights: flights) { isNewFlightPresented = false }
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .entrySheet()
         }
         .confirmationDialog(
             pendingDelete.map { FlightText.deleteTitle($0.displayTitle) } ?? "",
@@ -82,18 +81,10 @@ struct FlightListView: View {
         ContentUnavailableView {
             Label(FlightText.noSavedFlights, systemImage: "airplane")
         } actions: {
-            Button {
-                isNewFlightPresented = true
-            } label: {
-                Text(FlightText.newFlight).frame(minHeight: 44).padding(.horizontal, 8)
-            }
-            .buttonStyle(.borderedProminent)
-            Button {
-                isImporterPresented = true
-            } label: {
-                Text(FlightText.importFlightPlan).frame(minHeight: 44).padding(.horizontal, 8)
-            }
-            .buttonStyle(.bordered)
+            ActionButton(FlightText.newFlight, emphasis: .primary) { isNewFlightPresented = true }
+                // Keeps the button clear of the heading above it.
+                .padding(.top, 12)
+            ActionButton(FlightText.importFlightPlan) { isImporterPresented = true }
         }
     }
 
@@ -111,8 +102,9 @@ struct FlightListView: View {
                     Button(role: .destructive) {
                         pendingDelete = stored
                     } label: {
-                        Label(FlightText.delete(stored.displayTitle), systemImage: "trash")
+                        Label(FlightText.deleteShort, systemImage: "trash")
                     }
+                    .accessibilityLabel(FlightText.delete(stored.displayTitle))
                 }
                 .contextMenu {
                     Button(role: .destructive) {
@@ -129,6 +121,9 @@ struct FlightListView: View {
             }
         }
         .listStyle(.plain)
+        // A row that spans a landscape iPad puts its chevron far from its name.
+        .frame(maxWidth: 720)
+        .frame(maxWidth: .infinity)
     }
 
     private func row(_ stored: StoredFlight) -> some View {

@@ -7,15 +7,8 @@ struct SimBridgeSheet: View {
     let onClose: () -> Void
 
     var body: some View {
-        NavigationStack {
+        SheetScaffold(BridgeText.bridge, closeTitle: BridgeText.done, onClose: onClose) {
             SimBridgeView(bridge: bridge)
-                .navigationTitle(BridgeText.bridge)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(BridgeText.done, action: onClose)
-                    }
-                }
         }
     }
 }
@@ -40,13 +33,18 @@ struct SimBridgeView: View {
         .accessibilityIdentifier("simbridge-screen")
         .navigationDestination(item: $method) { method in
             switch method {
-            case .scan: QRScannerScreen(bridge: bridge)
+            case .scan: QRScannerScreen(bridge: bridge) { self.method = .manual }
             case .manual: ManualPairingView(bridge: bridge)
             }
         }
-        // A request that has gone out is confirmed on this view, so the entry screens close.
+        // A scanned request is confirmed on this view, so the scanner closes. Manual entry stays open while it
+        // pairs, so a failure leaves the typed address and code there to correct.
         .onChange(of: bridge.phase) { _, phase in
-            if case .pairing = phase { method = nil }
+            switch phase {
+            case .pairing: if method == .scan { method = nil }
+            case .paired: method = nil
+            case .unpaired: break
+            }
         }
     }
 
@@ -69,14 +67,7 @@ struct SimBridgeView: View {
                 }
                 .accessibilityIdentifier("bridge-manual")
             }
-            if let error = bridge.pairingError {
-                Section { PairingErrorView(error: error) { bridge.dismissPairingError() } }
-            } else if bridge.saveFailed {
-                Section {
-                    Label(BridgeText.saveFailed, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
-                }
-            }
+            PairingProblemSection(bridge: bridge)
         }
     }
 
@@ -88,7 +79,7 @@ struct SimBridgeView: View {
             if let issue = bridge.issue {
                 Section {
                     Label(AuthoredMessages.message(for: issue.errorCode), systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color.problem)
                     Button {
                         bridge.pairAgain()
                     } label: {
@@ -110,11 +101,11 @@ struct SimBridgeView: View {
             Section {
                 StatusRow(readout: readout)
                 if let simulator = bridge.telemetry.snapshot?.simulator, bridge.telemetry.display != nil {
-                    LabeledContent(BridgeText.simulator, value: BridgeText.simulatorName(simulator))
+                    InfoRow(BridgeText.simulator, BridgeText.simulatorName(simulator))
                 }
                 if let record = bridge.record {
-                    LabeledContent(BridgeText.computer, value: Self.address(record.endpoint))
-                    LabeledContent(BridgeText.deviceName, value: record.deviceName)
+                    InfoRow(BridgeText.computer, Self.address(record.endpoint))
+                    InfoRow(BridgeText.deviceName, record.deviceName)
                 }
             }
             Section {
@@ -160,6 +151,21 @@ struct StatusRow: View {
     }
 }
 
+/// Why the last pairing did not finish, if it did not.
+private struct PairingProblemSection: View {
+    @ObservedObject var bridge: BridgeConnectionModel
+
+    var body: some View {
+        if let error = bridge.pairingError {
+            Section { PairingErrorView(error: error) { bridge.dismissPairingError() } }
+        } else if bridge.saveFailed {
+            Section {
+                ProblemText(BridgeText.saveFailed, systemImage: "exclamationmark.triangle.fill")
+            }
+        }
+    }
+}
+
 /// A failed pairing in words, with the action the error contract names.
 struct PairingErrorView: View {
     let error: BridgeClientError
@@ -168,7 +174,7 @@ struct PairingErrorView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(Self.message(for: error), systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(Color.problem)
                 .accessibilityIdentifier("pairing-error")
             if error.errorCode == .bridgeUnreachable {
                 Text(BridgeText.unreachableHelp).font(.subheadline).foregroundStyle(.secondary)
@@ -215,13 +221,8 @@ struct PairingProgressView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-            Button(role: .cancel) {
-                bridge.cancelPairing()
-            } label: {
-                Text(BridgeText.cancel).frame(minWidth: 120, minHeight: DesignMetrics.minTapTarget)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("pairing-cancel")
+            ActionButton(BridgeText.cancel, role: .cancel) { bridge.cancelPairing() }
+                .accessibilityIdentifier("pairing-cancel")
             Spacer(minLength: 0)
         }
         .padding()
@@ -242,7 +243,23 @@ struct ManualPairingView: View {
     private enum Field { case address, code }
 
     var body: some View {
+        Group {
+            if case .pairing(let stage) = bridge.phase {
+                PairingProgressView(bridge: bridge, stage: stage)
+            } else {
+                form
+            }
+        }
+        .navigationTitle(BridgeText.enterCode)
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: address) { _, _ in if problem == .address { problem = nil } }
+        .onChange(of: code) { _, _ in if problem == .code { problem = nil } }
+    }
+
+    private var form: some View {
         Form {
+            // Above the fields, where it is seen before the next try.
+            PairingProblemSection(bridge: bridge)
             Section {
                 LabeledField(
                     BridgeText.computerAddress, problem: problem == .address ? BridgeText.addressInvalid : nil
@@ -277,10 +294,6 @@ struct ManualPairingView: View {
                 .accessibilityIdentifier("manual-pair")
             }
         }
-        .navigationTitle(BridgeText.enterCode)
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: address) { _, _ in if problem == .address { problem = nil } }
-        .onChange(of: code) { _, _ in if problem == .code { problem = nil } }
     }
 
     private func submit() {

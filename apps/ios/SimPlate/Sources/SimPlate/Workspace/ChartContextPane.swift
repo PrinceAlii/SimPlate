@@ -7,6 +7,7 @@ struct ChartContextPane: View {
     /// One-based page that the calibration action applies to.
     var calibrationPage = 1
     var onCalibrate: ((LocalChart) -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -37,10 +38,10 @@ struct ChartContextPane: View {
     private func details(for chart: LocalChart) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                detailRow("File", value: chart.originalFilename)
+                InfoRow("File", chart.originalFilename, layout: .stacked)
 
                 if chart.pageCount > 0 {
-                    detailRow("Pages", value: chart.pageCount.formatted())
+                    InfoRow("Pages", chart.pageCount.formatted(), layout: .stacked)
                 }
 
                 procedureAssociationRow(for: chart)
@@ -49,17 +50,17 @@ struct ChartContextPane: View {
                     calibrationRow(for: chart)
                 }
 
-                detailRow("Size", value: chart.byteCount.formatted(.byteCount(style: .file)))
-                detailRow("Imported", value: chart.importedAt.formatted(date: .abbreviated, time: .shortened))
+                InfoRow("Size", chart.byteCount.formatted(.byteCount(style: .file)), layout: .stacked)
+                InfoRow("Imported", chart.importedAt.formatted(date: .abbreviated, time: .shortened), layout: .stacked)
 
                 if let title = chart.pdfTitle {
-                    detailRow("PDF title", value: title)
+                    InfoRow("PDF title", title, layout: .stacked)
                 }
                 if let author = chart.pdfAuthor {
-                    detailRow("Author", value: author)
+                    InfoRow("Author", author, layout: .stacked)
                 }
                 if let subject = chart.pdfSubject {
-                    detailRow("Subject", value: subject)
+                    InfoRow("Subject", subject, layout: .stacked)
                 }
             }
             .padding(18)
@@ -78,7 +79,13 @@ struct ChartContextPane: View {
             Button {
                 onEditProcedureAssociation(chart)
             } label: {
-                HStack(alignment: .center, spacing: 12) {
+                // Large text leaves no room for the value and the action side by side.
+                let stacked = dynamicTypeSize.isAccessibilitySize
+                let layout =
+                    stacked
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+                layout {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Procedure")
                             .font(.caption)
@@ -89,12 +96,12 @@ struct ChartContextPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Spacer(minLength: 8)
+                    if !stacked { Spacer(minLength: 8) }
 
                     Text(actionLabel)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.tint)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(stacked ? .leading : .trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -104,7 +111,7 @@ struct ChartContextPane: View {
             .accessibilityLabel("\(actionLabel), \(value)")
             .accessibilityHint("Choose the airport and procedure for this plate")
         } else {
-            detailRow("Procedure", value: value)
+            InfoRow("Procedure", value, layout: .stacked)
         }
     }
 
@@ -133,16 +140,9 @@ struct ChartContextPane: View {
                 }
             }
 
-            Button {
-                onCalibrate?(chart)
-            } label: {
-                Text(actionLabel)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.bordered)
-            .disabled(!canCalibrate)
-            .accessibilityHint(canCalibrate ? "Opens the calibration editor" : "The original PDF can’t be verified")
+            ActionButton(actionLabel) { onCalibrate?(chart) }
+                .disabled(!canCalibrate)
+                .accessibilityHint(canCalibrate ? "Opens the calibration editor" : "The original PDF can’t be verified")
 
             if !canCalibrate {
                 Text("The original PDF can’t be verified.")
@@ -167,20 +167,5 @@ struct ChartContextPane: View {
         case .needsReview(.unsupportedVersion):
             return "Needs review. Saved by a newer version."
         }
-    }
-
-    private func detailRow(_ label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.body)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }

@@ -27,27 +27,33 @@ extension Flight {
 struct FlightIdentityView: View {
     let flight: Flight
     var showsDetails = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        // Large text wraps the iPad header's name and details instead of cutting them short.
+        let wraps = showsDetails && dynamicTypeSize.isAccessibilitySize
+        let layout =
+            wraps
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
         VStack(alignment: .leading, spacing: 2) {
             Text(flight.displayTitle)
                 .font(.headline)
-                .lineLimit(1)
+                .lineLimit(wraps ? nil : 1)
                 .accessibilityAddTraits(.isHeader)
             if !showsDetails, flight.compareCycles().mismatch {
                 Text(FlightText.cycleMismatch)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color(uiColor: .systemOrange))
+                    .foregroundStyle(Color.caution)
                     .lineLimit(1)
             }
             if showsDetails {
-                HStack(spacing: 6) {
+                layout {
                     Text(flight.headerDetails.joined(separator: " · "))
-                        .lineLimit(1)
+                        .lineLimit(wraps ? nil : 1)
                     if flight.compareCycles().mismatch {
                         Text(FlightText.cycleMismatch)
                             .fontWeight(.semibold)
-                            .foregroundStyle(Color(uiColor: .systemOrange))
+                            .foregroundStyle(Color.caution)
                             .lineLimit(1)
                             .layoutPriority(1)
                     }
@@ -63,6 +69,7 @@ struct FlightIdentityView: View {
 struct PhaseStrip: View {
     let phase: FlightPhase
     let onChange: (FlightPhase) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -79,13 +86,11 @@ struct PhaseStrip: View {
                                 .lineLimit(1)
                                 .padding(.horizontal, 12)
                                 .frame(minWidth: 44, minHeight: 44)
-                                .background {
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .fill(selected ? Color.accentColor.opacity(0.18) : Color.clear)
-                                }
+                                .selectionBackground(selected)
                                 .overlay {
                                     if selected {
-                                        RoundedRectangle(cornerRadius: 8).stroke(Color.accentColor, lineWidth: 1.5)
+                                        RoundedRectangle(cornerRadius: DesignMetrics.cornerRadius)
+                                            .stroke(Color.accentColor, lineWidth: 1.5)
                                     }
                                 }
                                 .contentShape(Rectangle())
@@ -95,10 +100,10 @@ struct PhaseStrip: View {
                         .accessibilityAddTraits(selected ? [.isSelected] : [])
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, DesignMetrics.edgeInset)
             }
             .onChange(of: phase) { _, newPhase in
-                withAnimation { proxy.scrollTo(newPhase, anchor: .center) }
+                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(newPhase, anchor: .center) }
             }
             .onAppear { proxy.scrollTo(phase, anchor: .center) }
         }

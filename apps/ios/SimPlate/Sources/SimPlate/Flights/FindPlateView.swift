@@ -23,16 +23,13 @@ struct FindPlateView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        SheetScaffold(FlightText.findPlateTitle, closeTitle: FlightText.cancel, onClose: onClose) {
             Group {
                 if flights.charts.charts.isEmpty {
                     ContentUnavailableView {
                         Label(FlightText.noImportedPDFs, systemImage: "doc.text")
                     } actions: {
-                        Button(action: onImport) {
-                            Text(FlightText.importPDF).frame(minHeight: 44).padding(.horizontal, 8)
-                        }
-                        .buttonStyle(.borderedProminent)
+                        ActionButton(FlightText.importPDF, emphasis: .primary, action: onImport)
                     }
                 } else if rows.isEmpty {
                     ContentUnavailableView(FlightText.noPDFsMatch, systemImage: "magnifyingglass")
@@ -58,15 +55,10 @@ struct FindPlateView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle(FlightText.findPlateTitle)
-            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: FlightText.searchLibrary)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(FlightText.importPDF, action: onImport)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(FlightText.cancel, action: onClose)
                 }
             }
         }

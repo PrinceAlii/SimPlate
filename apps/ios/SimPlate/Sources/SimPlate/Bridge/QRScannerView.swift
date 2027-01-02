@@ -7,6 +7,8 @@ import UIKit
 /// The simulator has no camera, so this screen's camera path runs only on a device.
 struct QRScannerScreen: View {
     @ObservedObject var bridge: BridgeConnectionModel
+    /// Replaces this screen with manual entry, so that pairing from there does not close it as a scan would.
+    let onEnterCode: () -> Void
     @Environment(\.openURL) private var openURL
     @State private var access = Access.checking
     @State private var notice: String?
@@ -62,15 +64,9 @@ struct QRScannerScreen: View {
             Label(title, systemImage: symbol)
         } actions: {
             if let action {
-                Button(action: action.1) { Text(action.0).frame(minHeight: 44).padding(.horizontal, 8) }
-                    .buttonStyle(.borderedProminent)
+                ActionButton(action.0, emphasis: .primary, action: action.1)
             }
-            NavigationLink {
-                ManualPairingView(bridge: bridge)
-            } label: {
-                Text(BridgeText.enterCode).frame(minHeight: 44).padding(.horizontal, 8)
-            }
-            .buttonStyle(.bordered)
+            ActionButton(BridgeText.enterCode, action: onEnterCode)
         }
         .accessibilityIdentifier("scanner-unavailable")
     }

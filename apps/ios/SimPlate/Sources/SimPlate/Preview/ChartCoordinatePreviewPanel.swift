@@ -8,10 +8,16 @@ struct ChartCoordinatePreviewPanel: View {
     /// One-based page the reader is showing.
     let pageNumber: Int
     let onClose: () -> Void
+    /// True while a coordinate field has focus.
+    @Binding var isEditing: Bool
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// One whole field, growing with the text.
+    @ScaledMetric(relativeTo: .body) private var fieldHeight: CGFloat = 30
     @FocusState private var focusedField: Field?
+    @State private var scrollingHeight: CGFloat = 0
 
     private enum Field { case latitude, longitude }
 
@@ -23,32 +29,51 @@ struct ChartCoordinatePreviewPanel: View {
             .background(Color(uiColor: .systemBackground))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("coordinate-preview-panel")
+            .onChange(of: focusedField) { _, field in isEditing = field != nil }
+            .onDisappear { isEditing = false }
             .onChange(of: pageNumber, initial: true) { _, page in model.setPage(page) }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await model.reverify() } }
             }
     }
 
-    /// Large text can make the panel taller than the plate it sits over, so at those sizes it scrolls past
-    /// 300 points. Other sizes use the content as it is.
+    /// Large text can make the panel taller than the plate it sits over, so at those sizes the entry scrolls
+    /// between the header and the button, which both stay in view. While a field has focus the workspace gives
+    /// the panel its room.
     @ViewBuilder
     private var adaptiveContent: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            ViewThatFits(in: .vertical) {
-                panelContent
-                ScrollView { panelContent }
+            VStack(alignment: .leading, spacing: 8) {
+                header
+                ScrollView {
+                    content
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            scrollingHeight = $0
+                        }
+                }
+                .frame(
+                    minHeight: isEditing ? nil : min(scrollingHeight, minimumScrollHeight),
+                    maxHeight: isEditing ? scrollingHeight : min(scrollingHeight, maximumScrollHeight)
+                )
+                if model.phase == .ready { showButton }
             }
-            .frame(maxHeight: 300)
         } else {
-            panelContent
+            VStack(alignment: .leading, spacing: 8) {
+                header
+                content
+            }
         }
     }
 
-    private var panelContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            header
-            content
-        }
+    /// iPad has the height for the whole entry. iPhone keeps at least one field and leaves the rest to the plate.
+    private var minimumScrollHeight: CGFloat {
+        horizontalSizeClass == .regular ? 320 : fieldHeight
+    }
+
+    private var maximumScrollHeight: CGFloat {
+        horizontalSizeClass == .regular ? 320 : fieldHeight * 2
     }
 
     private var header: some View {
@@ -64,14 +89,9 @@ struct ChartCoordinatePreviewPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close preview")
-            .accessibilityIdentifier("coordinate-preview-close")
+            IconButton("Close preview", systemImage: "xmark", action: onClose)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("coordinate-preview-close")
         }
     }
 
@@ -100,7 +120,6 @@ struct ChartCoordinatePreviewPanel: View {
                 VStack(alignment: .leading, spacing: 8) {
                     calibrationPicker
                     fields
-                    showButton
                 }
             } else {
                 ViewThatFits(in: .horizontal) {
@@ -179,14 +198,9 @@ struct ChartCoordinatePreviewPanel: View {
     }
 
     private var showButton: some View {
-        Button(action: show) {
-            Text(model.isChecking ? "Checking" : "Show on plate")
-                .frame(minHeight: 44)
-                .padding(.horizontal, 6)
-        }
-        .buttonStyle(.borderedProminent)
-        .disabled(model.isChecking || model.pageCandidates.isEmpty)
-        .accessibilityIdentifier("coordinate-preview-show")
+        ActionButton(model.isChecking ? "Checking" : "Show on plate", emphasis: .primary, action: show)
+            .disabled(model.isChecking || model.pageCandidates.isEmpty)
+            .accessibilityIdentifier("coordinate-preview-show")
     }
 
     private func show() {

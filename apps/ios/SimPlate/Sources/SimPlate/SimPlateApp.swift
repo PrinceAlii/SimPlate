@@ -9,6 +9,12 @@ struct SimPlateApp: App {
     @AppStorage(AppearanceSetting.storageKey) private var appearance = AppearanceSetting.system
 
     init() {
+        #if DEBUG
+            // UI tests wait for the app to be still after each step, so transitions cost them time.
+            if ProcessInfo.processInfo.environment["SIMPLATE_UI_TESTING"] == "1" {
+                UIView.setAnimationsEnabled(false)
+            }
+        #endif
         let charts = WorkspaceModel()
         _charts = StateObject(wrappedValue: charts)
         _flights = StateObject(wrappedValue: FlightWorkspaceModel(charts: charts))

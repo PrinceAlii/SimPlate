@@ -58,8 +58,7 @@ struct ChartCalibrationEditorView: View {
                     } description: {
                         Text(message)
                     } actions: {
-                        Button("Close", action: onClose)
-                            .buttonStyle(.borderedProminent)
+                        ActionButton("Close", emphasis: .primary, action: onClose)
                     }
                 case .ready:
                     editor
@@ -193,13 +192,11 @@ struct ChartCalibrationEditorView: View {
             ) { model.selection = .outline }
 
             HStack(spacing: 12) {
-                Button("Undo corner") { model.removeLastOutlineCorner() }
+                ActionButton("Undo corner") { model.removeLastOutlineCorner() }
                     .disabled(model.draft.outline.isEmpty)
-                Button("Clear outline", role: .destructive) { model.clearOutline() }
+                ActionButton("Clear outline", role: .destructive) { model.clearOutline() }
                     .disabled(model.draft.outline.isEmpty)
             }
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
 
             Toggle(
                 "Excludes insets and profiles",
@@ -248,15 +245,10 @@ struct ChartCalibrationEditorView: View {
                 ) { model.selection = .point(point.id) }
 
                 if model.canRemove(point) {
-                    Button(role: .destructive) {
+                    IconButton("Remove \(name.lowercased())", systemImage: "minus.circle", role: .destructive) {
                         model.removePoint(point.id)
-                    } label: {
-                        Image(systemName: "minus.circle")
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel("Remove \(name.lowercased())")
                 }
             }
             HStack(spacing: 8) {
@@ -305,15 +297,11 @@ struct ChartCalibrationEditorView: View {
             } else {
                 resultMessages
             }
-            Button {
+            ActionButton(model.isSaving ? "Saving" : "Save calibration", emphasis: .primary, fillsWidth: true) {
                 Task {
                     if await model.save() { onClose() }
                 }
-            } label: {
-                Text(model.isSaving ? "Saving" : "Save calibration")
-                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
             .disabled(!model.evaluation.isReady || model.isSaving)
             .accessibilityIdentifier("calibration-save")
         }

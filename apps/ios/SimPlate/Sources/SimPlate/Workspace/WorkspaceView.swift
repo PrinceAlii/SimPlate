@@ -32,10 +32,18 @@ struct WorkspaceView: View {
     @State private var isDetailsPresented = false
     @State private var findRequest: FindRequest?
     @State private var isImportErrorPresented = false
-    @State private var associationEditorChart: LocalChart?
     @State private var calibrationRequest: ChartCalibrationRequest?
     @State private var pendingCalibrationRequest: ChartCalibrationRequest?
     @StateObject private var coordinatePreview = ChartCoordinatePreviewModel()
+    /// A coordinate field of the preview has the keyboard.
+    @State private var isEnteringCoordinates = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Large text and the keyboard leave no room for both the preview panel and the rest of the workspace, so
+    /// the workspace steps aside until the entry is done. The reader stays in place.
+    private var panelTakesWorkspace: Bool {
+        isEnteringCoordinates && coordinatePreview.isOpen && dynamicTypeSize.isAccessibilitySize
+    }
 
     var body: some View {
         NavigationStack {
@@ -52,6 +60,7 @@ struct WorkspaceView: View {
                         onOpenLibrary: { isLibraryPresented = true },
                         onDetails: { isDetailsPresented = true },
                         onSlotRequest: handle,
+                        hidesChrome: panelTakesWorkspace,
                         plateContent: { platePane }
                     )
                     .toolbar(.hidden, for: .navigationBar)
@@ -70,13 +79,11 @@ struct WorkspaceView: View {
             }
             .sheet(isPresented: $isBridgePresented) {
                 SimBridgeSheet(bridge: bridge) { isBridgePresented = false }
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
+                    .entrySheet()
             }
             .sheet(isPresented: $isDetailsPresented) {
                 FlightDetailsView(flights: flights, bridge: bridge) { isDetailsPresented = false }
-                    .presentationDetents([.large])
-                    .presentationDragIndicator(.visible)
+                    .entrySheet()
             }
             .sheet(item: $findRequest) { request in
                 FindPlateView(
@@ -88,8 +95,7 @@ struct WorkspaceView: View {
                     },
                     onClose: { findRequest = nil }
                 )
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .browseSheet()
             }
             .fullScreenCover(item: $calibrationRequest) { request in
                 ChartCalibrationEditorView(workspace: model, request: request) {
@@ -110,7 +116,7 @@ struct WorkspaceView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await aircraft.reverify() } }
             }
-            .alert("Couldn't add PDF", isPresented: $isImportErrorPresented) {
+            .alert("Couldn’t add PDF", isPresented: $isImportErrorPresented) {
                 Button("Try another PDF") {
                     requestImport(importIntent)
                 }
@@ -158,16 +164,21 @@ struct WorkspaceView: View {
 
     private var phoneWorkspace: some View {
         VStack(spacing: 0) {
-            PhaseStrip(phase: flights.flight?.phase ?? .preflight) { flights.setPhase($0) }
-            TelemetryStripView(bridge: bridge, overlay: aircraft, showsState: true) { isBridgePresented = true }
-            if let banner = flights.banner {
-                FlightBannerView(banner: banner) { flights.banner = nil }
+            if !panelTakesWorkspace {
+                PhaseStrip(phase: flights.flight?.phase ?? .preflight) { flights.setPhase($0) }
+                TelemetryStripView(bridge: bridge, overlay: aircraft, showsState: true) { isBridgePresented = true }
+                if let banner = flights.banner {
+                    FlightBannerView(banner: banner) { flights.banner = nil }
+                }
+                Divider()
             }
-            Divider()
             platePane
-            Divider()
-            ChartStripView(
-                flights: flights, compact: true, onSlotRequest: handle, onLibrary: { isLibraryPresented = true })
+            if !panelTakesWorkspace {
+                Divider()
+                ChartStripView(
+                    flights: flights, compact: true, onSlotRequest: handle,
+                    onLibrary: { isLibraryPresented = true })
+            }
         }
         .background(Color(uiColor: .systemBackground))
         .navigationBarTitleDisplayMode(.inline)
@@ -185,36 +196,11 @@ struct WorkspaceView: View {
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    isDetailsPresented = true
-                } label: {
-                    Image(systemName: "info.circle").frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .accessibilityLabel(FlightText.details)
-                Menu {
-                    if canImport {
-                        Button {
-                            requestImport(.plate)
-                        } label: {
-                            Label(FlightText.importPDF, systemImage: "plus")
-                        }
-                    }
-                    Picker(FlightText.appearance, selection: appearanceBinding) {
-                        ForEach(AppearanceSetting.allCases) { setting in
-                            Text(setting.name).tag(setting)
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle").frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .accessibilityLabel(FlightText.appearance)
+                IconButton(FlightText.details, systemImage: "info.circle") { isDetailsPresented = true }
+                MoreMenu(onImport: canImport ? { requestImport(.plate) } : nil)
             }
         }
     }
-
-    @AppStorage(AppearanceSetting.storageKey) private var appearance = AppearanceSetting.system
-
-    private var appearanceBinding: Binding<AppearanceSetting> { $appearance }
 
     private var platePane: some View {
         Group {
@@ -227,10 +213,9 @@ struct WorkspaceView: View {
                 } description: {
                     Text("Try again to reload your local charts.")
                 } actions: {
-                    Button("Try again") {
+                    ActionButton("Try again", emphasis: .primary) {
                         Task { await model.retryLoad() }
                     }
-                    .buttonStyle(.borderedProminent)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if flights.openPlateIsMissing {
@@ -241,10 +226,7 @@ struct WorkspaceView: View {
                 } description: {
                     Text(model.chartOpenMessage)
                 } actions: {
-                    Button("Choose another plate") {
-                        isLibraryPresented = true
-                    }
-                    .buttonStyle(.bordered)
+                    ActionButton("Choose another plate") { isLibraryPresented = true }
                     importActionButton
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -257,7 +239,8 @@ struct WorkspaceView: View {
                         ChartCoordinatePreviewPanel(
                             model: coordinatePreview,
                             pageNumber: model.currentPageNumber,
-                            onClose: { coordinatePreview.close() }
+                            onClose: { coordinatePreview.close() },
+                            isEditing: $isEnteringCoordinates
                         )
                         Divider()
                     }
@@ -286,6 +269,11 @@ struct WorkspaceView: View {
                     )
                     .id(chart.id)
                     .accessibilityIdentifier("active-plate-reader")
+                    // Collapsed, not removed, so zoom and position survive.
+                    .frame(maxHeight: panelTakesWorkspace ? 0 : .infinity)
+                    .clipped()
+                    .allowsHitTesting(!panelTakesWorkspace)
+                    .accessibilityHidden(panelTakesWorkspace)
                 }
             } else if model.selectedChart != nil {
                 ProgressView("Opening plate")
@@ -294,12 +282,7 @@ struct WorkspaceView: View {
                 ContentUnavailableView {
                     Label(FlightText.noPlateOpen, systemImage: "doc.text")
                 } actions: {
-                    Button {
-                        isLibraryPresented = true
-                    } label: {
-                        Text(FlightText.openFromLibrary).frame(minHeight: 44).padding(.horizontal, 8)
-                    }
-                    .buttonStyle(.bordered)
+                    ActionButton(FlightText.openFromLibrary) { isLibraryPresented = true }
                     importActionButton
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -319,19 +302,10 @@ struct WorkspaceView: View {
         } description: {
             if noteCount > 0 { Text(FlightText.notesSavedLocate) }
         } actions: {
-            Button {
+            ActionButton(AuthoredMessages.label(for: .locatePDF) ?? FlightText.locatePDF, emphasis: .primary) {
                 requestImport(.locate)
-            } label: {
-                Text(AuthoredMessages.label(for: .locatePDF) ?? FlightText.locatePDF)
-                    .frame(minHeight: 44).padding(.horizontal, 8)
             }
-            .buttonStyle(.borderedProminent)
-            Button {
-                isLibraryPresented = true
-            } label: {
-                Text(FlightText.openFromLibrary).frame(minHeight: 44).padding(.horizontal, 8)
-            }
-            .buttonStyle(.bordered)
+            ActionButton(FlightText.openFromLibrary) { isLibraryPresented = true }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -358,87 +332,19 @@ struct WorkspaceView: View {
     }
 
     private var librarySheet: some View {
-        NavigationStack {
-            Group {
-                if model.charts.isEmpty {
-                    ContentUnavailableView {
-                        Label("No plates", systemImage: "doc.text")
-                    } actions: {
-                        importPDFButton {
-                            isLibraryPresented = false
-                            requestImport(.plate)
-                        }
-                    }
-                } else {
-                    List(model.charts) { chart in
-                        HStack(spacing: 12) {
-                            Button {
-                                Task { await flights.openPlate(chart) }
-                                isLibraryPresented = false
-                            } label: {
-                                chartListLabel(chart)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(model.selectedChartID == chart.id ? [.isSelected] : [])
-
-                            NavigationLink {
-                                ChartContextPane(
-                                    chart: model.charts.first(where: { $0.id == chart.id }) ?? chart,
-                                    onEditProcedureAssociation: { associationEditorChart = $0 },
-                                    calibrations: model.calibrationSummaries[chart.id] ?? [],
-                                    calibrationPage: model.currentPageNumber,
-                                    // Calibration applies to the page on screen, so only the open plate offers it.
-                                    onCalibrate: chart.id == model.selectedChartID ? beginCalibration : nil
-                                )
-                                .navigationBarTitleDisplayMode(.inline)
-                            } label: {
-                                Image(systemName: "info.circle")
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Details for \(chart.displayName)")
-                        }
-                    }
-                    .listStyle(.plain)
-                }
-            }
-            .navigationTitle("Charts")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { isLibraryPresented = false }
-                }
-            }
-            .sheet(item: $associationEditorChart) { chart in
-                ChartProcedureAssociationEditor(
-                    model: model,
-                    chart: chart,
-                    onClose: { associationEditorChart = nil }
-                )
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-    }
-
-    private func chartListLabel(_ chart: LocalChart) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(chart.displayName)
-                .font(.body)
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            Text(chart.byteCount, format: .byteCount(style: .file))
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        ChartLibrarySheet(
+            model: model,
+            onOpen: { chart in
+                Task { await flights.openPlate(chart) }
+                isLibraryPresented = false
+            },
+            onImport: {
+                isLibraryPresented = false
+                requestImport(.plate)
+            },
+            onCalibrate: beginCalibration,
+            onClose: { isLibraryPresented = false }
+        )
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
@@ -473,17 +379,6 @@ struct WorkspaceView: View {
     }
 
     private var importActionButton: some View {
-        importPDFButton {
-            requestImport(.plate)
-        }
-    }
-
-    private func importPDFButton(action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label("Import PDF", systemImage: "plus")
-                .frame(minHeight: 44)
-                .padding(.horizontal, 8)
-        }
-        .buttonStyle(.borderedProminent)
+        ActionButton("Import PDF", systemImage: "plus", emphasis: .primary) { requestImport(.plate) }
     }
 }
